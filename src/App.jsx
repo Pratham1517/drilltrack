@@ -4,7 +4,8 @@ import {
   Wrench, Search, Plus, Download, Upload, Trash2,
   Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
   Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt,
-  Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity
+  Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity,
+  Truck, Package, Droplets
 } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
@@ -67,6 +68,19 @@ const INITIAL_DOCS = [
     ],
     date: '2026-12-09',
   },
+];
+
+const INITIAL_RIGS = [
+  { id: 'rig-1', name: 'Heavy Rotary Rig Unit-01', type: 'Rotary + DTH (1500 FT)', site: 'Vijay 4 Rasta, Ahmedabad', status: 'DRILLING LIVE', operator: 'Field Team A' },
+  { id: 'rig-2', name: 'High-Pressure Compressor Unit-02', type: '350 PSI Air Compressor', site: 'Odhav GIDC Yard', status: 'STANDBY', operator: 'Field Team B' },
+  { id: 'rig-3', name: 'Support Pipe & Gravel Carrier', type: 'Heavy Logistics Truck', site: 'Ahmedabad Depot', status: 'ACTIVE', operator: 'Logistics' },
+];
+
+const INITIAL_STOCK = [
+  { id: 'stk-1', item: '8" UPVC Heavy ISI Casing Pipe', unit: 'FT', qty: 1200, minAlert: 300 },
+  { id: 'stk-2', item: '8" Cement Fiber ISI Class 20 Pipe', unit: 'FT', qty: 800, minAlert: 250 },
+  { id: 'stk-3', item: '10" / 12" Heavy MS Steel Casing', unit: 'FT', qty: 450, minAlert: 150 },
+  { id: 'stk-4', item: 'Washed Pea Gravel (Filter Media)', unit: 'TON', qty: 35, minAlert: 10 },
 ];
 
 const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
@@ -143,10 +157,18 @@ export default function App() {
   const [store, setStore] = useState(() => {
     try {
       const savedV3 = localStorage.getItem('drilltrack_titanium_v3');
-      if (savedV3) return JSON.parse(savedV3);
-      return { docs: INITIAL_DOCS, expenses: [] };
+      if (savedV3) {
+        const parsed = JSON.parse(savedV3);
+        return {
+          docs: parsed.docs || INITIAL_DOCS,
+          expenses: parsed.expenses || [],
+          rigs: parsed.rigs || INITIAL_RIGS,
+          stock: parsed.stock || INITIAL_STOCK,
+        };
+      }
+      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK };
     } catch {
-      return { docs: INITIAL_DOCS, expenses: [] };
+      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK };
     }
   });
 
@@ -156,14 +178,15 @@ export default function App() {
       (snap) => {
         if (snap.exists()) {
           const data = snap.data();
-          if (data.docs || data.expenses) {
-            const nextStore = {
-              docs: Array.isArray(data.docs) ? data.docs : INITIAL_DOCS,
-              expenses: Array.isArray(data.expenses) ? data.expenses : [],
-            };
-            setStore(nextStore);
-            localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
-          }
+          const nextStore = {
+            docs: Array.isArray(data.docs) ? data.docs : INITIAL_DOCS,
+            expenses: Array.isArray(data.expenses) ? data.expenses : [],
+            rigs: Array.isArray(data.rigs) && data.rigs.length > 0 ? data.rigs : INITIAL_RIGS,
+            stock: Array.isArray(data.stock) && data.stock.length > 0 ? data.stock : INITIAL_STOCK,
+          };
+          setStore(nextStore);
+          localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
+
           if (typeof data.maintenanceMode === 'boolean') {
             setMaintenanceMode(data.maintenanceMode);
             localStorage.setItem('dt_maintenance_mode', String(data.maintenanceMode));
@@ -181,6 +204,8 @@ export default function App() {
           setDoc(CLOUD_STATE_REF, {
             docs: store.docs,
             expenses: store.expenses,
+            rigs: store.rigs,
+            stock: store.stock,
             maintenanceMode,
             masterPin: savedPin,
             bankProfiles,
@@ -208,6 +233,8 @@ export default function App() {
       {
         docs: nextStore.docs,
         expenses: nextStore.expenses,
+        rigs: nextStore.rigs || INITIAL_RIGS,
+        stock: nextStore.stock || INITIAL_STOCK,
         maintenanceMode: nextMaint,
         masterPin: nextPin,
         bankProfiles: nextBanks,
@@ -240,9 +267,9 @@ export default function App() {
   });
 
   const [boqItems, setBoqItems] = useState([
-    { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 450 },
-    { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 380 },
-    { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 18000 },
+    { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 0 },
+    { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 0 },
+    { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 0 },
   ]);
 
   const [expForm, setExpForm] = useState({
@@ -263,6 +290,8 @@ export default function App() {
     note: '',
   });
 
+  const [rigEditForm, setRigEditForm] = useState({ id: '', name: '', site: '', status: 'DRILLING LIVE', operator: '' });
+  const [stockEditForm, setStockEditForm] = useState({ id: '', item: '', qty: 0, unit: 'FT' });
   const [bankEditForm, setBankEditForm] = useState(DEFAULT_BANK_DETAILS.NTC);
   const [pinChangeForm, setPinChangeForm] = useState({ oldPin: '', newPin: '', confirmPin: '' });
   const [pinChangeMsg, setPinChangeMsg] = useState('');
@@ -300,6 +329,8 @@ export default function App() {
   const currentBank = bankProfiles[corp] || DEFAULT_BANK_DETAILS[corp];
   const corpDocs = store.docs.filter((d) => d.corp === corp);
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
+  const rigsList = store.rigs || INITIAL_RIGS;
+  const stockList = store.stock || INITIAL_STOCK;
 
   const ui = {
     pageBg: isDark ? 'bg-[#090B0E] text-zinc-100' : 'bg-[#F2F4F8] text-zinc-900',
@@ -349,6 +380,33 @@ export default function App() {
   const profitMargin = totalBilled > 0 ? ((netProfit / totalBilled) * 100).toFixed(1) : '100.0';
   const pendingAccountsCount = corpDocs.filter((d) => getDocDue(d) > 0).length;
 
+  // Party-Wise Aggregated Ledger
+  const partyMap = {};
+  corpDocs.forEach((d) => {
+    const key = (d.partyName || 'UNKNOWN PARTY').trim().toUpperCase();
+    if (!partyMap[key]) {
+      partyMap[key] = {
+        partyName: d.partyName,
+        sites: new Set(),
+        totalBilled: 0,
+        totalPaid: 0,
+        totalDue: 0,
+        totalFootage: 0,
+        docCount: 0,
+        latestDoc: d,
+      };
+    }
+    partyMap[key].sites.add(d.location);
+    partyMap[key].totalBilled += Number(d.totalAmount || 0);
+    partyMap[key].totalPaid += Number(d.receivedAmount || 0);
+    partyMap[key].totalDue += getDocDue(d);
+    partyMap[key].totalFootage += Number(d.footage || 0);
+    partyMap[key].docCount += 1;
+  });
+  const partySummaries = Object.values(partyMap).filter((p) =>
+    p.partyName.toLowerCase().includes(search.toLowerCase())
+  );
+
   const filteredDocs = corpDocs.filter((d) => {
     const q = search.toLowerCase();
     const matchSearch =
@@ -370,7 +428,7 @@ export default function App() {
   const addBoqRow = () => {
     setBoqItems((prev) => [
       ...prev,
-      { id: Date.now(), desc: 'Slotted Strainer Pipe / Gravel / Flushing', unit: 'FT', qty: 100, rate: 350 },
+      { id: Date.now(), desc: 'Slotted Strainer Pipe / Gravel / Flushing', unit: 'FT', qty: 100, rate: 0 },
     ]);
   };
 
@@ -401,9 +459,9 @@ export default function App() {
       withGst: currentComp.hasGst,
     });
     setBoqItems([
-      { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 450 },
-      { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 380 },
-      { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 18000 },
+      { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 0 },
+      { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 0 },
+      { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 0 },
     ]);
     setModal(type);
   };
@@ -662,6 +720,22 @@ export default function App() {
     });
   };
 
+  const handleSaveRigUpdate = (e) => {
+    e.preventDefault();
+    const updatedRigs = rigsList.map((r) => (r.id === rigEditForm.id ? { ...r, ...rigEditForm } : r));
+    syncStoreToCloud({ ...store, rigs: updatedRigs });
+    setModal(null);
+  };
+
+  const handleSaveStockUpdate = (e) => {
+    e.preventDefault();
+    const updatedStock = stockList.map((s) =>
+      s.id === stockEditForm.id ? { ...s, qty: Math.max(0, Number(stockEditForm.qty || 0)) } : s
+    );
+    syncStoreToCloud({ ...store, stock: updatedStock });
+    setModal(null);
+  };
+
   const toggleMaintenanceWithPin = () => {
     requireMasterPin(
       maintenanceMode ? 'Set Website LIVE for Clients' : 'Switch Website to Maintenance Mode',
@@ -736,7 +810,12 @@ export default function App() {
       try {
         const parsed = JSON.parse(ev.target.result);
         requireMasterPin('Restore Backup Data to Cloud', () => {
-          const nextStore = { docs: parsed.docs || [], expenses: parsed.expenses || [] };
+          const nextStore = {
+            docs: parsed.docs || [],
+            expenses: parsed.expenses || [],
+            rigs: parsed.rigs || INITIAL_RIGS,
+            stock: parsed.stock || INITIAL_STOCK,
+          };
           const nextBanks = parsed.bankProfiles ? { ...bankProfiles, ...parsed.bankProfiles } : bankProfiles;
           setBankProfiles(nextBanks);
           syncStoreToCloud(nextStore, maintenanceMode, savedPin, nextBanks);
@@ -777,6 +856,7 @@ export default function App() {
   const studioCasingDepth = Math.round(studioDepth * 0.55);
   const studioStrainerEnd = Math.round(studioDepth * 0.88);
   const studioWaterLevel = Math.round(studioDepth * 0.35);
+  const recommendedPumpHp = studioDepth >= 800 ? '15 HP / 18 Stage Submersible' : studioDepth >= 550 ? '10 HP / 14 Stage Submersible' : '7.5 HP / 10 Stage Submersible';
 
   const getUpiQrUrl = (amount = 0, note = 'Borewell Payment') => {
     if (!currentBank.upiId) return '';
@@ -804,25 +884,10 @@ export default function App() {
 
   const navItems = [
     { id: 'invoices', label: 'Bills & Quotes', icon: FileText, count: corpDocs.length },
-    { id: 'parties', label: 'Party Ledger', icon: Users, count: corpDocs.length },
-    {
-      id: 'Pipes & Material',
-      label: 'Pipes & Stock',
-      icon: Layers,
-      count: corpExpenses.filter((e) => e.category === 'Pipes & Material').length,
-    },
-    {
-      id: 'Rig Settlements',
-      label: 'Rig Fleet',
-      icon: Wrench,
-      count: corpExpenses.filter((e) => e.category === 'Rig Settlements').length,
-    },
-    {
-      id: 'Site Labour Cost',
-      label: 'Field Labour',
-      icon: Users,
-      count: corpExpenses.filter((e) => e.category === 'Site Labour Cost').length,
-    },
+    { id: 'parties', label: 'Party Ledger', icon: Users, count: partySummaries.length },
+    { id: 'rigs', label: 'Rig Fleet', icon: Truck, count: rigsList.length },
+    { id: 'Pipes & Material', label: 'Pipes & Stock', icon: Package, count: stockList.length },
+    { id: 'Rig Settlements', label: 'Rig & Labour', icon: Wrench, count: corpExpenses.length },
   ];
 
   return (
@@ -1056,14 +1121,6 @@ export default function App() {
               </button>
 
               <button
-                onClick={() => setModal('Reports')}
-                className={`hidden md:flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
-              >
-                <BarChart3 className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Reports</span>
-              </button>
-
-              <button
                 onClick={() => openCreateModal('Quotation')}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
               >
@@ -1165,7 +1222,8 @@ export default function App() {
             {/* WORKSPACE GRID */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-4">
-                {(activeNav === 'invoices' || activeNav === 'parties') && (
+                {/* 1. BILLS & QUOTES VIEW */}
+                {activeNav === 'invoices' && (
                   <>
                     <div className="flex items-center space-x-2">
                       {[
@@ -1235,7 +1293,6 @@ export default function App() {
                               </span>
                             </div>
 
-                            {/* PAYMENT PROGRESS BAR */}
                             <div className="space-y-1">
                               <div className="flex justify-between text-[10px] font-mono-num text-zinc-400">
                                 <span>Payment Progress</span>
@@ -1369,57 +1426,282 @@ export default function App() {
                   </>
                 )}
 
-                {['Pipes & Material', 'Rig Settlements', 'Site Labour Cost'].includes(activeNav) && (
-                  <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                {/* 2. PARTY-WISE 360° KHATAVAHI VIEW */}
+                {activeNav === 'parties' && (
+                  <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display font-bold text-base">{activeNav}</h3>
-                      <button
-                        onClick={() => {
-                          setEditingExpId(null);
-                          setExpForm({
-                            category: activeNav,
-                            docId: corpDocs[0]?.id || '',
-                            title: '',
-                            site: '',
-                            amount: '',
-                            date: new Date().toISOString().split('T')[0],
-                          });
-                          setModal('Expense');
-                        }}
-                        className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-1 ${ui.primaryBtn}`}
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Add Site Expense
-                      </button>
+                      <h3 className="font-display font-bold text-base">Party-Wise 360° Account Ledger (પાર્ટી ખાતાવહી)</h3>
+                      <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
                     </div>
 
-                    {corpExpenses.filter((e) => e.category === activeNav).length === 0 ? (
-                      <p className="text-xs text-zinc-400">No entries recorded yet.</p>
+                    <div className="space-y-3">
+                      {partySummaries.map((p, idx) => (
+                        <div key={idx} className={`rounded-3xl p-5 space-y-3 ${ui.cardBg}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h4 className="font-display font-bold text-base uppercase">{p.partyName}</h4>
+                              <p className="text-xs text-zinc-400 mt-0.5">
+                                Sites: {Array.from(p.sites).join(' • ')} ({p.docCount} Bills/Quotes • {p.totalFootage} FT)
+                              </p>
+                            </div>
+                            {p.totalDue > 0 ? (
+                              <button
+                                onClick={() => sendWhatsAppReminder(p.latestDoc)}
+                                className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 text-xs font-bold flex items-center gap-1.5"
+                              >
+                                <BellRing className="w-3.5 h-3.5" />
+                                <span>Send Reminder</span>
+                              </button>
+                            ) : (
+                              <span className="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">
+                                ACCOUNT SETTLED
+                              </span>
+                            )}
+                          </div>
+
+                          <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
+                            <div>
+                              <span className="text-zinc-400 block text-[10px]">Total Billed</span>
+                              <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
+                            </div>
+                            <div>
+                              <span className="text-zinc-400 block text-[10px]">Total Paid</span>
+                              <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
+                            </div>
+                            <div>
+                              <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
+                              <span className="font-mono-num font-bold text-sm text-rose-500">₹{p.totalDue.toLocaleString('en-IN')}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. RIG & COMPRESSOR LIVE FLEET VIEW */}
+                {activeNav === 'rigs' && (
+                  <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-display font-bold text-base">Rig &amp; Compressor Fleet Command</h3>
+                        <p className="text-xs text-zinc-400">Live deployment status across Ahmedabad &amp; GIDC sites</p>
+                      </div>
+                      <span className={`text-[10px] font-mono-num font-bold px-2.5 py-1 rounded-lg ${ui.softBadge}`}>
+                        {rigsList.length} UNITS ACTIVE
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {rigsList.map((rig) => (
+                        <div key={rig.id} className={`p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 ${ui.innerBoxBg}`}>
+                          <div className="space-y-1">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-display font-bold text-sm">{rig.name}</span>
+                              <span
+                                className={`text-[10px] font-mono-num font-bold px-2 py-0.5 rounded ${
+                                  rig.status === 'DRILLING LIVE'
+                                    ? 'bg-emerald-500/15 text-emerald-500'
+                                    : rig.status === 'MAINTENANCE'
+                                    ? 'bg-rose-500/15 text-rose-500'
+                                    : 'bg-amber-500/15 text-amber-500'
+                                }`}
+                              >
+                                {rig.status}
+                              </span>
+                            </div>
+                            <p className="text-xs text-zinc-400">
+                              Spec: <strong>{rig.type}</strong> • Current Location: <strong>{rig.site}</strong>
+                            </p>
+                          </div>
+
+                          <button
+                            onClick={() =>
+                              requireMasterPin(`Update Deployment: ${rig.name}`, () => {
+                                setRigEditForm({ ...rig });
+                                setModal('EditRig');
+                              })
+                            }
+                            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.cardBg}`}
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Update Site</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. PIPES & GRAVEL STOCK INVENTORY VIEW */}
+                {activeNav === 'Pipes & Material' && (
+                  <div className="space-y-4">
+                    <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="font-display font-bold text-base">Godown Pipe &amp; Gravel Inventory</h3>
+                          <p className="text-xs text-zinc-400">Live yard stock balance (PIN protected updates)</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {stockList.map((stk) => {
+                          const isLow = Number(stk.qty) <= Number(stk.minAlert || 0);
+                          return (
+                            <div key={stk.id} className={`p-4 rounded-2xl space-y-2.5 ${ui.innerBoxBg}`}>
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="font-bold text-xs">{stk.item}</p>
+                                {isLow && (
+                                  <span className="text-[9px] font-mono-num font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">
+                                    LOW STOCK
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <p className="font-mono-num text-xl font-extrabold">
+                                  {Number(stk.qty).toLocaleString('en-IN')}{' '}
+                                  <span className="text-xs font-semibold text-zinc-400">{stk.unit}</span>
+                                </p>
+                                <button
+                                  onClick={() =>
+                                    requireMasterPin(`Update Stock: ${stk.item}`, () => {
+                                      setStockEditForm({ ...stk });
+                                      setModal('EditStock');
+                                    })
+                                  }
+                                  className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ui.primaryBtn}`}
+                                >
+                                  Update Qty
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* MATERIAL EXPENSE LOG */}
+                    <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display font-bold text-base">Pipe &amp; Material Purchase Expenses</h3>
+                        <button
+                          onClick={() => {
+                            setEditingExpId(null);
+                            setExpForm({
+                              category: 'Pipes & Material',
+                              docId: corpDocs[0]?.id || '',
+                              title: '',
+                              site: '',
+                              amount: '',
+                              date: new Date().toISOString().split('T')[0],
+                            });
+                            setModal('Expense');
+                          }}
+                          className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-1 ${ui.primaryBtn}`}
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add Material Cost
+                        </button>
+                      </div>
+
+                      {corpExpenses.filter((e) => e.category === 'Pipes & Material').length === 0 ? (
+                        <p className="text-xs text-zinc-400">No material expense entries yet.</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {corpExpenses
+                            .filter((e) => e.category === 'Pipes & Material')
+                            .map((item) => (
+                              <div key={item.id} className={`flex items-center justify-between gap-2 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
+                                <div>
+                                  <p className="font-bold">{item.title}</p>
+                                  <p className="text-zinc-400 text-[11px] font-mono-num">Site: {item.site} • {item.date}</p>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-mono-num font-bold text-rose-500">
+                                    ₹{Number(item.amount).toLocaleString('en-IN')}
+                                  </span>
+                                  <button onClick={() => handleEditExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400">
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button onClick={() => handleDeleteExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500">
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. RIG DIESEL & FIELD LABOUR EXPENSES VIEW */}
+                {activeNav === 'Rig Settlements' && (
+                  <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <h3 className="font-display font-bold text-base">Rig Diesel, Maintenance &amp; Field Labour</h3>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setEditingExpId(null);
+                            setExpForm({
+                              category: 'Rig Settlements',
+                              docId: corpDocs[0]?.id || '',
+                              title: '',
+                              site: '',
+                              amount: '',
+                              date: new Date().toISOString().split('T')[0],
+                            });
+                            setModal('Expense');
+                          }}
+                          className={`px-3 py-2 rounded-xl text-xs flex items-center gap-1 ${ui.primaryBtn}`}
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Rig / Diesel Cost
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingExpId(null);
+                            setExpForm({
+                              category: 'Site Labour Cost',
+                              docId: corpDocs[0]?.id || '',
+                              title: '',
+                              site: '',
+                              amount: '',
+                              date: new Date().toISOString().split('T')[0],
+                            });
+                            setModal('Expense');
+                          }}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 ${ui.innerBoxBg}`}
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Labour Cost
+                        </button>
+                      </div>
+                    </div>
+
+                    {corpExpenses.filter((e) => e.category !== 'Pipes & Material').length === 0 ? (
+                      <p className="text-xs text-zinc-400">No rig or labour expenses recorded yet.</p>
                     ) : (
                       <div className="space-y-2">
                         {corpExpenses
-                          .filter((e) => e.category === activeNav)
+                          .filter((e) => e.category !== 'Pipes & Material')
                           .map((item) => (
                             <div key={item.id} className={`flex items-center justify-between gap-2 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
                               <div>
-                                <p className="font-bold">{item.title}</p>
-                                <p className="text-zinc-400 text-[11px] font-mono-num">Site: {item.site} • {item.date}</p>
+                                <div className="flex items-center gap-2">
+                                  <span className={`text-[9px] font-mono-num font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
+                                    {item.category}
+                                  </span>
+                                  <p className="font-bold">{item.title}</p>
+                                </div>
+                                <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} • {item.date}</p>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <span className="font-mono-num font-bold text-rose-500">
                                   ₹{Number(item.amount).toLocaleString('en-IN')}
                                 </span>
-                                <button
-                                  onClick={() => handleEditExpenseWithPin(item)}
-                                  title="PIN Protected Edit Expense"
-                                  className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400"
-                                >
+                                <button onClick={() => handleEditExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400">
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
-                                <button
-                                  onClick={() => handleDeleteExpenseWithPin(item)}
-                                  title="PIN Protected Delete Expense"
-                                  className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500"
-                                >
+                                <button onClick={() => handleDeleteExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500">
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
@@ -1522,7 +1804,7 @@ export default function App() {
             <button
               key={item.id}
               onClick={() => setActiveNav(item.id)}
-              className={`flex flex-col items-center justify-center px-2.5 py-1 rounded-xl text-[10px] font-bold transition ${
+              className={`flex flex-col items-center justify-center px-2 py-1 rounded-xl text-[10px] font-bold transition ${
                 active ? ui.primaryBtn : 'text-zinc-400'
               }`}
             >
@@ -1572,7 +1854,7 @@ export default function App() {
         </div>
       )}
 
-      {/* A4 & STRATA STUDIO MODAL */}
+      {/* A4 & STRATA / PUMP CERTIFICATE STUDIO MODAL */}
       {studioDoc && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-[#13151A] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto">
@@ -1588,8 +1870,8 @@ export default function App() {
                   onClick={() => setStudioTab('STRATA_LOG')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 ${studioTab === 'STRATA_LOG' ? 'bg-white text-zinc-900' : 'text-zinc-400'}`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Borehole Strata Log</span>
+                  <Droplets className="w-3.5 h-3.5" />
+                  <span>Strata &amp; Pump Cert</span>
                 </button>
               </div>
 
@@ -1759,49 +2041,89 @@ export default function App() {
             )}
 
             {studioTab === 'STRATA_LOG' && (
-              <div className="p-6 sm:p-8 space-y-6 max-h-[82vh] overflow-y-auto text-white">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-bold text-base">Borehole Strata &amp; Casing Chart</h3>
-                    <p className="text-xs text-zinc-400">Site: {studioDoc.location} • Depth: {studioDepth} FT</p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-zinc-800 text-zinc-200 text-xs font-mono-num font-bold">
-                    Water Level: ~{studioWaterLevel} FT
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-[#0E0F12] border border-white/10 rounded-xl p-6">
-                  <div className="md:col-span-5 flex flex-col items-center">
-                    <div className="w-full max-w-[230px] border border-zinc-700 rounded-lg overflow-hidden text-[11px] font-mono-num">
-                      <div className="bg-zinc-800 p-3 flex justify-between">
-                        <span>0 - {Math.round(studioDepth * 0.25)} FT</span>
-                        <span>Alluvial Soil</span>
+              <div className="p-4 sm:p-8 bg-zinc-900/50 max-h-[82vh] overflow-y-auto print:p-0 print:bg-white print:max-h-none">
+                <div className="bg-white text-zinc-900 rounded-xl print:rounded-none p-6 sm:p-10 shadow-xl space-y-6 max-w-3xl mx-auto">
+                  <div className="flex justify-between items-start border-b-2 border-zinc-900 pb-4">
+                    <div className="flex items-center space-x-3">
+                      <CompanyLogo code={corp} size="md" />
+                      <div>
+                        <h2 className="text-lg font-black uppercase">{currentComp.name}</h2>
+                        <p className="text-[11px] font-bold text-zinc-500">BOREHOLE STRATA LOG &amp; SUBMERSIBLE PUMP CERTIFICATE</p>
                       </div>
-                      <div className="bg-zinc-700 p-4 flex justify-between">
-                        <span>{Math.round(studioDepth * 0.25)} - {studioStrainerEnd} FT</span>
-                        <span>Sand + Gravel</span>
-                      </div>
-                      <div className="bg-zinc-900 p-4 flex justify-between">
-                        <span>{studioStrainerEnd} - {studioDepth} FT</span>
-                        <span>Hard Strata</span>
-                      </div>
+                    </div>
+                    <div className="text-right font-mono text-xs">
+                      <p className="font-bold">Ref: {studioDoc.refNo}</p>
+                      <p className="text-zinc-500">Date: {studioDoc.date}</p>
                     </div>
                   </div>
 
-                  <div className="md:col-span-7 space-y-3 text-xs">
-                    <div className="p-4 rounded-lg bg-white/5 flex justify-between items-center">
-                      <div>
-                        <p className="font-bold">1. Blank Casing Pipe</p>
-                        <p className="text-zinc-400 text-[11px]">{studioDoc.scope}</p>
-                      </div>
-                      <span className="font-mono-num font-bold">0 to {studioCasingDepth} FT</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-50 p-4 rounded-lg border border-zinc-200 text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold text-zinc-400 block">CLIENT</span>
+                      <span className="font-bold">{studioDoc.partyName}</span>
                     </div>
-                    <div className="p-4 rounded-lg bg-white/10 flex justify-between items-center">
-                      <div>
-                        <p className="font-bold">2. Slotted Strainer Pipe</p>
-                        <p className="text-zinc-300 text-[11px]">Precision Slotted Filter</p>
-                      </div>
-                      <span className="font-mono-num font-bold">{studioCasingDepth} to {studioStrainerEnd} FT</span>
+                    <div>
+                      <span className="text-[10px] font-bold text-zinc-400 block">SITE LOCATION</span>
+                      <span className="font-bold">{studioDoc.location}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-zinc-400 block">TOTAL DEPTH</span>
+                      <span className="font-mono font-black">{studioDepth} FT</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-zinc-400 block">STATIC WATER LEVEL</span>
+                      <span className="font-mono font-black text-blue-700">~{studioWaterLevel} FT</span>
+                    </div>
+                  </div>
+
+                  <table className="w-full text-left border-collapse text-xs border border-zinc-300">
+                    <thead>
+                      <tr className="bg-zinc-900 text-white text-[10px] uppercase">
+                        <th className="p-2.5">Depth Interval (FT)</th>
+                        <th className="p-2.5">Geological Strata</th>
+                        <th className="p-2.5">Casing &amp; Filter Assembly</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-200 font-mono">
+                      <tr>
+                        <td className="p-2.5 font-bold">000 – {Math.round(studioDepth * 0.25)} FT</td>
+                        <td className="p-2.5 font-sans">Top Alluvial Soil &amp; Yellow Clay</td>
+                        <td className="p-2.5 font-sans">Plain Blank Casing + Sanitary Seal</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} – {studioCasingDepth} FT</td>
+                        <td className="p-2.5 font-sans">Medium Sand &amp; Silty Clay Layers</td>
+                        <td className="p-2.5 font-sans">Plain Blank Casing ({studioDoc.scope})</td>
+                      </tr>
+                      <tr className="bg-blue-50/70">
+                        <td className="p-2.5 font-bold text-blue-800">{studioCasingDepth} – {studioStrainerEnd} FT</td>
+                        <td className="p-2.5 font-sans font-bold text-blue-900">Coarse Sand &amp; Water-Bearing Gravel Aquifer</td>
+                        <td className="p-2.5 font-sans font-bold text-blue-900">Precision Slotted Strainer + Pea Gravel Pack</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-bold">{studioStrainerEnd} – {studioDepth} FT</td>
+                        <td className="p-2.5 font-sans">Compact Clay / Hard Bottom Strata</td>
+                        <td className="p-2.5 font-sans">Bail Plug / Sump Pipe &amp; Air Compressor Developed</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <p className="text-[10px] font-extrabold text-emerald-800 uppercase">RECOMMENDED PUMPING UNIT</p>
+                      <p className="font-bold text-sm text-zinc-900 mt-0.5">{recommendedPumpHp}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] font-extrabold text-emerald-800 uppercase">LOWERING DEPTH</p>
+                      <p className="font-mono font-black text-sm text-zinc-900 mt-0.5">{Math.round(studioDepth * 0.72)} FT</p>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 flex justify-between items-end text-xs">
+                    <div className="text-zinc-400">Tested via High-Pressure Air Compressor</div>
+                    <div className="text-right">
+                      <p className="font-black">For, {currentComp.name}</p>
+                      <p className="font-bold text-zinc-600 mt-4">Pratham Patel (Engineer &amp; Authority)</p>
                     </div>
                   </div>
                 </div>
@@ -1811,7 +2133,7 @@ export default function App() {
         </div>
       )}
 
-      {/* CREATE & EDIT BOQ MODAL */}
+      {/* CREATE & EDIT BOQ MODAL (MANUAL RATES) */}
       {(modal === 'Quotation' || modal === 'Invoice' || modal === 'EditDoc') && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
           <div className={`rounded-3xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
@@ -1867,7 +2189,7 @@ export default function App() {
 
               <div className={`space-y-2 p-3.5 rounded-2xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">BOQ Engineering Items</span>
+                  <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">BOQ Items (Manual Qty &amp; Rate)</span>
                   <button type="button" onClick={addBoqRow} className="text-[11px] font-bold flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
@@ -1876,8 +2198,8 @@ export default function App() {
                 {boqItems.map((row) => (
                   <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
                     <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${ui.cardBg}`} />
-                    <input type="number" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
-                    <input type="number" step="any" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
+                    <input type="number" placeholder="Qty" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
+                    <input type="number" step="any" placeholder="Rate ₹" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
                     <button type="button" onClick={() => removeBoqRow(row.id)} className="col-span-1 text-zinc-400 hover:text-rose-500 flex justify-center">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1930,6 +2252,8 @@ export default function App() {
               <h3 className="font-display font-bold text-base">
                 {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
+                {modal === 'EditRig' && `Update Rig Deployment`}
+                {modal === 'EditStock' && `Update Yard Stock`}
                 {modal === 'PinSettings' && 'Master PIN Security Settings'}
                 {modal === 'Reports' && (currentComp.hasGst ? `CA Summary (${currentComp.gst})` : `Summary (${currentComp.name})`)}
                 {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
@@ -1940,6 +2264,44 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {modal === 'EditRig' && (
+              <form onSubmit={handleSaveRigUpdate} className="space-y-3">
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Unit Name</label>
+                  <input required value={rigEditForm.name} onChange={(e) => setRigEditForm({ ...rigEditForm, name: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Current Site / Location</label>
+                  <input required value={rigEditForm.site} onChange={(e) => setRigEditForm({ ...rigEditForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Operational Status</label>
+                  <select value={rigEditForm.status} onChange={(e) => setRigEditForm({ ...rigEditForm, status: e.target.value })} className={`w-full p-2.5 rounded-xl font-bold ${ui.innerBoxBg}`}>
+                    <option value="DRILLING LIVE">DRILLING LIVE</option>
+                    <option value="STANDBY">STANDBY</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="MAINTENANCE">MAINTENANCE</option>
+                  </select>
+                </div>
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  Save &amp; Sync Fleet Status
+                </button>
+              </form>
+            )}
+
+            {modal === 'EditStock' && (
+              <form onSubmit={handleSaveStockUpdate} className="space-y-3">
+                <p className="font-bold">{stockEditForm.item}</p>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Available Quantity ({stockEditForm.unit})</label>
+                  <input required type="number" value={stockEditForm.qty} onChange={(e) => setStockEditForm({ ...stockEditForm, qty: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num text-base font-bold ${ui.innerBoxBg}`} />
+                </div>
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  Save &amp; Sync Inventory
+                </button>
+              </form>
+            )}
 
             {modal === 'PinSettings' && (
               <form onSubmit={handleAdminPinChange} className="space-y-3">
@@ -2150,7 +2512,7 @@ export default function App() {
                   <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 )}
 
-                <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe / Diesel)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
                   {editingExpId ? 'Update & Sync Expense' : 'Save & Sync Site Expense'}
