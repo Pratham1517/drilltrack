@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
-import LoginGate, { COMPANIES, CompanyLogo } from './LoginGate';
+import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
 
 const DEFAULT_BANK_DETAILS = {
@@ -112,7 +112,6 @@ export default function App() {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const fileRef = useRef(null);
 
-  // Strict Master PIN Guard
   const [pinGuard, setPinGuard] = useState({ open: false, title: '', onVerified: null });
   const [guardInput, setGuardInput] = useState('');
   const [guardError, setGuardError] = useState('');
@@ -304,42 +303,20 @@ export default function App() {
   const corpDocs = store.docs.filter((d) => d.corp === corp);
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
 
-  // Dynamic Company Theme Tokens (NTC: Black & Grey | STC: Red & Charcoal | GTC: Royal Blue)
-  const themeTokens = {
-    NTC: {
-      primaryBtn: isDark
-        ? 'bg-zinc-100 hover:bg-white text-zinc-950 font-bold'
-        : 'bg-zinc-900 hover:bg-zinc-800 text-white font-bold',
-      accentText: isDark ? 'text-zinc-200' : 'text-zinc-900',
-      softBadge: isDark
-        ? 'bg-zinc-800 text-zinc-200 border border-zinc-700'
-        : 'bg-zinc-900/10 text-zinc-900 border border-zinc-900/20',
-      pageBg: isDark ? 'bg-[#0B0C0E] text-zinc-100' : 'bg-[#F3F4F6] text-zinc-900',
-      sidebarBg: isDark ? 'bg-[#111317] border-zinc-800' : 'bg-white border-zinc-200',
-      cardBg: isDark ? 'bg-[#15171C] border border-zinc-800/90' : 'bg-white border border-zinc-200/90 shadow-sm',
-      innerBoxBg: isDark ? 'bg-[#0D0E12] border border-zinc-800' : 'bg-[#F8F9FA] border border-zinc-200/80',
-    },
-    STC: {
-      primaryBtn: 'bg-red-600 hover:bg-red-700 text-white font-bold',
-      accentText: 'text-red-500',
-      softBadge: 'bg-red-600/15 text-red-500 border border-red-500/25',
-      pageBg: isDark ? 'bg-[#0E0B0C] text-stone-100' : 'bg-[#FDF6F6] text-zinc-900',
-      sidebarBg: isDark ? 'bg-[#161113] border-red-950/50' : 'bg-white border-red-100',
-      cardBg: isDark ? 'bg-[#1A1416] border border-red-950/50' : 'bg-white border border-red-100 shadow-sm',
-      innerBoxBg: isDark ? 'bg-[#110D0E] border border-red-950/40' : 'bg-[#FFF8F8] border border-red-100',
-    },
-    GTC: {
-      primaryBtn: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
-      accentText: 'text-blue-500',
-      softBadge: 'bg-blue-600/15 text-blue-500 border border-blue-500/25',
-      pageBg: isDark ? 'bg-[#0A0E17] text-slate-100' : 'bg-[#F2F6FC] text-slate-900',
-      sidebarBg: isDark ? 'bg-[#0F1523] border-blue-950/60' : 'bg-white border-blue-100',
-      cardBg: isDark ? 'bg-[#131B2C] border border-blue-950/60' : 'bg-white border-blue-100 shadow-sm',
-      innerBoxBg: isDark ? 'bg-[#0C121E] border border-blue-950/50' : 'bg-[#F5F8FF] border-blue-100',
-    },
+  // Unified Clean Corporate UI (Same refined background & surface across all 3 companies)
+  const ui = {
+    pageBg: isDark ? 'bg-[#0B0D11] text-slate-100' : 'bg-[#F4F6F9] text-slate-900',
+    sidebarBg: isDark ? 'bg-[#12151C] border-slate-800' : 'bg-white border-slate-200',
+    cardBg: isDark ? 'bg-[#141821] border border-slate-800' : 'bg-white border border-slate-200 shadow-sm',
+    innerBoxBg: isDark ? 'bg-[#0E1117] border border-slate-800' : 'bg-slate-50 border border-slate-200/80',
+    primaryBtn: isDark
+      ? 'bg-slate-100 hover:bg-white text-slate-950 font-bold'
+      : 'bg-slate-900 hover:bg-slate-800 text-white font-bold',
+    accentText: isDark ? 'text-slate-200' : 'text-slate-900',
+    softBadge: isDark
+      ? 'bg-slate-800 text-slate-200 border border-slate-700'
+      : 'bg-slate-100 text-slate-800 border border-slate-200',
   };
-
-  const ui = themeTokens[corp] || themeTokens.NTC;
 
   const getLinkedExpenseTotal = (docId) =>
     corpExpenses
@@ -859,7 +836,7 @@ export default function App() {
       <aside className={`hidden lg:flex w-68 border-r flex-col justify-between p-4 shrink-0 print:hidden ${ui.sidebarBg}`}>
         <div className="space-y-5">
           <div className="flex items-center space-x-3 px-1 pt-1">
-            <CompanyLogo code={corp} size="md" />
+            <BrandLogo size="md" />
             <div>
               <div className="flex items-center space-x-1.5">
                 <span className="font-bold text-base tracking-tight">DRILLTRACK</span>
@@ -881,19 +858,14 @@ export default function App() {
               onClick={() => setSwitcherOpen(!switcherOpen)}
               className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${ui.innerBoxBg}`}
             >
-              <div className="min-w-0 pr-2">
-                <div className="flex items-center space-x-2">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.primaryBtn}`}>
-                    {currentComp.code}
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-400">
-                    {currentComp.hasGst ? 'GST REGISTERED' : 'NON-GST'}
-                  </span>
+              <div className="flex items-center space-x-2.5 min-w-0 pr-2">
+                <CompanyLogo code={corp} size="sm" />
+                <div className="min-w-0">
+                  <p className="font-bold text-xs truncate">{currentComp.shortName}</p>
+                  <p className="text-[10px] font-mono-num text-slate-400 truncate mt-0.5">
+                    {currentComp.hasGst ? currentComp.gst : currentComp.badge}
+                  </p>
                 </div>
-                <p className="font-bold text-xs truncate mt-1.5">{currentComp.name}</p>
-                <p className="text-[10px] font-mono-num text-slate-400 truncate mt-0.5">
-                  {currentComp.hasGst ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
-                </p>
               </div>
               <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -911,7 +883,7 @@ export default function App() {
                         setSwitcherOpen(false);
                       }}
                       className={`w-full text-left p-2.5 rounded-lg transition flex items-center justify-between ${
-                        active ? (isDark ? 'bg-white/10' : 'bg-slate-100') : 'hover:bg-slate-500/10'
+                        active ? (isDark ? 'bg-slate-800' : 'bg-slate-100') : 'hover:bg-slate-500/10'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -923,7 +895,7 @@ export default function App() {
                           </p>
                         </div>
                       </div>
-                      {active && <CheckCircle2 className={`w-4 h-4 shrink-0 ${ui.accentText}`} />}
+                      {active && <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />}
                     </button>
                   );
                 })}
@@ -944,7 +916,7 @@ export default function App() {
                     active
                       ? ui.primaryBtn
                       : isDark
-                      ? 'text-slate-400 hover:bg-white/5 hover:text-white'
+                      ? 'text-slate-400 hover:bg-slate-800/60 hover:text-white'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
@@ -966,10 +938,10 @@ export default function App() {
         </div>
 
         {/* BOTTOM AUTHORITY, SETTINGS & BACKUP */}
-        <div className={`pt-4 border-t space-y-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
+        <div className={`pt-4 border-t space-y-2 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
           <div className={`px-3 py-2.5 rounded-xl flex items-center justify-between ${ui.innerBoxBg}`}>
             <div className="flex items-center space-x-2.5">
-              <Award className={`w-4 h-4 shrink-0 ${ui.accentText}`} />
+              <Award className="w-4 h-4 shrink-0 text-slate-400" />
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   SOLE AUTHORITY
@@ -1024,7 +996,6 @@ export default function App() {
       <div className="flex-1 flex flex-col justify-between overflow-x-hidden print:hidden">
         <div>
           <header className={`min-h-16 border-b px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 ${ui.sidebarBg}`}>
-            {/* Mobile Company Switcher Pill */}
             <div className="flex items-center space-x-2 lg:hidden">
               <CompanyLogo code={corp} size="sm" />
               <select
@@ -1055,7 +1026,7 @@ export default function App() {
                 onClick={() => setModal('BankQR')}
                 className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
               >
-                <QrCode className={`w-3.5 h-3.5 ${ui.accentText}`} />
+                <QrCode className="w-3.5 h-3.5 text-slate-400" />
                 <span>Bank / UPI</span>
               </button>
 
@@ -1116,6 +1087,25 @@ export default function App() {
           </header>
 
           <main className="p-4 sm:p-6 space-y-6">
+            {/* ACTIVE ENTITY HEADER BANNER */}
+            <div className={`rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ${ui.cardBg}`}>
+              <div className="flex items-center space-x-3">
+                <CompanyLogo code={corp} size="md" />
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <h2 className="font-bold text-sm">{currentComp.name}</h2>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
+                      {currentComp.hasGst ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">{currentComp.tagline}</p>
+                </div>
+              </div>
+              <span className="text-[11px] font-mono-num text-slate-400">
+                Active Workspace: <strong>{corp}</strong>
+              </span>
+            </div>
+
             {/* 4 METRIC CARDS */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
               <div className={`rounded-2xl p-4 sm:p-5 ${ui.cardBg}`}>
@@ -1232,7 +1222,7 @@ export default function App() {
 
                             <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${ui.innerBoxBg}`}>
                               <span className="truncate pr-2">{docItem.scope}</span>
-                              <span className={`font-mono-num font-bold shrink-0 ${ui.accentText}`}>
+                              <span className="font-mono-num font-bold shrink-0">
                                 {docItem.footage} FT
                               </span>
                             </div>
@@ -1260,7 +1250,7 @@ export default function App() {
                               </div>
                             )}
 
-                            <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
+                            <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
                               <div>
                                 <p className="text-sm font-bold font-mono-num">
                                   ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
@@ -1277,7 +1267,7 @@ export default function App() {
                                     title="PIN Protected Edit"
                                     className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.innerBoxBg}`}
                                   >
-                                    <Edit3 className={`w-3 h-3 ${ui.accentText}`} />
+                                    <Edit3 className="w-3 h-3 text-slate-400" />
                                     <span>Edit</span>
                                   </button>
                                 )}
@@ -1312,7 +1302,7 @@ export default function App() {
                                   }}
                                   className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.innerBoxBg}`}
                                 >
-                                  <FileCheck2 className={`w-3 h-3 ${ui.accentText}`} />
+                                  <FileCheck2 className="w-3 h-3 text-slate-400" />
                                   <span>A4</span>
                                 </button>
 
@@ -1462,7 +1452,7 @@ export default function App() {
                       </p>
                       <button
                         onClick={openBankEditorWithPin}
-                        className={`text-[10px] font-bold flex items-center gap-1 ${ui.accentText}`}
+                        className="text-[10px] font-bold flex items-center gap-1 text-slate-400 hover:text-slate-200"
                       >
                         <Edit3 className="w-3 h-3" /> Edit
                       </button>
@@ -1471,7 +1461,7 @@ export default function App() {
                     <p className="font-mono-num text-slate-400">A/c: {currentBank.accountNo}</p>
                     <p className="font-mono-num text-slate-400">IFSC: {currentBank.ifsc}</p>
                     {currentBank.upiId ? (
-                      <p className={`font-mono-num font-semibold ${ui.accentText}`}>UPI: {currentBank.upiId}</p>
+                      <p className="font-mono-num font-semibold text-emerald-500">UPI: {currentBank.upiId}</p>
                     ) : (
                       <button
                         onClick={openBankEditorWithPin}
@@ -1521,12 +1511,12 @@ export default function App() {
         })}
       </nav>
 
-      {/* ==================== MASTER PIN AUTHORIZATION MODAL ==================== */}
+      {/* MASTER PIN AUTHORIZATION MODAL */}
       {pinGuard.open && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
           <div className={`max-w-xs w-full rounded-2xl p-6 space-y-4 shadow-2xl ${ui.cardBg}`}>
             <div className="flex items-center justify-between">
-              <div className={`flex items-center space-x-2 ${ui.accentText}`}>
+              <div className="flex items-center space-x-2">
                 <ShieldAlert className="w-5 h-5" />
                 <span className="font-bold text-xs uppercase tracking-wider">Master PIN Required</span>
               </div>
@@ -1586,7 +1576,7 @@ export default function App() {
                   <Send className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
                 </button>
-                <button onClick={() => window.print()} className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">
+                <button onClick={() => window.print()} className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-slate-100 text-slate-900 text-xs font-bold">
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print / PDF</span>
                 </button>
@@ -1753,7 +1743,7 @@ export default function App() {
                     <h3 className="font-bold text-base">Borehole Strata &amp; Casing Chart</h3>
                     <p className="text-xs text-slate-400">Site: {studioDoc.location} • Depth: {studioDepth} FT</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-mono-num font-bold">
+                  <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-xs font-mono-num font-bold">
                     Water Level: ~{studioWaterLevel} FT
                   </span>
                 </div>
@@ -1765,7 +1755,7 @@ export default function App() {
                         <span>0 - {Math.round(studioDepth * 0.25)} FT</span>
                         <span>Alluvial Soil</span>
                       </div>
-                      <div className="bg-blue-950 p-4 flex justify-between">
+                      <div className="bg-slate-700 p-4 flex justify-between">
                         <span>{Math.round(studioDepth * 0.25)} - {studioStrainerEnd} FT</span>
                         <span>Sand + Gravel</span>
                       </div>
@@ -1782,14 +1772,14 @@ export default function App() {
                         <p className="font-bold">1. Blank Casing Pipe</p>
                         <p className="text-slate-400 text-[11px]">{studioDoc.scope}</p>
                       </div>
-                      <span className="font-mono-num font-bold text-blue-400">0 to {studioCasingDepth} FT</span>
+                      <span className="font-mono-num font-bold">0 to {studioCasingDepth} FT</span>
                     </div>
-                    <div className="p-4 rounded-lg bg-blue-500/10 flex justify-between items-center">
+                    <div className="p-4 rounded-lg bg-white/10 flex justify-between items-center">
                       <div>
-                        <p className="font-bold text-blue-400">2. Slotted Strainer Pipe</p>
+                        <p className="font-bold">2. Slotted Strainer Pipe</p>
                         <p className="text-slate-300 text-[11px]">Precision Slotted Filter</p>
                       </div>
-                      <span className="font-mono-num font-bold text-blue-400">{studioCasingDepth} to {studioStrainerEnd} FT</span>
+                      <span className="font-mono-num font-bold">{studioCasingDepth} to {studioStrainerEnd} FT</span>
                     </div>
                   </div>
                 </div>
@@ -1803,7 +1793,7 @@ export default function App() {
       {(modal === 'Quotation' || modal === 'Invoice' || modal === 'EditDoc') && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
           <div className={`rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
               <h3 className="font-bold text-sm">
                 {modal === 'EditDoc'
                   ? `Edit ${form.docType} — ${form.partyName || 'Entry'}`
@@ -1855,8 +1845,8 @@ export default function App() {
 
               <div className={`space-y-2 p-3.5 rounded-xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
-                  <span className={`text-[10px] font-bold uppercase ${ui.accentText}`}>BOQ Engineering Items</span>
-                  <button type="button" onClick={addBoqRow} className={`text-[11px] font-semibold flex items-center gap-1 ${ui.accentText}`}>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">BOQ Engineering Items</span>
+                  <button type="button" onClick={addBoqRow} className="text-[11px] font-semibold flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
                 </div>
@@ -1881,7 +1871,7 @@ export default function App() {
                   ) : (
                     <span className="text-slate-400">Non-GST ({currentComp.shortName})</span>
                   )}
-                  <span className={`font-mono-num font-bold text-sm ${ui.accentText}`}>
+                  <span className="font-mono-num font-bold text-sm">
                     Total: ₹ {boqGrandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -1914,7 +1904,7 @@ export default function App() {
       {modal && !['Quotation', 'Invoice', 'EditDoc'].includes(modal) && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
           <div className={`rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
               <h3 className="font-bold text-sm">
                 {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
@@ -2152,7 +2142,7 @@ export default function App() {
                 )}
                 <div className={`p-4 rounded-xl text-center ${ui.innerBoxBg}`}>
                   <p className="text-slate-400">Estimated Quote</p>
-                  <p className={`text-2xl font-bold font-mono-num mt-1 ${ui.accentText}`}>₹ {estTotal.toLocaleString('en-IN')}</p>
+                  <p className="text-2xl font-bold font-mono-num mt-1">₹ {estTotal.toLocaleString('en-IN')}</p>
                 </div>
               </div>
             )}

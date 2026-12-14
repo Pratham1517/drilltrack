@@ -13,13 +13,6 @@ export const COMPANIES = [
     hasGst: true,
     gst: '24IDMPP4157E1ZA',
     badge: 'GST REGISTERED',
-    gradient: 'from-zinc-900 via-neutral-800 to-slate-700',
-    btnClass: 'bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700',
-    badgeClass: 'bg-zinc-800 text-zinc-100 border border-zinc-600/50',
-    accentBorder: 'border-zinc-500/60',
-    accentText: 'text-zinc-300',
-    lightAccentText: 'text-zinc-900',
-    ringColor: 'border-zinc-700 bg-zinc-900',
   },
   {
     code: 'STC',
@@ -29,13 +22,6 @@ export const COMPANIES = [
     hasGst: false,
     gst: null,
     badge: 'PROPRIETARY FIRM',
-    gradient: 'from-red-600 via-rose-700 to-zinc-900',
-    btnClass: 'bg-red-600 hover:bg-red-700 text-white',
-    badgeClass: 'bg-red-600/15 text-red-500 border border-red-500/30',
-    accentBorder: 'border-red-500/50',
-    accentText: 'text-red-400',
-    lightAccentText: 'text-red-600',
-    ringColor: 'border-red-500 bg-red-600',
   },
   {
     code: 'GTC',
@@ -45,24 +31,33 @@ export const COMPANIES = [
     hasGst: false,
     gst: null,
     badge: 'FIELD DIVISION',
-    gradient: 'from-blue-600 via-blue-700 to-slate-900',
-    btnClass: 'bg-blue-600 hover:bg-blue-700 text-white',
-    badgeClass: 'bg-blue-600/15 text-blue-500 border border-blue-500/30',
-    accentBorder: 'border-blue-500/50',
-    accentText: 'text-blue-400',
-    lightAccentText: 'text-blue-600',
-    ringColor: 'border-blue-500 bg-blue-600',
   },
 ];
 
+// Dedicated Master Brand Logo for DRILLTRACK (Separate from NTC, STC, GTC)
+export function BrandLogo({ size = 'md' }) {
+  const dim = size === 'lg' ? 'w-14 h-14' : size === 'sm' ? 'w-9 h-9' : 'w-11 h-11';
+  const iconDim = size === 'lg' ? 'w-8 h-8' : size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
+
+  return (
+    <div className={`${dim} rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 border border-slate-600/40 shadow-md flex items-center justify-center relative overflow-hidden shrink-0`}>
+      <svg viewBox="0 0 48 48" fill="none" className={iconDim}>
+        <rect x="8" y="8" width="32" height="32" rx="8" stroke="#94A3B8" strokeWidth="2" />
+        <path d="M16 15H22C26.4183 15 30 18.5817 30 23C30 27.4183 26.4183 31 22 31H16V15Z" stroke="#FFFFFF" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M24 23H35M31 19L35 23L31 27" stroke="#38BDF8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
+// Separate Company Logos for NTC, STC, and GTC
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
   const dim = size === 'lg' ? 'w-14 h-14' : size === 'sm' ? 'w-9 h-9' : 'w-11 h-11';
   const iconDim = size === 'lg' ? 'w-8 h-8' : size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
 
-  // SAHJANAND (STC): Crimson Red & Charcoal — Precision Casing Pipe & Aquifer Drop
   if (code === 'STC') {
     return (
-      <div className={`${dim} rounded-2xl bg-gradient-to-br from-red-600 via-rose-800 to-zinc-950 border border-red-400/40 shadow-lg shadow-red-950/35 flex items-center justify-center relative overflow-hidden shrink-0`}>
+      <div className={`${dim} rounded-2xl bg-gradient-to-br from-red-600 via-rose-800 to-zinc-950 border border-red-400/35 shadow-md flex items-center justify-center relative overflow-hidden shrink-0`}>
         <svg viewBox="0 0 48 48" fill="none" className={iconDim}>
           <path d="M13 8H35V13H32V33C32 37.4183 28.4183 41 24 41C19.5817 41 16 37.4183 16 33V13H13V8Z" stroke="#FECACA" strokeWidth="2.3" fill="rgba(24,24,27,0.45)" />
           <path d="M24 16C24 16 19.5 22 19.5 25.5C19.5 27.9853 21.5147 30 24 30C26.4853 30 28.5 27.9853 28.5 25.5C28.5 22 24 16 24 16Z" fill="#FFFFFF" />
@@ -72,10 +67,9 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
     );
   }
 
-  // GOPINATH (GTC): Royal Cobalt Blue & Steel Navy — Engineering Shield & Drill Bit
   if (code === 'GTC') {
     return (
-      <div className={`${dim} rounded-2xl bg-gradient-to-br from-blue-600 via-blue-800 to-slate-950 border border-blue-400/40 shadow-lg shadow-blue-950/35 flex items-center justify-center relative overflow-hidden shrink-0`}>
+      <div className={`${dim} rounded-2xl bg-gradient-to-br from-blue-600 via-blue-800 to-slate-950 border border-blue-400/35 shadow-md flex items-center justify-center relative overflow-hidden shrink-0`}>
         <svg viewBox="0 0 48 48" fill="none" className={iconDim}>
           <path d="M24 5L39 11V23C39 32.5 32.6 40.2 24 43C15.4 40.2 9 32.5 9 23V11L24 5Z" stroke="#93C5FD" strokeWidth="2.3" fill="rgba(15,23,42,0.5)" />
           <path d="M24 12V35M19 17L29 21M19 23L29 27M21 29L27 32" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
@@ -85,9 +79,9 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
     );
   }
 
-  // NARNARAYAN (NTC): Obsidian Black & Titanium Grey — Heavy Drilling Rig Mast & Strata
+  // NARNARAYAN (NTC): Black & Grey Heavy Drilling Rig Mast
   return (
-    <div className={`${dim} rounded-2xl bg-gradient-to-br from-zinc-900 via-neutral-800 to-slate-700 border border-zinc-400/40 shadow-lg shadow-black/40 flex items-center justify-center relative overflow-hidden shrink-0`}>
+    <div className={`${dim} rounded-2xl bg-gradient-to-br from-zinc-900 via-neutral-800 to-slate-700 border border-zinc-400/35 shadow-md flex items-center justify-center relative overflow-hidden shrink-0`}>
       <svg viewBox="0 0 48 48" fill="none" className={iconDim}>
         <path d="M15 38L24 9L33 38" stroke="#E4E4E7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M18.5 27H29.5M20.5 19H27.5" stroke="#A1A1AA" strokeWidth="2.2" strokeLinecap="round" />
@@ -206,26 +200,19 @@ export default function LoginGate({
   };
 
   const activeCompany = companies.find((c) => c.code === selectedCorp) || companies[0];
-  const primaryActionBtn =
-    selectedCorp === 'STC'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
-      : selectedCorp === 'GTC'
-      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-      : 'bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700';
-
-  const pageSurface = isDark ? 'bg-[#090A0D] text-slate-100' : 'bg-[#F3F4F6] text-slate-900';
-  const cardSurface = isDark ? 'bg-[#12141A] border border-white/10 shadow-2xl' : 'bg-white border border-slate-200/90 shadow-xl';
+  const pageSurface = isDark ? 'bg-[#0B0D11] text-slate-100' : 'bg-[#F4F6F9] text-slate-900';
+  const cardSurface = isDark ? 'bg-[#12151C] border border-slate-800 shadow-2xl' : 'bg-white border border-slate-200 shadow-xl';
 
   return (
-    <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden select-none transition-colors duration-300 ${pageSurface}`}>
+    <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden select-none transition-colors duration-200 ${pageSurface}`}>
       <div className="max-w-4xl w-full mx-auto flex items-center justify-between z-30 pb-4">
         <button
           type="button"
           onClick={onBackToClientPortal}
-          className={`flex items-center space-x-2 px-4 py-2 rounded-full border text-xs font-bold shadow-sm transition ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-full border text-xs font-semibold shadow-sm transition ${
             isDark
-              ? 'bg-[#151821] border-white/15 text-slate-200 hover:border-white/40'
-              : 'bg-white border-slate-300 text-slate-800 hover:border-zinc-900'
+              ? 'bg-[#161922] border-slate-800 text-slate-200 hover:border-slate-600'
+              : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
           }`}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -237,31 +224,31 @@ export default function LoginGate({
           onClick={toggleTheme}
           className={`flex items-center space-x-2 px-4 py-2 rounded-full border text-xs font-semibold shadow-sm transition ${
             isDark
-              ? 'bg-[#151821] border-white/15 text-slate-200 hover:border-white/40'
-              : 'bg-white border-slate-300 text-slate-800 hover:border-zinc-900'
+              ? 'bg-[#161922] border-slate-800 text-slate-200 hover:border-slate-600'
+              : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
           }`}
         >
-          {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-zinc-800" />}
-          <span>{isDark ? 'Daylight Studio' : 'Obsidian Dark'}</span>
+          {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
+          <span>{isDark ? 'Daylight Studio' : 'Dark Studio'}</span>
         </button>
       </div>
 
-      <div className={`w-full max-w-4xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden z-10 transition-all ${cardSurface}`}>
-        <div className={`lg:col-span-5 p-7 sm:p-8 border-b lg:border-b-0 lg:border-r flex flex-col justify-between space-y-7 ${isDark ? 'bg-[#0D0F14] border-white/[0.08]' : 'bg-slate-50 border-slate-200'}`}>
+      <div className={`w-full max-w-4xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden z-10 ${cardSurface}`}>
+        <div className={`lg:col-span-5 p-7 sm:p-8 border-b lg:border-b-0 lg:border-r flex flex-col justify-between space-y-7 ${isDark ? 'bg-[#0E1117] border-slate-800' : 'bg-slate-50/80 border-slate-200'}`}>
           <div className="space-y-6">
             <div className="flex items-center space-x-3.5">
-              <CompanyLogo code={selectedCorp} size="lg" />
+              <BrandLogo size="lg" />
               <div>
                 <div className="flex items-center space-x-2">
                   <span className={`font-display font-bold text-xl tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     DRILLTRACK
                   </span>
-                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${activeCompany.badgeClass}`}>
-                    {selectedCorp}
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
+                    ERP
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-                  Executive Command &amp; ERP Access
+                  Executive Command &amp; Vault
                 </p>
               </div>
             </div>
@@ -281,10 +268,10 @@ export default function LoginGate({
                       className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
                         isSelected
                           ? isDark
-                            ? `bg-white/[0.08] ${comp.accentBorder} shadow-md`
-                            : `bg-white ${comp.accentBorder} ring-1 ring-black/10 shadow-sm`
+                            ? 'bg-slate-800/80 border-slate-600 shadow-sm'
+                            : 'bg-white border-slate-900 shadow-sm'
                           : isDark
-                          ? 'bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.05]'
+                          ? 'bg-[#12151C] border-slate-800/80 hover:border-slate-700'
                           : 'bg-white/70 border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -299,8 +286,8 @@ export default function LoginGate({
                           </p>
                         </div>
                       </div>
-                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? comp.ringColor : 'border-slate-500'}`}>
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? (isDark ? 'border-white bg-white' : 'border-slate-900 bg-slate-900') : 'border-slate-400'}`}>
+                        {isSelected && <div className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-slate-900' : 'bg-white'}`} />}
                       </div>
                     </button>
                   );
@@ -309,9 +296,9 @@ export default function LoginGate({
             </div>
           </div>
 
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between ${isDark ? 'bg-white/[0.03] border-white/[0.09]' : 'bg-white border-slate-200 shadow-sm'}`}>
+          <div className={`p-3.5 rounded-2xl border flex items-center justify-between ${isDark ? 'bg-[#12151C] border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
             <div className="flex items-center space-x-2.5">
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${activeCompany.badgeClass}`}>
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-800'}`}>
                 <Award className="w-4 h-4" />
               </div>
               <div>
@@ -330,12 +317,12 @@ export default function LoginGate({
         </div>
 
         <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between">
-          <div className={`flex items-center justify-between gap-2 pb-6 border-b ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
-            <div className={`flex p-1 rounded-xl border ${isDark ? 'bg-[#08090C] border-white/[0.08]' : 'bg-slate-100 border-slate-200'}`}>
+          <div className={`flex items-center justify-between gap-2 pb-6 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+            <div className={`flex p-1 rounded-xl border ${isDark ? 'bg-[#0B0D11] border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
               <button
                 type="button"
                 onClick={() => { setAuthMode('PIN'); setError(''); setPin(''); }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${authMode === 'PIN' ? primaryActionBtn : 'text-slate-400'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${authMode === 'PIN' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-400'}`}
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Quick PIN</span>
@@ -343,7 +330,7 @@ export default function LoginGate({
               <button
                 type="button"
                 onClick={() => { setAuthMode('PASSWORD'); setError(''); }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${authMode === 'PASSWORD' ? primaryActionBtn : 'text-slate-400'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${authMode === 'PASSWORD' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-400'}`}
               >
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Password</span>
@@ -353,7 +340,7 @@ export default function LoginGate({
             <button
               type="button"
               onClick={() => { setAuthMode(authMode === 'CHANGE_PIN' ? 'PIN' : 'CHANGE_PIN'); setError(''); setSuccessMsg(''); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center space-x-1.5 ${authMode === 'CHANGE_PIN' ? primaryActionBtn : isDark ? 'bg-white/[0.03] border-white/[0.08] text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center space-x-1.5 ${authMode === 'CHANGE_PIN' ? 'bg-slate-900 text-white border-slate-900' : isDark ? 'bg-[#161922] border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}
             >
               <Settings2 className="w-3.5 h-3.5" />
               <span>{authMode === 'CHANGE_PIN' ? 'Back to Login' : 'Change PIN'}</span>
@@ -364,7 +351,7 @@ export default function LoginGate({
             {authMode === 'PIN' && (
               <div className="max-w-xs mx-auto text-center space-y-6">
                 <div>
-                  <span className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${activeCompany.badgeClass}`}>
+                  <span className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}>
                     DRILLTRACK • {activeCompany.code} GATE
                   </span>
                   <h2 className={`font-display text-xl font-bold mt-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -377,8 +364,8 @@ export default function LoginGate({
                   {[0, 1, 2, 3].map((idx) => {
                     const filled = pin.length > idx;
                     return (
-                      <div key={idx} className={`w-12 h-14 rounded-2xl border flex items-center justify-center transition-all ${filled ? `${activeCompany.accentBorder} bg-white/10 shadow-md` : isDark ? 'bg-[#08090C] border-white/10' : 'bg-slate-100 border-slate-300'}`}>
-                        <div className={`w-3.5 h-3.5 rounded-full transition-all ${filled ? (selectedCorp === 'STC' ? 'bg-red-500 scale-110' : selectedCorp === 'GTC' ? 'bg-blue-500 scale-110' : isDark ? 'bg-white scale-110' : 'bg-zinc-900 scale-110') : 'bg-slate-400/40'}`} />
+                      <div key={idx} className={`w-12 h-14 rounded-2xl border flex items-center justify-center transition-all ${filled ? (isDark ? 'bg-slate-800 border-slate-500' : 'bg-slate-200/70 border-slate-900') : isDark ? 'bg-[#0B0D11] border-slate-800' : 'bg-slate-100 border-slate-300'}`}>
+                        <div className={`w-3.5 h-3.5 rounded-full transition-all ${filled ? (isDark ? 'bg-white scale-110' : 'bg-slate-900 scale-110') : 'bg-slate-400/40'}`} />
                       </div>
                     );
                   })}
@@ -397,7 +384,7 @@ export default function LoginGate({
                       key={num}
                       type="button"
                       onClick={() => handleDigitClick(num)}
-                      className={`py-3.5 rounded-2xl active:scale-95 border font-mono-num text-lg font-bold transition ${isDark ? 'bg-[#171A23] hover:bg-white/10 border-white/[0.08] text-white' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900 shadow-sm'}`}
+                      className={`py-3.5 rounded-2xl active:scale-95 border font-mono-num text-lg font-bold transition ${isDark ? 'bg-[#161922] hover:bg-slate-800 border-slate-800 text-white' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900 shadow-sm'}`}
                     >
                       {num}
                     </button>
@@ -405,21 +392,21 @@ export default function LoginGate({
                   <button
                     type="button"
                     onClick={() => setPin('')}
-                    className={`py-3.5 rounded-2xl border text-xs font-bold transition ${isDark ? 'bg-white/[0.03] border-white/[0.06] text-slate-400 hover:text-rose-400' : 'bg-slate-100 border-slate-200 text-slate-500 hover:text-rose-600'}`}
+                    className={`py-3.5 rounded-2xl border text-xs font-bold transition ${isDark ? 'bg-[#12151C] border-slate-800 text-slate-400 hover:text-rose-400' : 'bg-slate-100 border-slate-200 text-slate-500 hover:text-rose-600'}`}
                   >
                     CLEAR
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDigitClick('0')}
-                    className={`py-3.5 rounded-2xl active:scale-95 border font-mono-num text-lg font-bold transition ${isDark ? 'bg-[#171A23] hover:bg-white/10 border-white/[0.08] text-white' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900 shadow-sm'}`}
+                    className={`py-3.5 rounded-2xl active:scale-95 border font-mono-num text-lg font-bold transition ${isDark ? 'bg-[#161922] hover:bg-slate-800 border-slate-800 text-white' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900 shadow-sm'}`}
                   >
                     0
                   </button>
                   <button
                     type="button"
                     onClick={handleBackspace}
-                    className={`py-3.5 rounded-2xl border flex items-center justify-center transition ${isDark ? 'bg-white/[0.03] border-white/[0.06] text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-600'}`}
+                    className={`py-3.5 rounded-2xl border flex items-center justify-center transition ${isDark ? 'bg-[#12151C] border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-600'}`}
                   >
                     <Delete className="w-5 h-5" />
                   </button>
@@ -436,12 +423,12 @@ export default function LoginGate({
                 <div className="space-y-3">
                   <div>
                     <label className="text-[11px] font-semibold text-slate-400 block mb-1.5">AUTHORITY ID</label>
-                    <input type="text" disabled value="pratham.patel@drilltrack.in" className={`w-full px-4 py-3 rounded-xl border text-xs font-mono-num ${isDark ? 'bg-[#08090C] border-white/10 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-500'}`} />
+                    <input type="text" disabled value="pratham.patel@drilltrack.in" className={`w-full px-4 py-3 rounded-xl border text-xs font-mono-num ${isDark ? 'bg-[#0B0D11] border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-500'}`} />
                   </div>
                   <div>
                     <label className="text-[11px] font-semibold text-slate-400 block mb-1.5">MASTER PASSWORD</label>
                     <div className="relative">
-                      <input type={showPass ? 'text' : 'password'} required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter Master Password" className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none pr-11 ${isDark ? 'bg-[#08090C] border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
+                      <input type={showPass ? 'text' : 'password'} required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter Master Password" className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none pr-11 ${isDark ? 'bg-[#0B0D11] border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
                       <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                         {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -449,7 +436,7 @@ export default function LoginGate({
                   </div>
                 </div>
                 {error && <p className="text-xs font-semibold text-rose-500">{error}</p>}
-                <button type="submit" className={`w-full py-3.5 rounded-2xl font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-lg transition ${primaryActionBtn}`}>
+                <button type="submit" className="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-md transition">
                   <span>Access {selectedCorp} Dashboard</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -463,9 +450,9 @@ export default function LoginGate({
                   <p className="text-xs text-slate-400 mt-0.5">Set a new 4-digit master PIN (Syncs to Cloud)</p>
                 </div>
                 <div className="space-y-3">
-                  <input type="password" maxLength={4} required placeholder="Current 4-Digit PIN" value={oldPin} onChange={(e) => setOldPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#08090C] border-white/10 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
-                  <input type="password" maxLength={4} required placeholder="New 4-Digit PIN" value={newPin} onChange={(e) => setNewPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#08090C] border-white/10 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
-                  <input type="password" maxLength={4} required placeholder="Confirm New 4-Digit PIN" value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#08090C] border-white/10 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
+                  <input type="password" maxLength={4} required placeholder="Current 4-Digit PIN" value={oldPin} onChange={(e) => setOldPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#0B0D11] border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
+                  <input type="password" maxLength={4} required placeholder="New 4-Digit PIN" value={newPin} onChange={(e) => setNewPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#0B0D11] border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
+                  <input type="password" maxLength={4} required placeholder="Confirm New 4-Digit PIN" value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} className={`w-full px-4 py-3 rounded-xl border text-sm font-mono-num focus:outline-none ${isDark ? 'bg-[#0B0D11] border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'}`} />
                 </div>
                 {error && <p className="text-xs font-semibold text-rose-500">{error}</p>}
                 {successMsg && (
@@ -473,14 +460,14 @@ export default function LoginGate({
                     <CheckCircle2 className="w-4 h-4" /> {successMsg}
                   </p>
                 )}
-                <button type="submit" className={`w-full py-3 rounded-2xl font-bold text-xs uppercase tracking-wider shadow-lg transition ${primaryActionBtn}`}>
+                <button type="submit" className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-md transition">
                   Save New Master PIN
                 </button>
               </form>
             )}
           </div>
 
-          <div className={`pt-4 border-t flex items-center justify-between text-[11px] ${isDark ? 'border-white/[0.08] text-slate-400' : 'border-slate-200 text-slate-500'}`}>
+          <div className={`pt-4 border-t flex items-center justify-between text-[11px] ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'}`}>
             <span className="font-bold">DRILLTRACK ERP</span>
             <span>Ahmedabad, Gujarat • India</span>
           </div>

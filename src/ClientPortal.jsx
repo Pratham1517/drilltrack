@@ -3,7 +3,7 @@ import {
   Lock, Calculator, MapPin, CheckCircle2,
   Send, Sun, Moon, PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench
 } from 'lucide-react';
-import { COMPANIES, CompanyLogo } from './LoginGate';
+import { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 
 const DEFAULT_PORTFOLIO = [
   {
@@ -64,20 +64,20 @@ export default function ClientPortal({
   const [clientName, setClientName] = useState('');
   const [clientSite, setClientSite] = useState('');
 
-  const pageSurface = isDark ? 'bg-[#090A0D] text-slate-100' : 'bg-[#F4F5F7] text-slate-900';
+  const pageSurface = isDark ? 'bg-[#0B0D11] text-slate-100' : 'bg-[#F4F6F9] text-slate-900';
   const glassCard = isDark
-    ? 'bg-[#12141A]/95 border border-white/10 shadow-xl'
-    : 'bg-white border border-slate-200/90 shadow-lg';
+    ? 'bg-[#12151C] border border-slate-800 shadow-lg'
+    : 'bg-white border border-slate-200 shadow-sm';
   const innerInput = isDark
-    ? 'bg-[#0A0C10] border-white/10 text-white focus:border-zinc-400'
-    : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-zinc-900';
+    ? 'bg-[#0B0D11] border-slate-800 text-white focus:border-slate-500'
+    : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-slate-900';
 
   if (maintenanceMode) {
     return (
-      <div className={`min-h-screen flex flex-col justify-between p-6 transition-colors duration-300 ${pageSurface}`}>
+      <div className={`min-h-screen flex flex-col justify-between p-6 transition-colors duration-200 ${pageSurface}`}>
         <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
           <div className="flex items-center space-x-3">
-            <CompanyLogo code="NTC" size="md" />
+            <BrandLogo size="md" />
             <span className={`font-display font-bold text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>
               DRILLTRACK
             </span>
@@ -85,7 +85,7 @@ export default function ClientPortal({
           <button
             onClick={onOpenAdminLogin}
             className={`px-3.5 py-2 rounded-xl border text-[11px] font-semibold flex items-center space-x-1.5 transition ${
-              isDark ? 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white' : 'bg-white border-slate-300 text-slate-700'
+              isDark ? 'bg-[#161922] border-slate-800 text-slate-300 hover:text-white' : 'bg-white border-slate-300 text-slate-700'
             }`}
           >
             <Lock className="w-3.5 h-3.5" />
@@ -93,13 +93,13 @@ export default function ClientPortal({
           </button>
         </div>
 
-        <div className={`max-w-xl w-full mx-auto rounded-[32px] p-8 sm:p-12 text-center space-y-6 my-auto ${glassCard}`}>
-          <div className="w-16 h-16 rounded-2xl bg-red-600/15 border border-red-500/30 text-red-500 flex items-center justify-center mx-auto">
+        <div className={`max-w-xl w-full mx-auto rounded-3xl p-8 sm:p-12 text-center space-y-6 my-auto ${glassCard}`}>
+          <div className="w-16 h-16 rounded-2xl bg-slate-800 text-slate-200 flex items-center justify-center mx-auto">
             <Wrench className="w-8 h-8 animate-pulse" />
           </div>
 
           <div className="space-y-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-red-600/15 text-red-500 border border-red-500/30">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-slate-800 text-slate-200">
               SYSTEM UPGRADE IN PROGRESS
             </span>
             <h1 className={`font-display text-2xl sm:text-3xl font-bold pt-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -115,7 +115,7 @@ export default function ClientPortal({
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <a
                 href="tel:+918141618229"
-                className="px-4 py-2.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 font-bold flex items-center space-x-1.5"
+                className="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold flex items-center space-x-1.5"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>+91 81416 18229</span>
@@ -192,20 +192,20 @@ export default function ClientPortal({
   };
 
   return (
-    <div className={`min-h-screen flex flex-col justify-between transition-colors duration-300 ${pageSurface}`}>
+    <div className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${pageSurface}`}>
       <header
-        className={`sticky top-0 z-30 border-b backdrop-blur-2xl px-4 sm:px-8 h-16 flex items-center justify-between ${
-          isDark ? 'bg-[#090A0D]/90 border-white/[0.08]' : 'bg-white/90 border-slate-200'
+        className={`sticky top-0 z-30 border-b backdrop-blur-xl px-4 sm:px-8 h-16 flex items-center justify-between ${
+          isDark ? 'bg-[#0B0D11]/90 border-slate-800' : 'bg-white/90 border-slate-200'
         }`}
       >
         <div className="flex items-center space-x-3">
-          <CompanyLogo code="NTC" size="md" />
+          <BrandLogo size="md" />
           <div>
             <div className="flex items-center space-x-2">
               <span className={`font-display font-bold text-xl tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 DRILLTRACK
               </span>
-              <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-900 text-white border border-zinc-700">
+              <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-white border border-slate-700">
                 INDIA
               </span>
             </div>
@@ -220,17 +220,17 @@ export default function ClientPortal({
             onClick={toggleTheme}
             className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition ${
               isDark
-                ? 'bg-white/[0.05] border-white/[0.1] text-slate-200 hover:bg-white/[0.1]'
+                ? 'bg-[#161922] border-slate-800 text-slate-200 hover:border-slate-700'
                 : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-zinc-800" />}
+            {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
             <span className="hidden sm:inline">{isDark ? 'Daylight' : 'Dark'}</span>
           </button>
 
           <button
             onClick={onOpenAdminLogin}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 text-xs font-bold shadow-md transition"
+            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 text-xs font-bold shadow-sm transition"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Admin ERP Login</span>
@@ -239,10 +239,10 @@ export default function ClientPortal({
       </header>
 
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-        <section className={`rounded-[32px] p-7 sm:p-12 relative overflow-hidden ${glassCard}`}>
+        <section className={`rounded-3xl p-7 sm:p-12 relative overflow-hidden ${glassCard}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             <div className="lg:col-span-8 space-y-5">
-              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-white/5 border-white/15 text-zinc-200' : 'bg-zinc-900 text-white border-zinc-800'}`}>
+              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-slate-100 text-slate-800 border-slate-200'}`}>
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Gujarat&apos;s Premier Subsurface Drilling Infrastructure</span>
               </div>
@@ -258,7 +258,7 @@ export default function ClientPortal({
               <div className="pt-2 flex flex-wrap items-center gap-3.5 text-xs">
                 <a
                   href="#estimator"
-                  className="px-6 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 font-bold flex items-center space-x-2 shadow-xl transition"
+                  className="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold flex items-center space-x-2 shadow-sm transition"
                 >
                   <Calculator className="w-4 h-4" />
                   <span>Calculate Future Borewell Cost</span>
@@ -267,8 +267,8 @@ export default function ClientPortal({
                   href="tel:+918141618229"
                   className={`px-5 py-3 rounded-2xl border font-bold flex items-center space-x-2 transition ${
                     isDark
-                      ? 'bg-white/[0.04] border-white/15 text-white hover:border-white/40'
-                      : 'bg-white border-slate-300 text-slate-900 hover:border-zinc-900'
+                      ? 'bg-[#161922] border-slate-800 text-white hover:border-slate-600'
+                      : 'bg-white border-slate-300 text-slate-900 hover:border-slate-900'
                   }`}
                 >
                   <PhoneCall className="w-4 h-4 text-emerald-500" />
@@ -279,8 +279,8 @@ export default function ClientPortal({
 
             <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5">
               <div className={`p-4 rounded-2xl border ${innerInput}`}>
-                <div className="flex items-center space-x-2 text-blue-500 text-[11px] font-bold uppercase">
-                  <Droplets className="w-4 h-4" />
+                <div className="flex items-center space-x-2 text-slate-400 text-[11px] font-bold uppercase">
+                  <Droplets className="w-4 h-4 text-blue-500" />
                   <span>Drilling Depth Capacity</span>
                 </div>
                 <p className="font-mono-num text-2xl font-extrabold mt-1">Up to 1,500 FT</p>
@@ -288,8 +288,8 @@ export default function ClientPortal({
               </div>
 
               <div className={`p-4 rounded-2xl border ${innerInput}`}>
-                <div className="flex items-center space-x-2 text-red-500 text-[11px] font-bold uppercase">
-                  <Gauge className="w-4 h-4" />
+                <div className="flex items-center space-x-2 text-slate-400 text-[11px] font-bold uppercase">
+                  <Gauge className="w-4 h-4 text-emerald-500" />
                   <span>Casing Standards</span>
                 </div>
                 <p className="font-mono-num text-xl font-extrabold mt-1">ISI Class 20 / MS</p>
@@ -311,12 +311,12 @@ export default function ClientPortal({
             {companies.map((comp) => (
               <div
                 key={comp.code}
-                className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-1 duration-300 ${glassCard}`}
+                className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-0.5 duration-200 ${glassCard}`}
               >
                 <div className="flex items-center space-x-3.5">
                   <CompanyLogo code={comp.code} size="lg" />
                   <div>
-                    <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded bg-gradient-to-r ${comp.gradient} text-white`}>
+                    <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}>
                       {comp.code} DIVISION
                     </span>
                     <h3 className={`font-display font-bold text-sm mt-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -327,7 +327,7 @@ export default function ClientPortal({
                 <p className="text-xs text-slate-400">{comp.tagline}</p>
                 <div className={`p-3 rounded-xl border text-[11px] font-mono-num flex items-center justify-between ${innerInput}`}>
                   <span className="text-slate-400">Compliance</span>
-                  <span className={`font-bold ${comp.code === 'STC' ? 'text-red-500' : comp.code === 'GTC' ? 'text-blue-500' : isDark ? 'text-zinc-200' : 'text-zinc-900'}`}>
+                  <span className="font-bold">
                     {comp.hasGst ? `GSTIN: ${comp.gst}` : comp.badge}
                   </span>
                 </div>
@@ -346,14 +346,14 @@ export default function ClientPortal({
                 Real-time site status synced directly from DrillTrack Field Operations
               </p>
             </div>
-            <span className={`text-[11px] font-mono-num font-bold px-3 py-1 rounded-full border ${isDark ? 'bg-white/5 border-white/15 text-slate-200' : 'bg-zinc-900 text-white border-zinc-800'}`}>
+            <span className={`text-[11px] font-mono-num font-bold px-3 py-1 rounded-full border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-slate-100 text-slate-800 border-slate-200'}`}>
               {allShowcaseProjects.length} Active &amp; Completed Sites
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {allShowcaseProjects.map((proj) => (
-              <div key={proj.id} className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-1 duration-300 ${glassCard}`}>
+              <div key={proj.id} className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-0.5 duration-200 ${glassCard}`}>
                 <div className="flex items-center justify-between gap-2">
                   {proj.isCompleted ? (
                     <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center gap-1.5">
@@ -361,7 +361,7 @@ export default function ClientPortal({
                       <span>{proj.statusLabel}</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-red-500/15 text-red-500 border border-red-500/30 flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center gap-1.5">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       <span>{proj.statusLabel}</span>
                     </span>
@@ -376,7 +376,7 @@ export default function ClientPortal({
                       {proj.client}
                     </h3>
                     <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-red-500" />
+                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
                       <span>{proj.location}</span>
                     </p>
                   </div>
@@ -386,7 +386,7 @@ export default function ClientPortal({
                   <span className={`font-medium truncate pr-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                     {proj.spec}
                   </span>
-                  <span className="font-mono-num font-extrabold text-blue-500 shrink-0">{proj.depth}</span>
+                  <span className="font-mono-num font-extrabold shrink-0">{proj.depth}</span>
                 </div>
 
                 <p className="text-[11px] text-slate-400">
@@ -397,9 +397,9 @@ export default function ClientPortal({
           </div>
         </section>
 
-        <section id="estimator" className={`rounded-[32px] p-6 sm:p-10 space-y-6 ${glassCard}`}>
-          <div className="border-b border-slate-500/20 pb-4">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-red-500">
+        <section id="estimator" className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
+          <div className={`border-b pb-4 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
               LIVE QUOTATION ENGINE
             </span>
             <h2 className={`font-display text-2xl font-bold mt-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -447,7 +447,7 @@ export default function ClientPortal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="font-semibold text-slate-400 block mb-1.5">
-                    Expected Drilling Depth (FT): <strong className="text-blue-500">{calc.depth} FT</strong>
+                    Expected Drilling Depth (FT): <strong>{calc.depth} FT</strong>
                   </label>
                   <input
                     type="number"
@@ -461,7 +461,7 @@ export default function ClientPortal({
 
                 <div>
                   <label className="font-semibold text-slate-400 block mb-1.5">
-                    Casing Pipe Length (FT): <strong className="text-blue-500">{calc.casingFt} FT</strong>
+                    Casing Pipe Length (FT): <strong>{calc.casingFt} FT</strong>
                   </label>
                   <input
                     type="number"
@@ -519,9 +519,9 @@ export default function ClientPortal({
                     <span className="font-mono-num">₹ {gstAmount.toLocaleString('en-IN')}</span>
                   </div>
                 )}
-                <div className="pt-3 border-t border-slate-500/20 flex items-center justify-between">
+                <div className={`pt-3 border-t flex items-center justify-between ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
                   <span className="font-bold text-sm">Estimated Total</span>
-                  <span className="font-mono-num text-2xl font-extrabold text-blue-500">
+                  <span className="font-mono-num text-2xl font-extrabold">
                     ₹ {grandEstimate.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -544,7 +544,7 @@ export default function ClientPortal({
                 />
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center space-x-2 shadow-lg transition"
+                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center space-x-2 shadow-sm transition"
                 >
                   <Send className="w-4 h-4" />
                   <span>Send Estimate Inquiry on WhatsApp</span>
@@ -557,7 +557,7 @@ export default function ClientPortal({
 
       <footer
         className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-          isDark ? 'border-white/[0.08] text-slate-400 bg-[#090A0D]' : 'border-slate-200 text-slate-500 bg-white'
+          isDark ? 'border-slate-800 text-slate-400 bg-[#0B0D11]' : 'border-slate-200 text-slate-500 bg-white'
         }`}
       >
         <div className="flex items-center space-x-2">
