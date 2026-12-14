@@ -1,0 +1,1590 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Lock, CheckCircle2, Eye, EyeOff, FileText, Users, Layers,
+  Wrench, Search, Calculator, Plus, Download, Upload, Trash2,
+  Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
+  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert
+} from 'lucide-react';
+import LoginGate, { COMPANIES, CompanyLogo } from './LoginGate';
+import ClientPortal from './ClientPortal';
+
+const BANK_DETAILS = {
+  NTC: {
+    accountName: 'NARNARAYAN TUBEWELL COMPANY',
+    bankName: 'HDFC BANK LTD.',
+    branch: 'Naranpura Sports Complex, Naranpura, Ahmedabad - 380013',
+    accountNo: '50200097056101',
+    ifsc: 'HDFC0007445',
+    upiId: '8141618229.1@hdfc',
+  },
+  STC: {
+    accountName: 'SAHJANAND TUBEWELL COMPANY',
+    bankName: 'HDFC BANK LTD.',
+    branch: 'Naranpura Sports Complex, Naranpura, Ahmedabad - 380013',
+    accountNo: '50200097056080',
+    ifsc: 'HDFC0007445',
+    upiId: null,
+  },
+  GTC: {
+    accountName: 'GOPINATH TUBEWELL COMPANY',
+    bankName: 'IDFC FIRST BANK',
+    branch: 'Shyamal Branch, 100 TP Rd, Ahmedabad - 380015',
+    accountNo: '10287619495',
+    ifsc: 'IDFB0040335',
+    upiId: null,
+  },
+};
+
+const INITIAL_DOCS = [
+  {
+    id: 1710000001,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/001',
+    chopdaPage: 'Page 01',
+    partyName: 'EXCEL LIFE SPACE REDEVELOPEMENT LLP',
+    location: 'Vijay 4 Rasta, Ahmedabad',
+    phone: '',
+    scope: '200 Ft • Cement Fiber ISI Class 20',
+    footage: 200,
+    rate: 1283.84,
+    totalAmount: 256768,
+    receivedAmount: 0,
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: 'Rotary / DTH Tube Well Drilling & Cement Fiber ISI Class 20 Casing', unit: 'FT', qty: 200, rate: 1283.84 },
+    ],
+    date: '2026-12-09',
+  },
+];
+
+export default function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'light');
+  const isDark = theme === 'dark';
+
+  const toggleTheme = () => {
+    const next = isDark ? 'light' : 'dark';
+    setTheme(next);
+    localStorage.setItem('dt_ui_theme', next);
+  };
+
+  const [authenticatedCorp, setAuthenticatedCorp] = useState(null);
+  const [showAdminGate, setShowAdminGate] = useState(false);
+  const [maintenanceMode, setMaintenanceMode] = useState(
+    () => localStorage.getItem('dt_maintenance_mode') === 'true'
+  );
+
+  const [savedPin, setSavedPin] = useState(() => localStorage.getItem('dt_master_pin_v3') || '1503');
+  const [clientMode, setClientMode] = useState(false);
+  const [activeNav, setActiveNav] = useState('invoices');
+  const [docFilter, setDocFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
+  const [modal, setModal] = useState(null);
+  const [editingDocId, setEditingDocId] = useState(null);
+  const [selectedDoc, setSelectedDoc] = useState(null);
+  const [studioDoc, setStudioDoc] = useState(null);
+  const [studioTab, setStudioTab] = useState('A4_DOC');
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const fileRef = useRef(null);
+
+  // Strict PIN Authorization Gate for Every Modification
+  const [pinGuard, setPinGuard] = useState({ open: false, title: '', onVerified: null });
+  const [guardInput, setGuardInput] = useState('');
+  const [guardError, setGuardError] = useState('');
+
+  const requireMasterPin = (title, actionCallback) => {
+    setGuardInput('');
+    setGuardError('');
+    setPinGuard({
+      open: true,
+      title,
+      onVerified: () => {
+        setPinGuard({ open: false, title: '', onVerified: null });
+        setGuardInput('');
+        actionCallback();
+      },
+    });
+  };
+
+  const handleGuardSubmit = (e) => {
+    e.preventDefault();
+    if (guardInput === savedPin) {
+      if (pinGuard.onVerified) pinGuard.onVerified();
+    } else {
+      setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel ને જ ફેરફાર કરવાની સત્તા છે.');
+      setGuardInput('');
+    }
+  };
+
+  const [store, setStore] = useState(() => {
+    try {
+      const savedV3 = localStorage.getItem('drilltrack_titanium_v3');
+      if (savedV3) return JSON.parse(savedV3);
+      return { docs: INITIAL_DOCS, expenses: [] };
+    } catch {
+      return { docs: INITIAL_DOCS, expenses: [] };
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(store));
+  }, [store]);
+
+  const [form, setForm] = useState({
+    docType: 'Invoice',
+    partyName: '',
+    location: '',
+    phone: '',
+    chopdaPage: 'Page 02',
+    scope: '8" Cement Fiber ISI Class 20 + Flushing',
+    footage: '',
+    receivedAmount: '',
+    materialCost: '',
+    rigCost: '',
+    labourCost: '',
+    stage: '01. ADVANCE LOCKED (30%)',
+    withGst: true,
+  });
+
+  const [boqItems, setBoqItems] = useState([
+    { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 450 },
+    { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 380 },
+    { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 18000 },
+  ]);
+
+  const [expForm, setExpForm] = useState({
+    category: 'Pipes & Material',
+    title: '',
+    site: '',
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+  });
+
+  const [est, setEst] = useState({ depth: 600, rate: 450, pipeFt: 250, pipeRate: 380, gst: true });
+  const [payAdd, setPayAdd] = useState('');
+
+  if (!authenticatedCorp && !showAdminGate) {
+    return (
+      <ClientPortal
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+        liveDocs={store.docs}
+        maintenanceMode={maintenanceMode}
+        onOpenAdminLogin={() => setShowAdminGate(true)}
+      />
+    );
+  }
+
+  if (!authenticatedCorp && showAdminGate) {
+    return (
+      <LoginGate
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+        savedPin={savedPin}
+        setSavedPin={setSavedPin}
+        onBackToClientPortal={() => setShowAdminGate(false)}
+        onLoginSuccess={(corpCode) => {
+          setAuthenticatedCorp(corpCode);
+          setShowAdminGate(false);
+        }}
+      />
+    );
+  }
+
+  const corp = authenticatedCorp;
+  const currentComp = COMPANIES.find((c) => c.code === corp);
+  const currentBank = BANK_DETAILS[corp];
+  const corpDocs = store.docs.filter((d) => d.corp === corp);
+  const corpExpenses = store.expenses.filter((e) => e.corp === corp);
+
+  const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));
+  const getDocSettled = (d) => Number(d.totalAmount || 0) > 0 && getDocDue(d) <= 0;
+  const getDocStageLabel = (d) => {
+    if (getDocSettled(d)) return 'SETTLED IN FULL';
+    if (d.stage === 'PAID IN FULL') return '04. FINAL BILLING DUE';
+    return d.stage || '04. FINAL BILLING DUE';
+  };
+
+  const totalBilled = corpDocs.reduce((s, d) => s + Number(d.totalAmount || 0), 0);
+  const totalReceived = corpDocs.reduce((s, d) => s + Number(d.receivedAmount || 0), 0);
+  const totalDue = corpDocs.reduce((s, d) => s + getDocDue(d), 0);
+  const totalFootage = corpDocs.reduce((s, d) => s + Number(d.footage || 0), 0);
+
+  const docDirectCost = corpDocs.reduce(
+    (s, d) => s + Number(d.materialCost || 0) + Number(d.rigCost || 0) + Number(d.labourCost || 0),
+    0
+  );
+  const extraCost = corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+  const netProfit = totalBilled - (docDirectCost + extraCost);
+  const profitMargin = totalBilled > 0 ? ((netProfit / totalBilled) * 100).toFixed(1) : '100.0';
+  const pendingAccountsCount = corpDocs.filter((d) => getDocDue(d) > 0).length;
+
+  const filteredDocs = corpDocs.filter((d) => {
+    const q = search.toLowerCase();
+    const matchSearch =
+      d.partyName.toLowerCase().includes(q) ||
+      d.location.toLowerCase().includes(q) ||
+      d.refNo.toLowerCase().includes(q) ||
+      (d.chopdaPage || '').toLowerCase().includes(q);
+    const matchTab =
+      docFilter === 'ALL' ||
+      (docFilter === 'Invoices' && d.type === 'Invoice') ||
+      (docFilter === 'Quotations' && d.type === 'Quotation');
+    return matchSearch && matchTab;
+  });
+
+  const updateBoqRow = (id, field, value) => {
+    setBoqItems((prev) => prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
+  };
+
+  const addBoqRow = () => {
+    setBoqItems((prev) => [
+      ...prev,
+      { id: Date.now(), desc: 'Slotted Strainer Pipe / Gravel / Flushing', unit: 'FT', qty: 100, rate: 350 },
+    ]);
+  };
+
+  const removeBoqRow = (id) => {
+    if (boqItems.length <= 1) return;
+    setBoqItems((prev) => prev.filter((row) => row.id !== id));
+  };
+
+  const boqSubTotal = boqItems.reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0);
+  const boqGrandTotal =
+    currentComp.hasGst && form.withGst ? Math.round(boqSubTotal * 1.18) : Math.round(boqSubTotal);
+
+  const openCreateModal = (type) => {
+    setEditingDocId(null);
+    setForm({
+      docType: type,
+      partyName: '',
+      location: '',
+      phone: '',
+      chopdaPage: `Page ${String(corpDocs.length + 1).padStart(2, '0')}`,
+      scope: '8" Cement Fiber ISI Class 20 + Flushing',
+      footage: '',
+      receivedAmount: '',
+      materialCost: '',
+      rigCost: '',
+      labourCost: '',
+      stage: type === 'Quotation' ? 'QUOTATION SENT' : '01. ADVANCE LOCKED (30%)',
+      withGst: currentComp.hasGst,
+    });
+    setBoqItems([
+      { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 450 },
+      { id: 2, desc: '8" Cement Fiber / UPVC Casing Pipe', unit: 'FT', qty: 250, rate: 380 },
+      { id: 3, desc: 'Pea Gravel Packing & Air Compressor Flushing', unit: 'JOB', qty: 1, rate: 18000 },
+    ]);
+    setModal(type);
+  };
+
+  const openEditModalWithPin = (doc) => {
+    requireMasterPin(`Authorize Edit: ${doc.partyName}`, () => {
+      setEditingDocId(doc.id);
+      setForm({
+        docType: doc.type || 'Invoice',
+        partyName: doc.partyName || '',
+        location: doc.location || '',
+        phone: doc.phone || '',
+        chopdaPage: doc.chopdaPage || 'Page 01',
+        scope: doc.scope || '',
+        footage: doc.footage || '',
+        receivedAmount: doc.receivedAmount || '',
+        materialCost: doc.materialCost || '',
+        rigCost: doc.rigCost || '',
+        labourCost: doc.labourCost || '',
+        stage: doc.stage === 'PAID IN FULL' ? '04. FINAL BILLING DUE' : (doc.stage || '01. ADVANCE LOCKED (30%)'),
+        withGst: doc.withGst !== undefined ? doc.withGst : currentComp.hasGst,
+      });
+      setBoqItems(
+        doc.boqItems && doc.boqItems.length > 0
+          ? doc.boqItems
+          : [{ id: 1, desc: doc.scope || 'Borewell Drilling', unit: 'FT', qty: Number(doc.footage || 0), rate: Number(doc.rate || 0) }]
+      );
+      setModal('EditDoc');
+    });
+  };
+
+  const handleSaveDoc = (e) => {
+    e.preventDefault();
+    const derivedFootage = Number(form.footage) || Number(boqItems[0]?.qty || 0);
+    const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    const nowDate = new Date().toISOString().split('T')[0];
+
+    const isSettledNow = Number(form.receivedAmount || 0) >= boqGrandTotal && boqGrandTotal > 0;
+    const finalStage = isSettledNow ? 'PAID IN FULL' : form.stage;
+
+    if (modal === 'EditDoc' && editingDocId) {
+      setStore((prev) => ({
+        ...prev,
+        docs: prev.docs.map((d) =>
+          d.id === editingDocId
+            ? {
+                ...d,
+                type: form.docType,
+                partyName: form.partyName,
+                location: form.location,
+                phone: form.phone,
+                chopdaPage: form.chopdaPage,
+                scope: form.scope,
+                footage: derivedFootage,
+                receivedAmount: form.receivedAmount,
+                materialCost: form.materialCost,
+                rigCost: form.rigCost,
+                labourCost: form.labourCost,
+                stage: finalStage,
+                withGst: form.withGst,
+                totalAmount: boqGrandTotal,
+                boqItems: [...boqItems],
+                lastEdited: `${nowDate} ${nowTime}`,
+              }
+            : d
+        ),
+      }));
+    } else {
+      const nextNum = String(corpDocs.length + 1).padStart(3, '0');
+      const newDoc = {
+        id: Date.now(),
+        corp,
+        type: form.docType,
+        refNo: `2026-27/${nextNum}`,
+        date: nowDate,
+        partyName: form.partyName,
+        location: form.location,
+        phone: form.phone,
+        chopdaPage: form.chopdaPage,
+        scope: form.scope,
+        footage: derivedFootage,
+        receivedAmount: form.receivedAmount,
+        materialCost: form.materialCost,
+        rigCost: form.rigCost,
+        labourCost: form.labourCost,
+        stage: finalStage,
+        withGst: form.withGst,
+        totalAmount: boqGrandTotal,
+        boqItems: [...boqItems],
+      };
+      setStore((prev) => ({ ...prev, docs: [newDoc, ...prev.docs] }));
+    }
+
+    setEditingDocId(null);
+    setModal(null);
+  };
+
+  const handleRecordPayment = (e) => {
+    e.preventDefault();
+    if (!selectedDoc) return;
+    const added = Number(payAdd || 0);
+    setStore((prev) => ({
+      ...prev,
+      docs: prev.docs.map((d) => {
+        if (d.id !== selectedDoc.id) return d;
+        const newRec = Number(d.receivedAmount || 0) + added;
+        const newStage = newRec >= Number(d.totalAmount) ? 'PAID IN FULL' : d.stage;
+        return { ...d, receivedAmount: newRec, stage: newStage };
+      }),
+    }));
+    setPayAdd('');
+    setModal(null);
+  };
+
+  const handleAddExpense = (e) => {
+    e.preventDefault();
+    const newExp = { id: Date.now(), corp, ...expForm };
+    setStore((prev) => ({ ...prev, expenses: [newExp, ...prev.expenses] }));
+    setExpForm({
+      category: 'Pipes & Material',
+      title: '',
+      site: '',
+      amount: '',
+      date: new Date().toISOString().split('T')[0],
+    });
+    setModal(null);
+  };
+
+  const handleDeleteDocWithPin = (doc) => {
+    requireMasterPin(`Delete Record: ${doc.partyName}`, () => {
+      setStore((prev) => ({ ...prev, docs: prev.docs.filter((d) => d.id !== doc.id) }));
+    });
+  };
+
+  const toggleMaintenanceWithPin = () => {
+    requireMasterPin(
+      maintenanceMode ? 'Set Website LIVE for Clients' : 'Switch Website to Maintenance Mode',
+      () => {
+        const next = !maintenanceMode;
+        setMaintenanceMode(next);
+        localStorage.setItem('dt_maintenance_mode', String(next));
+      }
+    );
+  };
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `DrillTrack_Backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+  };
+
+  const importBackup = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        requireMasterPin('Restore Backup Data', () => {
+          setStore({ docs: parsed.docs || [], expenses: parsed.expenses || [] });
+          alert('Data restored successfully!');
+        });
+      } catch {
+        alert('Invalid backup file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const estBase = Number(est.depth) * Number(est.rate) + Number(est.pipeFt) * Number(est.pipeRate);
+  const estTotal = est.gst && currentComp.hasGst ? Math.round(estBase * 1.18) : estBase;
+
+  const studioItems =
+    studioDoc?.boqItems && studioDoc.boqItems.length > 0
+      ? studioDoc.boqItems
+      : studioDoc
+      ? [
+          {
+            id: 1,
+            desc: studioDoc.scope || 'Tube Well Drilling & Casing Installation',
+            unit: 'FT',
+            qty: Number(studioDoc.footage || 0),
+            rate: Number(studioDoc.rate || 0),
+          },
+        ]
+      : [];
+  const studioSubTotal = studioItems.reduce(
+    (sum, it) => sum + Number(it.qty || 0) * Number(it.rate || 0),
+    0
+  );
+  const studioApplyGst = currentComp.hasGst && studioDoc?.withGst !== false;
+  const studioCgst = studioApplyGst ? Math.round(studioSubTotal * 0.09) : 0;
+  const studioSgst = studioApplyGst ? Math.round(studioSubTotal * 0.09) : 0;
+  const studioGrandTotal = studioSubTotal + studioCgst + studioSgst;
+  const studioReceived = Number(studioDoc?.receivedAmount || 0);
+  const studioDue = Math.max(0, studioGrandTotal - studioReceived);
+  const studioDepth = Number(studioDoc?.footage || 600);
+  const studioCasingDepth = Math.round(studioDepth * 0.55);
+  const studioStrainerEnd = Math.round(studioDepth * 0.88);
+  const studioWaterLevel = Math.round(studioDepth * 0.35);
+
+  const getUpiQrUrl = (amount = 0, note = 'Borewell Payment') => {
+    const upiLink = `upi://pay?pa=8141618229.1@hdfc&pn=${encodeURIComponent(
+      'NARNARAYAN TUBEWELL COMPANY'
+    )}${amount > 0 ? `&am=${amount}` : ''}&cu=INR&tn=${encodeURIComponent(note)}`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+  };
+
+  const shareStudioWhatsApp = () => {
+    if (!studioDoc) return;
+    const gstText = studioApplyGst ? `%0AGSTIN: ${currentComp.gst} (18% GST Incl.)` : '';
+    const bankText = `%0A*Bank:* ${currentBank.bankName} | A/c: ${currentBank.accountNo} | IFSC: ${currentBank.ifsc}`;
+    const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
+    const msg = `*${currentComp.name}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ₹${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ₹${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ₹${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  };
+
+  const shareBankDetailsWhatsApp = () => {
+    const upiLine = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
+    const gstLine = currentComp.hasGst ? `%0A*GSTIN:* ${currentComp.gst}` : '';
+    const msg = `*${currentBank.accountName}*${gstLine}%0A*Bank:* ${currentBank.bankName}%0A*A/c No:* ${currentBank.accountNo}%0A*IFSC Code:* ${currentBank.ifsc}%0A*Branch:* ${currentBank.branch}${upiLine}`;
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  };
+
+  // Clean Solid Surfaces (Zero Gradients/Glows)
+  const pageBg = isDark ? 'bg-[#0E0F12] text-slate-100' : 'bg-[#F6F7F9] text-slate-900';
+  const sidebarBg = isDark ? 'bg-[#13151A] border-[#242730]' : 'bg-white border-[#E2E6ED]';
+  const cardBg = isDark ? 'bg-[#16181D] border border-[#262932]' : 'bg-white border border-[#E2E6ED] shadow-sm';
+  const innerBoxBg = isDark ? 'bg-[#0E0F12] border border-[#242730]' : 'bg-[#F8F9FB] border border-[#E6E9EF]';
+  const primaryBtn =
+    corp === 'STC'
+      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+      : corp === 'GTC'
+      ? 'bg-slate-800 hover:bg-slate-900 text-white'
+      : 'bg-blue-600 hover:bg-blue-700 text-white';
+
+  return (
+    <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 ${pageBg}`}>
+      {/* CLEAN SOLID SIDEBAR */}
+      <aside className={`w-68 border-r flex flex-col justify-between p-4 shrink-0 print:hidden ${sidebarBg}`}>
+        <div className="space-y-5">
+          <div className="flex items-center space-x-3 px-1 pt-1">
+            <CompanyLogo code={corp} size="md" />
+            <div>
+              <div className="flex items-center space-x-1.5">
+                <span className={`font-bold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  DRILLTRACK
+                </span>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400">
+                  ERP
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400">Enterprise Management</p>
+            </div>
+          </div>
+
+          {/* COMPANY SWITCHER */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setSwitcherOpen(!switcherOpen)}
+              className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${innerBoxBg}`}
+            >
+              <div className="min-w-0 pr-2">
+                <div className="flex items-center space-x-2">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${primaryBtn}`}>
+                    {currentComp.code}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    {currentComp.hasGst ? 'GST REGISTERED' : 'NON-GST'}
+                  </span>
+                </div>
+                <p className={`font-bold text-xs truncate mt-1.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {currentComp.name}
+                </p>
+                <p className="text-[10px] font-mono-num text-slate-400 truncate mt-0.5">
+                  {currentComp.hasGst ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
+                </p>
+              </div>
+              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {switcherOpen && (
+              <div className={`absolute left-0 right-0 mt-1.5 rounded-xl p-1.5 shadow-xl z-50 space-y-1 border ${cardBg}`}>
+                {COMPANIES.map((c) => {
+                  const active = c.code === corp;
+                  return (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => {
+                        setAuthenticatedCorp(c.code);
+                        setSwitcherOpen(false);
+                      }}
+                      className={`w-full text-left p-2.5 rounded-lg transition flex items-center justify-between ${
+                        active
+                          ? isDark
+                            ? 'bg-white/10'
+                            : 'bg-slate-100'
+                          : isDark
+                          ? 'hover:bg-white/5'
+                          : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-2.5 min-w-0">
+                        <CompanyLogo code={c.code} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold truncate">{c.shortName}</p>
+                          <p className="text-[10px] text-slate-400 truncate">
+                            {c.hasGst ? `GST: ${c.gst}` : c.badge}
+                          </p>
+                        </div>
+                      </div>
+                      {active && <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* NAVIGATION */}
+          <nav className="space-y-1">
+            {[
+              { id: 'invoices', label: 'Invoices & Quotations', icon: FileText, count: corpDocs.length },
+              { id: 'parties', label: 'Party Accounts', icon: Users, count: corpDocs.length },
+              {
+                id: 'Pipes & Material',
+                label: 'Pipes & Material',
+                icon: Layers,
+                count: corpExpenses.filter((e) => e.category === 'Pipes & Material').length,
+              },
+              {
+                id: 'Rig Settlements',
+                label: 'Rig Settlements',
+                icon: Wrench,
+                count: corpExpenses.filter((e) => e.category === 'Rig Settlements').length,
+              },
+              {
+                id: 'Site Labour Cost',
+                label: 'Site Labour Cost',
+                icon: Users,
+                count: corpExpenses.filter((e) => e.category === 'Site Labour Cost').length,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveNav(item.id)}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+                    active
+                      ? primaryBtn
+                      : isDark
+                      ? 'text-slate-400 hover:bg-white/5 hover:text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <span className="flex items-center space-x-2.5">
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono-num font-semibold ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-500/15 text-slate-400'
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* BOTTOM AUTHORITY & BACKUP */}
+        <div className={`pt-4 border-t space-y-2.5 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+          <div className={`px-3 py-2.5 rounded-xl flex items-center space-x-2.5 ${innerBoxBg}`}>
+            <Award className="w-4 h-4 text-blue-500 shrink-0" />
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                SOLE AUTHORITY
+              </p>
+              <p className="font-bold text-xs">Pratham Patel</p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => {
+              setAuthenticatedCorp(null);
+              setShowAdminGate(false);
+            }}
+            className="w-full flex items-center justify-center space-x-2 py-2 rounded-xl border border-slate-500/25 hover:bg-slate-500/10 text-xs font-semibold transition"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Lock &amp; Exit to Portal</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={exportBackup}
+              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Backup</span>
+            </button>
+            <button
+              onClick={() => fileRef.current?.click()}
+              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+            >
+              <Upload className="w-3.5 h-3.5 text-blue-500" />
+              <span>Restore</span>
+            </button>
+            <input ref={fileRef} type="file" accept=".json" onChange={importBackup} className="hidden" />
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <div className="flex-1 flex flex-col justify-between overflow-x-hidden print:hidden">
+        <div>
+          <header className={`h-16 border-b px-6 flex items-center justify-between gap-3 ${sidebarBg}`}>
+            <div className="relative flex-1 max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search party, site, chopda..."
+                className={`w-full rounded-xl pl-10 pr-4 py-2 text-xs focus:outline-none ${innerBoxBg}`}
+              />
+            </div>
+
+            <div className="flex items-center space-x-2 shrink-0">
+              <button
+                onClick={() => setModal('BankQR')}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              >
+                <QrCode className="w-3.5 h-3.5 text-blue-500" />
+                <span>Bank / UPI</span>
+              </button>
+
+              <button
+                onClick={toggleMaintenanceWithPin}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+                  maintenanceMode
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-emerald-600/15 text-emerald-600 border border-emerald-600/30'
+                }`}
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                <span>{maintenanceMode ? 'Maint: ON' : 'Site: LIVE'}</span>
+              </button>
+
+              <button
+                onClick={toggleTheme}
+                className={`p-2 rounded-xl transition ${innerBoxBg}`}
+                title="Switch Light / Dark"
+              >
+                {isDark ? <Sun className="w-4 h-4 text-slate-300" /> : <Moon className="w-4 h-4 text-slate-700" />}
+              </button>
+
+              <button
+                onClick={() => setClientMode(!clientMode)}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                  clientMode ? primaryBtn : innerBoxBg
+                }`}
+              >
+                {clientMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{clientMode ? 'Client: ON' : 'Client View'}</span>
+              </button>
+
+              <button
+                onClick={() => setModal('Reports')}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="hidden xl:inline">Reports</span>
+              </button>
+
+              <button
+                onClick={() => setModal('Estimator')}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              >
+                <Calculator className="w-3.5 h-3.5 text-blue-500" />
+                <span className="hidden xl:inline">Estimator</span>
+              </button>
+
+              <button
+                onClick={() => openCreateModal('Quotation')}
+                className={`flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Quote</span>
+              </button>
+
+              <button
+                onClick={() => openCreateModal('Invoice')}
+                className={`flex items-center space-x-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${primaryBtn}`}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Bill</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="p-6 space-y-6">
+            {/* 4 CLEAN METRIC CARDS */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className={`rounded-2xl p-5 ${cardBg}`}>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Total Billed Business
+                </p>
+                <p className="text-2xl font-bold font-mono-num mt-2">
+                  ₹ {totalBilled.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {currentComp.hasGst ? 'GST Compliant Turnover' : 'Proprietary Turnover'}
+                </p>
+              </div>
+
+              <div className={`rounded-2xl p-5 ${cardBg}`}>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  {clientMode ? 'Engineering Standard' : 'Net Pocket Profit'}
+                </p>
+                <p className="text-2xl font-bold font-mono-num text-emerald-500 mt-2">
+                  {clientMode ? 'ISI / ISO GRADE' : `₹ ${netProfit.toLocaleString('en-IN')}`}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {clientMode ? 'Certified Subsurface Execution' : `Net Margin: ${profitMargin}%`}
+                </p>
+              </div>
+
+              <div className={`rounded-2xl p-5 ${cardBg}`}>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Market Recovery Due
+                </p>
+                <p className="text-2xl font-bold font-mono-num mt-2">
+                  ₹ {totalDue.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {pendingAccountsCount} Accounts Pending
+                </p>
+              </div>
+
+              <div className={`rounded-2xl p-5 ${cardBg}`}>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Footage Executed
+                </p>
+                <p className="text-2xl font-bold font-mono-num mt-2">
+                  {totalFootage.toLocaleString('en-IN')}{' '}
+                  <span className="text-sm font-medium text-slate-400">Ft</span>
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Received: ₹{totalReceived.toLocaleString('en-IN')}
+                </p>
+              </div>
+            </div>
+
+            {/* WORKSPACE GRID */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-4">
+                {(activeNav === 'invoices' || activeNav === 'parties') && (
+                  <>
+                    <div className="flex items-center space-x-2">
+                      {[
+                        { id: 'ALL', label: `All (${corpDocs.length})` },
+                        { id: 'Invoices', label: 'Invoices' },
+                        { id: 'Quotations', label: 'Quotations' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          onClick={() => setDocFilter(tab.id)}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                            docFilter === tab.id ? primaryBtn : cardBg
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredDocs.map((doc) => {
+                        const due = getDocDue(doc);
+                        const siteCost =
+                          Number(doc.materialCost || 0) +
+                          Number(doc.rigCost || 0) +
+                          Number(doc.labourCost || 0);
+                        const siteProfit = Number(doc.totalAmount) - siteCost;
+                        const isPaid = getDocSettled(doc);
+                        const stageBadgeText = getDocStageLabel(doc);
+
+                        return (
+                          <div key={doc.id} className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${
+                                  isPaid
+                                    ? 'bg-emerald-500/15 text-emerald-500'
+                                    : 'bg-blue-500/15 text-blue-500'
+                                }`}
+                              >
+                                {stageBadgeText}
+                              </span>
+                              <span className="text-[11px] font-mono-num text-slate-400">
+                                {doc.refNo} • {doc.chopdaPage || 'Page 01'}
+                              </span>
+                            </div>
+
+                            <div>
+                              <h3 className="font-bold text-sm uppercase tracking-tight">
+                                {doc.partyName}
+                              </h3>
+                              <div className="flex items-center justify-between text-xs text-slate-400 mt-1">
+                                <span className="flex items-center gap-1">
+                                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                                  <span>{doc.location}</span>
+                                </span>
+                                {doc.lastEdited && <span className="text-[10px]">Edited: {doc.lastEdited}</span>}
+                              </div>
+                            </div>
+
+                            <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${innerBoxBg}`}>
+                              <span className="truncate pr-2">{doc.scope}</span>
+                              <span className="font-mono-num font-bold text-blue-500 shrink-0">
+                                {doc.footage} FT
+                              </span>
+                            </div>
+
+                            {!clientMode && (
+                              <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl text-[11px] ${innerBoxBg}`}>
+                                <div>
+                                  <span className="text-slate-400 block">Gross Billed</span>
+                                  <span className="font-mono-num font-semibold">
+                                    ₹{Number(doc.totalAmount).toLocaleString('en-IN')}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block">Mat + Rig</span>
+                                  <span className="font-mono-num font-semibold text-slate-400">
+                                    ₹{siteCost.toLocaleString('en-IN')}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block">Net Profit</span>
+                                  <span className="font-mono-num font-semibold text-emerald-500">
+                                    ₹{siteProfit.toLocaleString('en-IN')}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+                              <div>
+                                <p className="text-sm font-bold font-mono-num">
+                                  ₹{Number(doc.totalAmount).toLocaleString('en-IN')}
+                                </p>
+                                <p className={`text-[11px] font-semibold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                  {isPaid ? 'Due: ₹0' : `Due: ₹${due.toLocaleString('en-IN')}`}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center space-x-1.5">
+                                {!clientMode && (
+                                  <button
+                                    onClick={() => openEditModalWithPin(doc)}
+                                    title="PIN Protected Edit"
+                                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                  >
+                                    <Edit3 className="w-3 h-3 text-blue-500" />
+                                    <span>Edit</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  onClick={() => {
+                                    setStudioDoc(doc);
+                                    setStudioTab('A4_DOC');
+                                  }}
+                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                >
+                                  <FileCheck2 className="w-3.5 h-3.5 text-blue-500" />
+                                  <span>A4</span>
+                                </button>
+
+                                {!isPaid && !clientMode && (
+                                  <button
+                                    onClick={() =>
+                                      requireMasterPin(`Record Payment: ${doc.partyName}`, () => {
+                                        setSelectedDoc(doc);
+                                        setModal('Payment');
+                                      })
+                                    }
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-500 text-[11px] font-semibold"
+                                  >
+                                    + Pay
+                                  </button>
+                                )}
+
+                                {!clientMode && (
+                                  <button
+                                    onClick={() => handleDeleteDocWithPin(doc)}
+                                    title="PIN Protected Delete"
+                                    className="p-2 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {['Pipes & Material', 'Rig Settlements', 'Site Labour Cost'].includes(activeNav) && (
+                  <div className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold text-sm">{activeNav}</h3>
+                      <button
+                        onClick={() => {
+                          setExpForm({ ...expForm, category: activeNav });
+                          setModal('Expense');
+                        }}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 ${primaryBtn}`}
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Entry
+                      </button>
+                    </div>
+
+                    {corpExpenses.filter((e) => e.category === activeNav).length === 0 ? (
+                      <p className="text-xs text-slate-400">No entries recorded yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {corpExpenses
+                          .filter((e) => e.category === activeNav)
+                          .map((item) => (
+                            <div key={item.id} className={`flex items-center justify-between p-3.5 rounded-xl text-xs ${innerBoxBg}`}>
+                              <div>
+                                <p className="font-semibold">{item.title}</p>
+                                <p className="text-slate-400 text-[11px]">Site: {item.site} • {item.date}</p>
+                              </div>
+                              <span className="font-mono-num font-bold text-rose-500">
+                                ₹ {Number(item.amount).toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT SUMMARY PANEL */}
+              <div className={`rounded-2xl p-5 flex flex-col justify-between space-y-6 h-fit ${cardBg}`}>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-sm">Pending Collections</h3>
+                    <span className="text-[10px] font-mono-num text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">
+                      PIN PROTECTED
+                    </span>
+                  </div>
+
+                  <div className={`rounded-xl p-4 space-y-3 ${innerBoxBg}`}>
+                    {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
+                      <p className="text-xs text-slate-400">No pending collections</p>
+                    ) : (
+                      corpDocs
+                        .filter((d) => getDocDue(d) > 0)
+                        .map((d) => (
+                          <div key={d.id} className="flex items-center justify-between text-xs">
+                            <span className="font-medium truncate pr-2">{d.partyName}</span>
+                            <span className="font-mono-num font-bold text-rose-500 shrink-0">
+                              ₹{getDocDue(d).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        ))
+                    )}
+                  </div>
+
+                  <div className={`rounded-xl p-3.5 space-y-1 text-[11px] ${innerBoxBg}`}>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase">
+                      SETTLEMENT ACCOUNT ({corp})
+                    </p>
+                    <p className="font-bold">{currentBank.bankName}</p>
+                    <p className="font-mono-num text-slate-400">A/c: {currentBank.accountNo}</p>
+                    <p className="font-mono-num text-slate-400">IFSC: {currentBank.ifsc}</p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setModal('Estimator')}
+                  className={`w-full py-3 rounded-xl font-semibold text-xs flex items-center justify-center space-x-2 transition ${primaryBtn}`}
+                >
+                  <Calculator className="w-4 h-4" />
+                  <span>Open Rate Estimator</span>
+                </button>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-slate-400 ${sidebarBg}`}>
+          <span>DRILLTRACK ERP • {currentComp.name}</span>
+          <span>Sole Authority: <strong className={isDark ? 'text-white' : 'text-slate-900'}>Pratham Patel</strong></span>
+        </footer>
+      </div>
+
+      {/* ==================== MASTER PIN AUTHORIZATION MODAL ==================== */}
+      {pinGuard.open && (
+        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+          <div className={`max-w-xs w-full rounded-2xl p-6 space-y-4 shadow-2xl ${cardBg}`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-blue-500">
+                <ShieldAlert className="w-5 h-5" />
+                <span className="font-bold text-xs uppercase tracking-wider">Master PIN Required</span>
+              </div>
+              <button
+                onClick={() => setPinGuard({ open: false, title: '', onVerified: null })}
+                className="text-slate-400 hover:text-slate-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs font-semibold">{pinGuard.title}</p>
+
+            <form onSubmit={handleGuardSubmit} className="space-y-3">
+              <input
+                type="password"
+                maxLength={4}
+                autoFocus
+                required
+                placeholder="Enter 4-Digit PIN"
+                value={guardInput}
+                onChange={(e) => setGuardInput(e.target.value)}
+                className={`w-full p-3 rounded-xl text-center font-mono-num text-lg tracking-[0.5em] focus:outline-none ${innerBoxBg}`}
+              />
+              {guardError && <p className="text-[11px] font-semibold text-rose-500">{guardError}</p>}
+              <button type="submit" className={`w-full py-2.5 rounded-xl font-bold text-xs ${primaryBtn}`}>
+                Verify &amp; Proceed
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* A4 & STRATA STUDIO MODAL */}
+      {studioDoc && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-[#13151A] border border-[#262932] rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto">
+            <div className="px-5 py-3.5 bg-[#16181D] border-b border-[#262932] flex flex-wrap items-center justify-between gap-3 print:hidden">
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => setStudioTab('A4_DOC')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold ${studioTab === 'A4_DOC' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+                >
+                  Official A4 {studioDoc.type}
+                </button>
+                <button
+                  onClick={() => setStudioTab('STRATA_LOG')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 ${studioTab === 'STRATA_LOG' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Borehole Strata Log</span>
+                </button>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <button onClick={shareStudioWhatsApp} className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+                  <Send className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </button>
+                <button onClick={() => window.print()} className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print / PDF</span>
+                </button>
+                <button onClick={() => setStudioDoc(null)} className="p-1.5 rounded-lg text-slate-400 hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {studioTab === 'A4_DOC' && (
+              <div className="p-4 sm:p-8 bg-slate-900/50 max-h-[82vh] overflow-y-auto print:p-0 print:bg-white print:max-h-none">
+                <div className="bg-white text-slate-900 rounded-xl print:rounded-none p-6 sm:p-10 shadow-xl space-y-6 max-w-3xl mx-auto">
+                  <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-900 pb-5">
+                    <div>
+                      <div className="flex items-center space-x-2.5">
+                        <div className="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center font-black text-sm">
+                          {currentComp.code}
+                        </div>
+                        <div>
+                          <h1 className="text-xl font-black tracking-tight text-slate-900">{currentComp.name}</h1>
+                          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{currentComp.tagline}</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-2">Ahmedabad, Gujarat • Contact: +91 81416 18229</p>
+                      {currentComp.hasGst && (
+                        <p className="text-xs font-extrabold text-slate-900 mt-1">
+                          GSTIN: <span className="font-mono">{currentComp.gst}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="sm:text-right">
+                      <span className="inline-block px-3 py-1 rounded bg-slate-900 text-white text-xs font-black uppercase tracking-widest">
+                        {studioApplyGst && studioDoc.type === 'Invoice' ? 'TAX INVOICE' : studioDoc.type.toUpperCase()}
+                      </span>
+                      <p className="text-xs font-bold text-slate-700 mt-2 font-mono">Ref No: {studioDoc.refNo}</p>
+                      <p className="text-xs text-slate-500">Date: {studioDoc.date}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+                    <div>
+                      <p className="text-[10px] font-extrabold text-slate-400 uppercase">BILLED TO</p>
+                      <p className="font-black text-sm text-slate-900 mt-1 uppercase">{studioDoc.partyName}</p>
+                      <p className="text-slate-600 mt-0.5">Site: {studioDoc.location}</p>
+                    </div>
+                    <div className="sm:text-right">
+                      <p className="text-[10px] font-extrabold text-slate-400 uppercase">SPECIFICATIONS</p>
+                      <p className="font-bold text-slate-800 mt-1">Target Depth: {studioDepth} FT</p>
+                      <p className="text-slate-600">Casing Depth: {studioCasingDepth} FT</p>
+                    </div>
+                  </div>
+
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
+                        <th className="py-2.5 px-3">#</th>
+                        <th className="py-2.5 px-3">Description</th>
+                        <th className="py-2.5 px-3 text-right">Qty</th>
+                        <th className="py-2.5 px-3 text-right">Rate (₹)</th>
+                        <th className="py-2.5 px-3 text-right">Amount (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 border-b border-slate-300">
+                      {studioItems.map((item, index) => (
+                        <tr key={item.id || index}>
+                          <td className="py-3 px-3 font-mono text-slate-500">{index + 1}</td>
+                          <td className="py-3 px-3 font-bold text-slate-800">{item.desc}</td>
+                          <td className="py-3 px-3 text-right font-mono">{item.qty} {item.unit || 'FT'}</td>
+                          <td className="py-3 px-3 text-right font-mono">{Number(item.rate).toLocaleString('en-IN')}</td>
+                          <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">
+                            {(Number(item.qty || 0) * Number(item.rate || 0)).toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                    <div className="sm:col-span-7 space-y-3 text-[11px] text-slate-700">
+                      <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-300 flex items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <p className="font-extrabold text-xs text-slate-900 uppercase">Bank Details:</p>
+                          <p><strong>A/c Name:</strong> {currentBank.accountName}</p>
+                          <p><strong>Bank:</strong> {currentBank.bankName}</p>
+                          <p className="font-mono"><strong>A/c No:</strong> {currentBank.accountNo}</p>
+                          <p className="font-mono"><strong>IFSC:</strong> {currentBank.ifsc}</p>
+                          {currentBank.upiId && (
+                            <p className="font-mono text-blue-700 font-bold"><strong>UPI ID:</strong> {currentBank.upiId}</p>
+                          )}
+                        </div>
+
+                        {currentBank.upiId && (
+                          <div className="text-center shrink-0 bg-white p-2 rounded-lg border border-slate-200">
+                            <img
+                              src={getUpiQrUrl(studioDue, `${studioDoc.refNo} ${studioDoc.partyName}`)}
+                              alt="Narnarayan HDFC UPI QR"
+                              className="w-24 h-24 object-contain mx-auto"
+                            />
+                            <span className="text-[9px] font-extrabold text-slate-700 block mt-1">SCAN TO PAY</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-5 bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-2 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Sub-Total</span>
+                        <span className="font-mono font-bold">₹ {studioSubTotal.toLocaleString('en-IN')}</span>
+                      </div>
+                      {studioApplyGst && (
+                        <>
+                          <div className="flex justify-between text-slate-600">
+                            <span>CGST (9%)</span>
+                            <span className="font-mono">₹ {studioCgst.toLocaleString('en-IN')}</span>
+                          </div>
+                          <div className="flex justify-between text-slate-600">
+                            <span>SGST (9%)</span>
+                            <span className="font-mono">₹ {studioSgst.toLocaleString('en-IN')}</span>
+                          </div>
+                        </>
+                      )}
+                      <div className="flex justify-between pt-2 border-t border-slate-300 text-sm font-black text-slate-900">
+                        <span>Grand Total</span>
+                        <span className="font-mono">₹ {studioGrandTotal.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex justify-between text-emerald-700 font-bold">
+                        <span>Paid</span>
+                        <span className="font-mono">₹ {studioReceived.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex justify-between text-rose-700 font-extrabold pt-1 border-t border-slate-200">
+                        <span>Balance Due</span>
+                        <span className="font-mono">₹ {studioDue.toLocaleString('en-IN')}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-8 flex justify-between items-end text-xs">
+                    <div className="text-slate-400">Receiver&apos;s Signature &amp; Stamp</div>
+                    <div className="text-right">
+                      <p className="font-black text-slate-900">For, {currentComp.name}</p>
+                      <p className="text-slate-600 mt-5 font-bold">Pratham Patel (Authorized Signatory)</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {studioTab === 'STRATA_LOG' && (
+              <div className="p-6 sm:p-8 space-y-6 max-h-[82vh] overflow-y-auto text-white">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-base">Borehole Strata &amp; Casing Chart</h3>
+                    <p className="text-xs text-slate-400">Site: {studioDoc.location} • Depth: {studioDepth} FT</p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-mono-num font-bold">
+                    Water Level: ~{studioWaterLevel} FT
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-[#0E0F12] border border-[#262932] rounded-xl p-6">
+                  <div className="md:col-span-5 flex flex-col items-center">
+                    <div className="w-full max-w-[230px] border border-slate-700 rounded-lg overflow-hidden text-[11px] font-mono-num">
+                      <div className="bg-slate-800 p-3 flex justify-between">
+                        <span>0 - {Math.round(studioDepth * 0.25)} FT</span>
+                        <span>Alluvial Soil</span>
+                      </div>
+                      <div className="bg-blue-950 p-4 flex justify-between">
+                        <span>{Math.round(studioDepth * 0.25)} - {studioStrainerEnd} FT</span>
+                        <span>Sand + Gravel</span>
+                      </div>
+                      <div className="bg-slate-900 p-4 flex justify-between">
+                        <span>{studioStrainerEnd} - {studioDepth} FT</span>
+                        <span>Hard Strata</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-7 space-y-3 text-xs">
+                    <div className="p-4 rounded-lg bg-white/5 flex justify-between items-center">
+                      <div>
+                        <p className="font-bold">1. Blank Casing Pipe</p>
+                        <p className="text-slate-400 text-[11px]">{studioDoc.scope}</p>
+                      </div>
+                      <span className="font-mono-num font-bold text-blue-400">0 to {studioCasingDepth} FT</span>
+                    </div>
+                    <div className="p-4 rounded-lg bg-blue-500/10 flex justify-between items-center">
+                      <div>
+                        <p className="font-bold text-blue-400">2. Slotted Strainer Pipe</p>
+                        <p className="text-slate-300 text-[11px]">Precision Slotted Filter</p>
+                      </div>
+                      <span className="font-mono-num font-bold text-blue-400">{studioCasingDepth} to {studioStrainerEnd} FT</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* CREATE & EDIT BOQ MODAL */}
+      {(modal === 'Quotation' || modal === 'Invoice' || modal === 'EditDoc') && (
+        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
+          <div className={`rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${cardBg}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+              <h3 className="font-bold text-sm">
+                {modal === 'EditDoc'
+                  ? `Edit ${form.docType} — ${form.partyName || 'Entry'}`
+                  : modal === 'Quotation'
+                  ? `New Quotation (${currentComp.shortName})`
+                  : `New Official Bill (${currentComp.shortName})`}
+              </h3>
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-blue-500">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDoc} className="space-y-4">
+              {modal === 'EditDoc' && (
+                <div className={`flex items-center justify-between p-2.5 rounded-xl ${innerBoxBg}`}>
+                  <span className="font-semibold text-slate-400">Document Type:</span>
+                  <div className="flex space-x-2">
+                    {['Quotation', 'Invoice'].map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setForm({ ...form, docType: t })}
+                        className={`px-3 py-1 rounded-lg font-semibold ${form.docType === t ? primaryBtn : 'text-slate-400'}`}
+                      >
+                        {t === 'Invoice' ? 'Final Bill' : 'Quotation'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input required placeholder="Client / Party Name" value={form.partyName} onChange={(e) => setForm({ ...form, partyName: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <input required placeholder="Site Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <input placeholder="Chopda Ref" value={form.chopdaPage} onChange={(e) => setForm({ ...form, chopdaPage: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <input type="number" placeholder="Total Depth (FT)" value={form.footage} onChange={(e) => setForm({ ...form, footage: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}>
+                  <option value="QUOTATION SENT">QUOTATION SENT</option>
+                  <option value="01. ADVANCE LOCKED (30%)">01. ADVANCE LOCKED (30%)</option>
+                  <option value="02. DRILLING IN PROGRESS">02. DRILLING IN PROGRESS</option>
+                  <option value="03. CASING & FLUSHING DONE">03. CASING &amp; FLUSHING DONE</option>
+                  <option value="04. FINAL BILLING DUE">04. FINAL BILLING DUE</option>
+                  <option value="PAID IN FULL">PAID IN FULL</option>
+                </select>
+              </div>
+
+              <div className={`space-y-2 p-3.5 rounded-xl ${innerBoxBg}`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-blue-500 uppercase">BOQ Engineering Items</span>
+                  <button type="button" onClick={addBoqRow} className="text-[11px] font-semibold text-blue-500 flex items-center gap-1">
+                    <Plus className="w-3.5 h-3.5" /> Add Row
+                  </button>
+                </div>
+
+                {boqItems.map((row) => (
+                  <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
+                    <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${cardBg}`} />
+                    <input type="number" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${cardBg}`} />
+                    <input type="number" step="any" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${cardBg}`} />
+                    <button type="button" onClick={() => removeBoqRow(row.id)} className="col-span-1 text-slate-400 hover:text-rose-500 flex justify-center">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-500/20">
+                  {currentComp.hasGst ? (
+                    <label className="flex items-center space-x-2">
+                      <input type="checkbox" checked={form.withGst} onChange={(e) => setForm({ ...form, withGst: e.target.checked })} />
+                      <span>Apply 18% GST (Narnarayan)</span>
+                    </label>
+                  ) : (
+                    <span className="text-slate-400">Non-GST ({currentComp.shortName})</span>
+                  )}
+                  <span className="font-mono-num font-bold text-sm text-blue-500">
+                    Total: ₹ {boqGrandTotal.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Material Cost ₹</label>
+                  <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Rig Rent ₹</label>
+                  <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-emerald-500 font-semibold block mb-1">Advance / Paid ₹</label>
+                  <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                </div>
+              </div>
+
+              <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
+                {modal === 'EditDoc' ? 'Save Updated Changes' : `Save ${form.docType}`}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* OTHER MODALS */}
+      {modal && !['Quotation', 'Invoice', 'EditDoc'].includes(modal) && (
+        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
+          <div className={`rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${cardBg}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+              <h3 className="font-bold text-sm">
+                {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
+                {modal === 'Estimator' && 'Borewell Rate Estimator'}
+                {modal === 'Reports' && (currentComp.hasGst ? `CA Summary (${currentComp.gst})` : `Summary (${currentComp.name})`)}
+                {modal === 'Expense' && `Add ${expForm.category}`}
+                {modal === 'Payment' && `Record Payment — ${selectedDoc?.partyName}`}
+              </h3>
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-blue-500">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {modal === 'BankQR' && (
+              <div className="space-y-4">
+                {currentBank.upiId && (
+                  <div className="bg-white p-4 rounded-xl text-center space-y-2 border border-slate-200">
+                    <img src={getUpiQrUrl(0, currentBank.accountName)} alt="Narnarayan UPI QR" className="w-44 h-44 mx-auto object-contain" />
+                    <p className="font-mono font-bold text-slate-900 text-xs">UPI ID: {currentBank.upiId}</p>
+                  </div>
+                )}
+
+                <div className={`p-4 rounded-xl space-y-1.5 ${innerBoxBg}`}>
+                  <p><strong>Account Name:</strong> {currentBank.accountName}</p>
+                  <p><strong>Bank:</strong> {currentBank.bankName}</p>
+                  <p className="font-mono-num"><strong>A/c No:</strong> {currentBank.accountNo}</p>
+                  <p className="font-mono-num"><strong>IFSC:</strong> {currentBank.ifsc}</p>
+                  <p><strong>Branch:</strong> {currentBank.branch}</p>
+                </div>
+
+                <button onClick={shareBankDetailsWhatsApp} className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center space-x-2">
+                  <Send className="w-4 h-4" />
+                  <span>Share Bank Details on WhatsApp</span>
+                </button>
+              </div>
+            )}
+
+            {modal === 'Payment' && (
+              <form onSubmit={handleRecordPayment} className="space-y-3">
+                <p className="text-slate-400">
+                  Total: ₹{Number(selectedDoc?.totalAmount || 0).toLocaleString('en-IN')} | Paid: ₹{Number(selectedDoc?.receivedAmount || 0).toLocaleString('en-IN')}
+                </p>
+                <input required type="number" placeholder="Received Amount (₹)" value={payAdd} onChange={(e) => setPayAdd(e.target.value)} className={`w-full p-3 rounded-xl font-mono-num text-sm ${innerBoxBg}`} />
+                <button type="submit" className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">
+                  Confirm Payment
+                </button>
+              </form>
+            )}
+
+            {modal === 'Estimator' && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-slate-400 block mb-1">Depth (FT)</label>
+                    <input type="number" value={est.depth} onChange={(e) => setEst({ ...est, depth: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Drilling Rate (₹/FT)</label>
+                    <input type="number" value={est.rate} onChange={(e) => setEst({ ...est, rate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Casing Pipe (FT)</label>
+                    <input type="number" value={est.pipeFt} onChange={(e) => setEst({ ...est, pipeFt: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Pipe Rate (₹/FT)</label>
+                    <input type="number" value={est.pipeRate} onChange={(e) => setEst({ ...est, pipeRate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                </div>
+                {currentComp.hasGst && (
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" checked={est.gst} onChange={(e) => setEst({ ...est, gst: e.target.checked })} />
+                    <span>Include 18% GST (Narnarayan)</span>
+                  </label>
+                )}
+                <div className={`p-4 rounded-xl text-center ${innerBoxBg}`}>
+                  <p className="text-slate-400">Estimated Quote</p>
+                  <p className="text-2xl font-bold font-mono-num text-blue-500 mt-1">₹ {estTotal.toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+            )}
+
+            {modal === 'Reports' && (
+              <div className="space-y-3">
+                <div className={`p-3.5 rounded-xl space-y-1.5 ${innerBoxBg}`}>
+                  <p><strong>Company:</strong> {currentComp.name}</p>
+                  {currentComp.hasGst && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
+                  <p><strong>Total Billed:</strong> ₹ {totalBilled.toLocaleString('en-IN')}</p>
+                  <p><strong>Total Received:</strong> ₹ {totalReceived.toLocaleString('en-IN')}</p>
+                  <p><strong>Outstanding Due:</strong> ₹ {totalDue.toLocaleString('en-IN')}</p>
+                  <p><strong>Net Profit:</strong> ₹ {netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
+                </div>
+                <button onClick={exportBackup} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">
+                  Download Statement (JSON)
+                </button>
+              </div>
+            )}
+
+            {modal === 'Expense' && (
+              <form onSubmit={handleAddExpense} className="space-y-3">
+                <input required placeholder="Item / Vendor Description" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
+                  Save Expense
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

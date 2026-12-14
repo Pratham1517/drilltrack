@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.015em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-display {
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Ultra-Clean Solid Surfaces (No Dots, No Gradients, No Distracting Glows) */
+.client-hero-mesh,
+.bg-engineering-dark {
+  background-color: #0E0F12;
+}
+
+.client-light-mesh,
+.bg-engineering-light {
+  background-color: #F6F7F9;
+}
+
+.glass-panel-dark {
+  background-color: #16181D;
+  border: 1px solid #262932;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.glass-panel-light {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E6ED;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+}
