@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Lock, Calculator, MapPin, CheckCircle2,
-  Send, Sun, Moon, PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench
+  Lock, MapPin, CheckCircle2, Send, Sun, Moon,
+  PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench, ShieldCheck, ArrowUpRight
 } from 'lucide-react';
 import { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 
@@ -52,25 +52,24 @@ export default function ClientPortal({
   maintenanceMode = false,
   companies = COMPANIES,
 }) {
-  const [calc, setCalc] = useState({
+  const [inquiry, setInquiry] = useState({
     entity: 'NTC',
-    pipeType: 'UPVC_ISI',
-    depth: 600,
-    casingFt: 300,
-    flushing: true,
-    includeGst: true,
+    projectType: 'Industrial GIDC / Factory',
+    pipeType: '8" UPVC Heavy ISI Casing',
+    approxDepth: '600 - 800 FT',
+    clientName: '',
+    clientPhone: '',
+    clientSite: '',
+    notes: '',
   });
 
-  const [clientName, setClientName] = useState('');
-  const [clientSite, setClientSite] = useState('');
-
-  const pageSurface = isDark ? 'bg-[#0B0D11] text-slate-100' : 'bg-[#F4F6F9] text-slate-900';
+  const pageSurface = isDark ? 'bg-[#090B0E] text-zinc-100' : 'bg-[#F2F4F8] text-zinc-900';
   const glassCard = isDark
-    ? 'bg-[#12151C] border border-slate-800 shadow-lg'
-    : 'bg-white border border-slate-200 shadow-sm';
+    ? 'bg-[#11141B] border border-zinc-800/90 shadow-xl'
+    : 'bg-white border border-zinc-200/90 shadow-sm';
   const innerInput = isDark
-    ? 'bg-[#0B0D11] border-slate-800 text-white focus:border-slate-500'
-    : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-slate-900';
+    ? 'bg-[#0A0C10] border-zinc-800 text-white focus:border-zinc-500'
+    : 'bg-zinc-50 border-zinc-200 text-zinc-900 focus:border-zinc-900';
 
   if (maintenanceMode) {
     return (
@@ -78,15 +77,11 @@ export default function ClientPortal({
         <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
           <div className="flex items-center space-x-3">
             <BrandLogo size="md" />
-            <span className={`font-display font-bold text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              DRILLTRACK
-            </span>
+            <span className="font-display font-bold text-lg tracking-tight">DRILLTRACK</span>
           </div>
           <button
             onClick={onOpenAdminLogin}
-            className={`px-3.5 py-2 rounded-xl border text-[11px] font-semibold flex items-center space-x-1.5 transition ${
-              isDark ? 'bg-[#161922] border-slate-800 text-slate-300 hover:text-white' : 'bg-white border-slate-300 text-slate-700'
-            }`}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center space-x-1.5 transition ${innerInput}`}
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Admin Access</span>
@@ -94,50 +89,36 @@ export default function ClientPortal({
         </div>
 
         <div className={`max-w-xl w-full mx-auto rounded-3xl p-8 sm:p-12 text-center space-y-6 my-auto ${glassCard}`}>
-          <div className="w-16 h-16 rounded-2xl bg-slate-800 text-slate-200 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-zinc-800 text-zinc-200 flex items-center justify-center mx-auto">
             <Wrench className="w-8 h-8 animate-pulse" />
           </div>
-
           <div className="space-y-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-slate-800 text-slate-200">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-zinc-800 text-zinc-200">
               SYSTEM UPGRADE IN PROGRESS
             </span>
-            <h1 className={`font-display text-2xl sm:text-3xl font-bold pt-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold pt-2">
               Portal is Currently Under Maintenance
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
               અમે હાલમાં અમારી નવી સાઇટ્સ અને એન્જિનિયરિંગ ડેટા અપડેટ કરી રહ્યા છીએ. થોડી જ વારમાં પોર્ટલ ફરીથી લાઈવ થઈ જશે.
             </p>
           </div>
-
           <div className={`p-4 rounded-2xl border text-xs space-y-2 ${innerInput}`}>
-            <p className="text-slate-400">નવા બોરવેલ કે તાત્કાલિક ઇન્ક્વાયરી માટે સીધો સંપર્ક કરો:</p>
+            <p className="text-zinc-400">નવા બોરવેલ કે તાત્કાલિક ઇન્ક્વાયરી માટે સીધો સંપર્ક કરો:</p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <a
-                href="tel:+918141618229"
-                className="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold flex items-center space-x-1.5"
-              >
+              <a href="tel:+918141618229" className="px-4 py-2.5 rounded-xl bg-zinc-900 text-white font-bold flex items-center space-x-1.5">
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>+91 81416 18229</span>
               </a>
-              <a
-                href="https://wa.me/918141618229?text=Hello%20DrillTrack%20Team,%20I%20need%20borewell%20inquiry."
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold flex items-center space-x-1.5"
-              >
+              <a href="https://wa.me/918141618229?text=Hello%20DrillTrack%20Team,%20I%20need%20borewell%20inquiry." target="_blank" rel="noreferrer" className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold flex items-center space-x-1.5">
                 <Send className="w-3.5 h-3.5" />
                 <span>WhatsApp Inquiry</span>
               </a>
             </div>
           </div>
-
-          <p className="text-[11px] text-slate-500">
-            Narnarayan • Sahjanand • Gopinath Tubewell Co. — Ahmedabad
-          </p>
         </div>
 
-        <div className="text-center text-[11px] text-slate-500">
+        <div className="text-center text-[11px] text-zinc-500">
           DRILLTRACK Infrastructure • Sole Authority: Pratham Patel
         </div>
       </div>
@@ -167,27 +148,10 @@ export default function ClientPortal({
 
   const allShowcaseProjects = [...liveProjects, ...DEFAULT_PORTFOLIO];
 
-  const drillingRate = calc.depth > 700 ? 520 : calc.depth > 500 ? 460 : 420;
-  const pipeRates = {
-    UPVC_ISI: { label: '8" UPVC Heavy ISI Casing', rate: 390 },
-    CEMENT_FIBER: { label: '8" Cement Fiber ISI Class 20', rate: 480 },
-    MS_STEEL: { label: '8" MS Heavy Slotted & Plain', rate: 780 },
-  };
-
-  const selectedPipe = pipeRates[calc.pipeType];
-  const drillingCost = Number(calc.depth || 0) * drillingRate;
-  const pipeCost = Number(calc.casingFt || 0) * selectedPipe.rate;
-  const flushingCost = calc.flushing ? 18000 : 0;
-  const subTotal = drillingCost + pipeCost + flushingCost;
-
-  const isNarnarayan = calc.entity === 'NTC';
-  const gstAmount = isNarnarayan && calc.includeGst ? Math.round(subTotal * 0.18) : 0;
-  const grandEstimate = subTotal + gstAmount;
-
-  const sendEstimateWhatsApp = (e) => {
+  const sendSiteSurveyWhatsApp = (e) => {
     e.preventDefault();
-    const compName = companies.find((c) => c.code === calc.entity)?.name || 'NARNARAYAN TUBEWELL CO.';
-    const msg = `*New Borewell Estimate Inquiry — DRILLTRACK*%0A*Selected Firm:* ${compName}%0A*Client Name:* ${clientName || 'Prospective Client'}%0A*Site Location:* ${clientSite || 'Ahmedabad'}%0A*Target Depth:* ${calc.depth} FT%0A*Casing Pipe:* ${calc.casingFt} FT (${selectedPipe.label})%0A*Compressor Flushing:* ${calc.flushing ? 'Yes' : 'No'}%0A*Estimated Quote:* ₹${grandEstimate.toLocaleString('en-IN')} ${gstAmount > 0 ? '(Incl. 18% GST)' : '(Non-GST)'}`;
+    const compName = companies.find((c) => c.code === inquiry.entity)?.name || 'NARNARAYAN TUBEWELL CO.';
+    const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Expected Depth:* ${inquiry.approxDepth}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
     window.open(`https://wa.me/918141618229?text=${msg}`, '_blank');
   };
 
@@ -195,21 +159,19 @@ export default function ClientPortal({
     <div className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${pageSurface}`}>
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-xl px-4 sm:px-8 h-16 flex items-center justify-between ${
-          isDark ? 'bg-[#0B0D11]/90 border-slate-800' : 'bg-white/90 border-slate-200'
+          isDark ? 'bg-[#090B0E]/90 border-zinc-800' : 'bg-white/90 border-zinc-200'
         }`}
       >
         <div className="flex items-center space-x-3">
           <BrandLogo size="md" />
           <div>
             <div className="flex items-center space-x-2">
-              <span className={`font-display font-bold text-xl tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                DRILLTRACK
-              </span>
-              <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-white border border-slate-700">
+              <span className="font-display font-bold text-xl tracking-tight">DRILLTRACK</span>
+              <span className="text-[9px] font-mono-num font-bold px-2 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700">
                 INDIA
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 font-medium hidden sm:block">
+            <p className="text-[11px] text-zinc-400 font-medium hidden sm:block">
               Narnarayan • Sahjanand • Gopinath Tubewell Group
             </p>
           </div>
@@ -218,19 +180,15 @@ export default function ClientPortal({
         <div className="flex items-center space-x-2.5">
           <button
             onClick={toggleTheme}
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition ${
-              isDark
-                ? 'bg-[#161922] border-slate-800 text-slate-200 hover:border-slate-700'
-                : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-            }`}
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition ${innerInput}`}
           >
-            {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
+            {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-zinc-700" />}
             <span className="hidden sm:inline">{isDark ? 'Daylight' : 'Dark'}</span>
           </button>
 
           <button
             onClick={onOpenAdminLogin}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 text-xs font-bold shadow-sm transition"
+            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 text-xs font-bold shadow-sm transition"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Admin ERP Login</span>
@@ -239,94 +197,89 @@ export default function ClientPortal({
       </header>
 
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
+        {/* HERO SECTION */}
         <section className={`rounded-3xl p-7 sm:p-12 relative overflow-hidden ${glassCard}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             <div className="lg:col-span-8 space-y-5">
-              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-slate-100 text-slate-800 border-slate-200'}`}>
+              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-zinc-800/80 border-zinc-700 text-zinc-200' : 'bg-zinc-100 text-zinc-800 border-zinc-200'}`}>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Gujarat&apos;s Premier Subsurface Drilling Infrastructure</span>
+                <span>Gujarat&apos;s Industrial &amp; Commercial Borewell Specialists</span>
               </div>
 
-              <h1 className={`font-display text-3xl sm:text-5xl font-bold leading-[1.12] ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Deep Aquifer Borewell &amp; Industrial Tubewell Engineering
+              <h1 className="font-display text-3xl sm:text-5xl font-bold leading-[1.1]">
+                Precision Deep-Aquifer Drilling &amp; Tubewell Engineering
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl">
                 ઇન્ડસ્ટ્રીયલ GIDC પ્લાન્ટ્સ, કોમર્શિયલ પ્રોજેક્ટ્સ અને રહેણાંક સોસાયટીઓ માટે હાઈ-પ્રેશર DTH અને Rotary રિગ મશીનરી દ્વારા સંપૂર્ણ ISI/ISO ધોરણો મુજબ ટ્યુબવેલ ડ્રિલિંગ, કેસિંગ અને કોમ્પ્રેસર ફ્લશિંગ સોલ્યુશન્સ.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3.5 text-xs">
                 <a
-                  href="#estimator"
-                  className="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold flex items-center space-x-2 shadow-sm transition"
+                  href="#site-inquiry"
+                  className="px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 font-bold flex items-center space-x-2 shadow-sm transition"
                 >
-                  <Calculator className="w-4 h-4" />
-                  <span>Calculate Future Borewell Cost</span>
+                  <span>Get Exact Site Quotation</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </a>
                 <a
                   href="tel:+918141618229"
-                  className={`px-5 py-3 rounded-2xl border font-bold flex items-center space-x-2 transition ${
-                    isDark
-                      ? 'bg-[#161922] border-slate-800 text-white hover:border-slate-600'
-                      : 'bg-white border-slate-300 text-slate-900 hover:border-slate-900'
-                  }`}
+                  className={`px-5 py-3.5 rounded-2xl border font-bold flex items-center space-x-2 transition ${innerInput}`}
                 >
                   <PhoneCall className="w-4 h-4 text-emerald-500" />
-                  <span>+91 81416 18229</span>
+                  <span className="font-mono-num">+91 81416 18229</span>
                 </a>
               </div>
             </div>
 
             <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5">
               <div className={`p-4 rounded-2xl border ${innerInput}`}>
-                <div className="flex items-center space-x-2 text-slate-400 text-[11px] font-bold uppercase">
+                <div className="flex items-center space-x-2 text-zinc-400 text-[11px] font-bold uppercase">
                   <Droplets className="w-4 h-4 text-blue-500" />
-                  <span>Drilling Depth Capacity</span>
+                  <span>Drilling Capacity</span>
                 </div>
                 <p className="font-mono-num text-2xl font-extrabold mt-1">Up to 1,500 FT</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Rotary &amp; DTH Heavy Rigs</p>
+                <p className="text-[11px] text-zinc-400 mt-0.5">Rotary &amp; DTH Heavy Rigs</p>
               </div>
 
               <div className={`p-4 rounded-2xl border ${innerInput}`}>
-                <div className="flex items-center space-x-2 text-slate-400 text-[11px] font-bold uppercase">
+                <div className="flex items-center space-x-2 text-zinc-400 text-[11px] font-bold uppercase">
                   <Gauge className="w-4 h-4 text-emerald-500" />
                   <span>Casing Standards</span>
                 </div>
                 <p className="font-mono-num text-xl font-extrabold mt-1">ISI Class 20 / MS</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Cement Fiber, UPVC &amp; Steel</p>
+                <p className="text-[11px] text-zinc-400 mt-0.5">Cement Fiber, UPVC &amp; Steel</p>
               </div>
             </div>
           </div>
         </section>
 
+        {/* GROUP COMPANIES */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className={`font-display text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className="font-display text-xl font-bold">
               Our Group Companies (અમારી કંપનીઓ)
             </h2>
-            <span className="text-[11px] font-semibold text-slate-400">3 Specialized Divisions</span>
+            <span className="text-[11px] font-mono-num font-semibold text-zinc-400">3 DIVISIONS</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {companies.map((comp) => (
-              <div
-                key={comp.code}
-                className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-0.5 duration-200 ${glassCard}`}
-              >
+              <div key={comp.code} className={`rounded-3xl p-6 space-y-4 transition hover:-translate-y-0.5 duration-200 ${glassCard}`}>
                 <div className="flex items-center space-x-3.5">
                   <CompanyLogo code={comp.code} size="lg" />
                   <div>
-                    <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}>
+                    <span className={`text-[9px] font-mono-num font-bold px-2 py-0.5 rounded border ${innerInput}`}>
                       {comp.code} DIVISION
                     </span>
-                    <h3 className={`font-display font-bold text-sm mt-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <h3 className="font-display font-bold text-sm mt-1">
                       {comp.name}
                     </h3>
                   </div>
                 </div>
-                <p className="text-xs text-slate-400">{comp.tagline}</p>
+                <p className="text-xs text-zinc-400">{comp.tagline}</p>
                 <div className={`p-3 rounded-xl border text-[11px] font-mono-num flex items-center justify-between ${innerInput}`}>
-                  <span className="text-slate-400">Compliance</span>
+                  <span className="text-zinc-400">Compliance</span>
                   <span className="font-bold">
                     {comp.hasGst ? `GSTIN: ${comp.gst}` : comp.badge}
                   </span>
@@ -336,17 +289,18 @@ export default function ClientPortal({
           </div>
         </section>
 
+        {/* LIVE & EXECUTED PROJECTS */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className={`font-display text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h2 className="font-display text-xl font-bold">
                 Live Sites &amp; Executed Projects (ચાલુ અને પૂર્ણ થયેલા કામ)
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-zinc-400 mt-0.5">
                 Real-time site status synced directly from DrillTrack Field Operations
               </p>
             </div>
-            <span className={`text-[11px] font-mono-num font-bold px-3 py-1 rounded-full border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-slate-100 text-slate-800 border-slate-200'}`}>
+            <span className={`text-[11px] font-mono-num font-bold px-3 py-1 rounded-full border ${innerInput}`}>
               {allShowcaseProjects.length} Active &amp; Completed Sites
             </span>
           </div>
@@ -366,198 +320,157 @@ export default function ClientPortal({
                       <span>{proj.statusLabel}</span>
                     </span>
                   )}
-                  <span className="text-[11px] font-bold text-slate-400">{proj.category}</span>
+                  <span className="text-[11px] font-bold text-zinc-400">{proj.category}</span>
                 </div>
 
                 <div className="flex items-start space-x-3">
                   <CompanyLogo code={proj.corpCode} size="sm" />
                   <div>
-                    <h3 className={`font-display font-bold text-base uppercase ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <h3 className="font-display font-bold text-base uppercase">
                       {proj.client}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                    <p className="text-xs text-zinc-400 mt-1 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-zinc-400" />
                       <span>{proj.location}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className={`p-3.5 rounded-2xl border flex items-center justify-between text-xs ${innerInput}`}>
-                  <span className={`font-medium truncate pr-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {proj.spec}
-                  </span>
+                  <span className="font-medium truncate pr-2">{proj.spec}</span>
                   <span className="font-mono-num font-extrabold shrink-0">{proj.depth}</span>
                 </div>
 
-                <p className="text-[11px] text-slate-400">
-                  Division: <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>{proj.corp}</strong>
+                <p className="text-[11px] text-zinc-400">
+                  Division: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{proj.corp}</strong>
                 </p>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="estimator" className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
-          <div className={`border-b pb-4 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-              LIVE QUOTATION ENGINE
-            </span>
-            <h2 className={`font-display text-2xl font-bold mt-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              ભવિષ્યમાં બોરવેલ કરાવવા માટેનો અંદાજિત ખર્ચ જાણો
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              તમારી સાઇટના ફૂટ અને પાઇપ પસંદ કરો — તરત અંદાજિત ખર્ચ જોવા મળશે અને સીધું WhatsApp પર મોકલી શકાશે
-            </p>
+        {/* SITE SURVEY & EXACT RATE INQUIRY (NO FAKE HARDCODED PRICES) */}
+        <section id="site-inquiry" className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
+          <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+            <div>
+              <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-zinc-400">
+                DIRECT ENGINEERING DESK
+              </span>
+              <h2 className="font-display text-2xl font-bold mt-1">
+                તમારી સાઇટ મુજબ ચોક્કસ ભાવ (Quotation) મેળવો
+              </h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                દરેક વિસ્તાર (GIDC / સોસાયટી / ખેતી) અને જમીનના સ્તર મુજબ ડ્રિલિંગ તથા પાઇપના ભાવ અલગ હોય છે — તમારી સાઇટની વિગત મોકલો એટલે અમારી ટીમ ચોક્કસ ક્વોટેશન આપશે.
+              </p>
+            </div>
+            <div className="flex items-center space-x-2 text-xs font-bold text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2 rounded-xl">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Free Site Inspection</span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="font-semibold text-slate-400 block mb-1.5">
-                    Select Billing Company
-                  </label>
-                  <select
-                    value={calc.entity}
-                    onChange={(e) => setCalc({ ...calc, entity: e.target.value })}
-                    className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
-                  >
-                    <option value="NTC">Narnarayan Tubewell Co. (GST Billing)</option>
-                    <option value="STC">Sahjanand Tubewell Co. (Non-GST)</option>
-                    <option value="GTC">Gopinath Tubewell Co. (Non-GST)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="font-semibold text-slate-400 block mb-1.5">
-                    Casing Pipe Specification
-                  </label>
-                  <select
-                    value={calc.pipeType}
-                    onChange={(e) => setCalc({ ...calc, pipeType: e.target.value })}
-                    className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
-                  >
-                    <option value="UPVC_ISI">8&quot; UPVC Heavy ISI Casing (₹390/ft)</option>
-                    <option value="CEMENT_FIBER">8&quot; Cement Fiber ISI Class 20 (₹480/ft)</option>
-                    <option value="MS_STEEL">8&quot; Heavy MS Steel Casing (₹780/ft)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="font-semibold text-slate-400 block mb-1.5">
-                    Expected Drilling Depth (FT): <strong>{calc.depth} FT</strong>
-                  </label>
-                  <input
-                    type="number"
-                    min="100"
-                    max="1500"
-                    value={calc.depth}
-                    onChange={(e) => setCalc({ ...calc, depth: Number(e.target.value) })}
-                    className={`w-full p-3.5 border rounded-2xl font-mono-num font-bold focus:outline-none ${innerInput}`}
-                  />
-                </div>
-
-                <div>
-                  <label className="font-semibold text-slate-400 block mb-1.5">
-                    Casing Pipe Length (FT): <strong>{calc.casingFt} FT</strong>
-                  </label>
-                  <input
-                    type="number"
-                    min="40"
-                    max="1200"
-                    value={calc.casingFt}
-                    onChange={(e) => setCalc({ ...calc, casingFt: Number(e.target.value) })}
-                    className={`w-full p-3.5 border rounded-2xl font-mono-num font-bold focus:outline-none ${innerInput}`}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-5 pt-1">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={calc.flushing}
-                    onChange={(e) => setCalc({ ...calc, flushing: e.target.checked })}
-                  />
-                  <span>High-Pressure Air Compressor Flushing &amp; Gravel Pack</span>
-                </label>
-
-                {isNarnarayan && (
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={calc.includeGst}
-                      onChange={(e) => setCalc({ ...calc, includeGst: e.target.checked })}
-                    />
-                    <span>Include 18% GST (Narnarayan)</span>
-                  </label>
-                )}
-              </div>
+          <form onSubmit={sendSiteSurveyWhatsApp} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Your Name / Company Name *</label>
+              <input
+                required
+                placeholder="e.g. Shivalik Developers / Rajeshbhai Patel"
+                value={inquiry.clientName}
+                onChange={(e) => setInquiry({ ...inquiry, clientName: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl focus:outline-none ${innerInput}`}
+              />
             </div>
 
-            <form onSubmit={sendEstimateWhatsApp} className={`lg:col-span-5 p-6 rounded-3xl border space-y-4 text-xs ${innerInput}`}>
-              <div className="space-y-2">
-                <div className="flex justify-between text-slate-400">
-                  <span>Drilling ({calc.depth} FT × ₹{drillingRate})</span>
-                  <span className="font-mono-num">₹ {drillingCost.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-slate-400">
-                  <span>Casing Pipe ({calc.casingFt} FT × ₹{selectedPipe.rate})</span>
-                  <span className="font-mono-num">₹ {pipeCost.toLocaleString('en-IN')}</span>
-                </div>
-                {calc.flushing && (
-                  <div className="flex justify-between text-slate-400">
-                    <span>Gravel &amp; Air Flushing</span>
-                    <span className="font-mono-num">₹ {flushingCost.toLocaleString('en-IN')}</span>
-                  </div>
-                )}
-                {gstAmount > 0 && (
-                  <div className="flex justify-between text-slate-400">
-                    <span>GST (18%)</span>
-                    <span className="font-mono-num">₹ {gstAmount.toLocaleString('en-IN')}</span>
-                  </div>
-                )}
-                <div className={`pt-3 border-t flex items-center justify-between ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                  <span className="font-bold text-sm">Estimated Total</span>
-                  <span className="font-mono-num text-2xl font-extrabold">
-                    ₹ {grandEstimate.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              </div>
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Mobile Number *</label>
+              <input
+                required
+                type="tel"
+                placeholder="e.g. 98250 XXXXX"
+                value={inquiry.clientPhone}
+                onChange={(e) => setInquiry({ ...inquiry, clientPhone: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl font-mono-num focus:outline-none ${innerInput}`}
+              />
+            </div>
 
-              <div className="space-y-2.5 pt-1">
-                <input
-                  required
-                  placeholder="Your Name / Company Name"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                  className={`w-full p-3 border rounded-xl focus:outline-none ${innerInput}`}
-                />
-                <input
-                  required
-                  placeholder="Site Location (e.g. Changodar / Bavla / Bopal)"
-                  value={clientSite}
-                  onChange={(e) => setClientSite(e.target.value)}
-                  className={`w-full p-3 border rounded-xl focus:outline-none ${innerInput}`}
-                />
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center space-x-2 shadow-sm transition"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Send Estimate Inquiry on WhatsApp</span>
-                </button>
-              </div>
-            </form>
-          </div>
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Exact Site Location / GIDC *</label>
+              <input
+                required
+                placeholder="e.g. Odhav GIDC / Changodar / Bavla / Bopal"
+                value={inquiry.clientSite}
+                onChange={(e) => setInquiry({ ...inquiry, clientSite: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl focus:outline-none ${innerInput}`}
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Preferred Billing Division</label>
+              <select
+                value={inquiry.entity}
+                onChange={(e) => setInquiry({ ...inquiry, entity: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
+              >
+                <option value="NTC">Narnarayan Tubewell Co. (GST Billing)</option>
+                <option value="STC">Sahjanand Tubewell Co. (Non-GST)</option>
+                <option value="GTC">Gopinath Tubewell Co. (Non-GST)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Project Type</label>
+              <select
+                value={inquiry.projectType}
+                onChange={(e) => setInquiry({ ...inquiry, projectType: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
+              >
+                <option value="Industrial GIDC / Factory">Industrial GIDC / Factory Borewell</option>
+                <option value="Residential Society / Commercial">Residential Society / Commercial Scheme</option>
+                <option value="Agriculture / Farm Borewell">Agriculture / Farm Borewell</option>
+                <option value="Old Borewell Flushing / Repair">Old Borewell Flushing / Repair</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Expected Depth &amp; Pipe Preference</label>
+              <select
+                value={inquiry.pipeType}
+                onChange={(e) => setInquiry({ ...inquiry, pipeType: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
+              >
+                <option value='8" UPVC Heavy ISI Casing'>8&quot; UPVC Heavy ISI Casing</option>
+                <option value='8" Cement Fiber ISI Class 20'>8&quot; Cement Fiber ISI Class 20</option>
+                <option value='10" / 12" Heavy MS Steel Casing'>10&quot; / 12&quot; Heavy MS Steel Casing</option>
+                <option value="Need Engineer Advice">Need Engineer Advice on Pipe</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="font-semibold text-zinc-400 block mb-1.5">Additional Site Requirement (Optional)</label>
+              <input
+                placeholder="e.g. Required depth around 700 ft, 3-phase power available at site..."
+                value={inquiry.notes}
+                onChange={(e) => setInquiry({ ...inquiry, notes: e.target.value })}
+                className={`w-full p-3.5 border rounded-2xl focus:outline-none ${innerInput}`}
+              />
+            </div>
+
+            <div className="md:col-span-2 pt-2">
+              <button
+                type="submit"
+                className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center space-x-2 shadow-sm transition"
+              >
+                <Send className="w-4 h-4" />
+                <span>Send Site Details on WhatsApp for Exact Rate</span>
+              </button>
+            </div>
+          </form>
         </section>
       </main>
 
       <footer
         className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-          isDark ? 'border-slate-800 text-slate-400 bg-[#0B0D11]' : 'border-slate-200 text-slate-500 bg-white'
+          isDark ? 'border-zinc-800 text-zinc-400 bg-[#090B0E]' : 'border-zinc-200 text-zinc-500 bg-white'
         }`}
       >
         <div className="flex items-center space-x-2">
