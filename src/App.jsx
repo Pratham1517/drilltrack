@@ -3,14 +3,15 @@ import {
   Lock, CheckCircle2, Eye, EyeOff, FileText, Users, Layers,
   Wrench, Search, Calculator, Plus, Download, Upload, Trash2,
   Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
-  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud
+  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt,
+  Cloud, ArrowRightLeft, BellRing, Settings
 } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
 
-const BANK_DETAILS = {
+const DEFAULT_BANK_DETAILS = {
   NTC: {
     accountName: 'NARNARAYAN TUBEWELL COMPANY',
     bankName: 'HDFC BANK LTD.',
@@ -18,6 +19,7 @@ const BANK_DETAILS = {
     accountNo: '50200097056101',
     ifsc: 'HDFC0007445',
     upiId: '8141618229.1@hdfc',
+    phone: '+91 81416 18229',
   },
   STC: {
     accountName: 'SAHJANAND TUBEWELL COMPANY',
@@ -25,7 +27,8 @@ const BANK_DETAILS = {
     branch: 'Naranpura Sports Complex, Naranpura, Ahmedabad - 380013',
     accountNo: '50200097056080',
     ifsc: 'HDFC0007445',
-    upiId: null,
+    upiId: '',
+    phone: '+91 81416 18229',
   },
   GTC: {
     accountName: 'GOPINATH TUBEWELL COMPANY',
@@ -34,6 +37,7 @@ const BANK_DETAILS = {
     accountNo: '10287619495',
     ifsc: 'IDFB0040335',
     upiId: 'gopinathtubewellcomp@idfcbank',
+    phone: '+91 81416 18229',
   },
 };
 
@@ -86,12 +90,22 @@ export default function App() {
   );
 
   const [savedPin, setSavedPin] = useState(() => localStorage.getItem('dt_master_pin_v3') || '1503');
+  const [bankProfiles, setBankProfiles] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dt_bank_profiles_v1');
+      return saved ? { ...DEFAULT_BANK_DETAILS, ...JSON.parse(saved) } : DEFAULT_BANK_DETAILS;
+    } catch {
+      return DEFAULT_BANK_DETAILS;
+    }
+  });
+
   const [clientMode, setClientMode] = useState(false);
   const [activeNav, setActiveNav] = useState('invoices');
   const [docFilter, setDocFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null);
   const [editingDocId, setEditingDocId] = useState(null);
+  const [editingExpId, setEditingExpId] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [studioDoc, setStudioDoc] = useState(null);
   const [studioTab, setStudioTab] = useState('A4_DOC');
@@ -137,7 +151,6 @@ export default function App() {
     }
   });
 
-  // Real-Time Cloud Listener (Firebase Firestore)
   useEffect(() => {
     const unsub = onSnapshot(
       CLOUD_STATE_REF,
@@ -160,27 +173,35 @@ export default function App() {
             setSavedPin(data.masterPin);
             localStorage.setItem('dt_master_pin_v3', data.masterPin);
           }
+          if (data.bankProfiles) {
+            const mergedBanks = { ...DEFAULT_BANK_DETAILS, ...data.bankProfiles };
+            setBankProfiles(mergedBanks);
+            localStorage.setItem('dt_bank_profiles_v1', JSON.stringify(mergedBanks));
+          }
         } else {
-          // Initialize Cloud Database on first run with existing local data
           setDoc(CLOUD_STATE_REF, {
             docs: store.docs,
             expenses: store.expenses,
             maintenanceMode,
             masterPin: savedPin,
+            bankProfiles,
           }).catch(() => {});
         }
         setCloudSynced(true);
       },
-      (err) => {
-        console.warn('Cloud sync offline, using local backup:', err);
+      () => {
         setCloudSynced(false);
       }
     );
     return () => unsub();
   }, []);
 
-  // Push updates to both LocalStorage and Firebase Cloud
-  const syncStoreToCloud = (nextStore, nextMaint = maintenanceMode, nextPin = savedPin) => {
+  const syncStoreToCloud = (
+    nextStore,
+    nextMaint = maintenanceMode,
+    nextPin = savedPin,
+    nextBanks = bankProfiles
+  ) => {
     setStore(nextStore);
     localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
     setDoc(
@@ -190,6 +211,7 @@ export default function App() {
         expenses: nextStore.expenses,
         maintenanceMode: nextMaint,
         masterPin: nextPin,
+        bankProfiles: nextBanks,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -199,7 +221,7 @@ export default function App() {
   const handleUpdateMasterPin = (newPin) => {
     setSavedPin(newPin);
     localStorage.setItem('dt_master_pin_v3', newPin);
-    syncStoreToCloud(store, maintenanceMode, newPin);
+    syncStoreToCloud(store, maintenanceMode, newPin, bankProfiles);
   };
 
   const [form, setForm] = useState({
@@ -244,6 +266,10 @@ export default function App() {
     note: '',
   });
 
+  const [bankEditForm, setBankEditForm] = useState(DEFAULT_BANK_DETAILS.NTC);
+  const [pinChangeForm, setPinChangeForm] = useState({ oldPin: '', newPin: '', confirmPin: '' });
+  const [pinChangeMsg, setPinChangeMsg] = useState('');
+
   if (!authenticatedCorp && !showAdminGate) {
     return (
       <ClientPortal
@@ -273,10 +299,47 @@ export default function App() {
   }
 
   const corp = authenticatedCorp;
-  const currentComp = COMPANIES.find((c) => c.code === corp);
-  const currentBank = BANK_DETAILS[corp];
+  const currentComp = COMPANIES.find((c) => c.code === corp) || COMPANIES[0];
+  const currentBank = bankProfiles[corp] || DEFAULT_BANK_DETAILS[corp];
   const corpDocs = store.docs.filter((d) => d.corp === corp);
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
+
+  // Dynamic Company Theme Tokens (NTC: Black & Grey | STC: Red & Charcoal | GTC: Royal Blue)
+  const themeTokens = {
+    NTC: {
+      primaryBtn: isDark
+        ? 'bg-zinc-100 hover:bg-white text-zinc-950 font-bold'
+        : 'bg-zinc-900 hover:bg-zinc-800 text-white font-bold',
+      accentText: isDark ? 'text-zinc-200' : 'text-zinc-900',
+      softBadge: isDark
+        ? 'bg-zinc-800 text-zinc-200 border border-zinc-700'
+        : 'bg-zinc-900/10 text-zinc-900 border border-zinc-900/20',
+      pageBg: isDark ? 'bg-[#0B0C0E] text-zinc-100' : 'bg-[#F3F4F6] text-zinc-900',
+      sidebarBg: isDark ? 'bg-[#111317] border-zinc-800' : 'bg-white border-zinc-200',
+      cardBg: isDark ? 'bg-[#15171C] border border-zinc-800/90' : 'bg-white border border-zinc-200/90 shadow-sm',
+      innerBoxBg: isDark ? 'bg-[#0D0E12] border border-zinc-800' : 'bg-[#F8F9FA] border border-zinc-200/80',
+    },
+    STC: {
+      primaryBtn: 'bg-red-600 hover:bg-red-700 text-white font-bold',
+      accentText: 'text-red-500',
+      softBadge: 'bg-red-600/15 text-red-500 border border-red-500/25',
+      pageBg: isDark ? 'bg-[#0E0B0C] text-stone-100' : 'bg-[#FDF6F6] text-zinc-900',
+      sidebarBg: isDark ? 'bg-[#161113] border-red-950/50' : 'bg-white border-red-100',
+      cardBg: isDark ? 'bg-[#1A1416] border border-red-950/50' : 'bg-white border border-red-100 shadow-sm',
+      innerBoxBg: isDark ? 'bg-[#110D0E] border border-red-950/40' : 'bg-[#FFF8F8] border border-red-100',
+    },
+    GTC: {
+      primaryBtn: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+      accentText: 'text-blue-500',
+      softBadge: 'bg-blue-600/15 text-blue-500 border border-blue-500/25',
+      pageBg: isDark ? 'bg-[#0A0E17] text-slate-100' : 'bg-[#F2F6FC] text-slate-900',
+      sidebarBg: isDark ? 'bg-[#0F1523] border-blue-950/60' : 'bg-white border-blue-100',
+      cardBg: isDark ? 'bg-[#131B2C] border border-blue-950/60' : 'bg-white border-blue-100 shadow-sm',
+      innerBoxBg: isDark ? 'bg-[#0C121E] border border-blue-950/50' : 'bg-[#F5F8FF] border-blue-100',
+    },
+  };
+
+  const ui = themeTokens[corp] || themeTokens.NTC;
 
   const getLinkedExpenseTotal = (docId) =>
     corpExpenses
@@ -397,6 +460,24 @@ export default function App() {
     });
   };
 
+  const convertQuoteToBillWithPin = (quoteDoc) => {
+    requireMasterPin(`Convert Quotation to Official Bill: ${quoteDoc.partyName}`, () => {
+      const nextNum = String(corpDocs.filter((d) => d.type === 'Invoice').length + 1).padStart(3, '0');
+      const nowDate = new Date().toISOString().split('T')[0];
+      const convertedBill = {
+        ...quoteDoc,
+        id: Date.now(),
+        type: 'Invoice',
+        refNo: `2026-27/${nextNum}`,
+        date: nowDate,
+        stage: '01. ADVANCE LOCKED (30%)',
+        lastEdited: `Converted from ${quoteDoc.refNo}`,
+      };
+      const nextStore = { ...store, docs: [convertedBill, ...store.docs] };
+      syncStoreToCloud(nextStore);
+    });
+  };
+
   const handleSaveDoc = (e) => {
     e.preventDefault();
     const derivedFootage = Number(form.footage) || Number(boqItems[0]?.qty || 0);
@@ -421,10 +502,10 @@ export default function App() {
                 chopdaPage: form.chopdaPage,
                 scope: form.scope,
                 footage: derivedFootage,
-                receivedAmount: form.receivedAmount,
-                materialCost: form.materialCost,
-                rigCost: form.rigCost,
-                labourCost: form.labourCost,
+                receivedAmount: Number(form.receivedAmount || 0),
+                materialCost: Number(form.materialCost || 0),
+                rigCost: Number(form.rigCost || 0),
+                labourCost: Number(form.labourCost || 0),
                 stage: finalStage,
                 withGst: form.withGst,
                 totalAmount: boqGrandTotal,
@@ -454,9 +535,9 @@ export default function App() {
           initPaid > 0
             ? [{ id: Date.now(), amount: initPaid, mode: 'Initial Advance', refNo: '-', bankName: '-', date: nowDate }]
             : [],
-        materialCost: form.materialCost,
-        rigCost: form.rigCost,
-        labourCost: form.labourCost,
+        materialCost: Number(form.materialCost || 0),
+        rigCost: Number(form.rigCost || 0),
+        labourCost: Number(form.labourCost || 0),
         stage: finalStage,
         withGst: form.withGst,
         totalAmount: boqGrandTotal,
@@ -514,17 +595,55 @@ export default function App() {
     setModal(null);
   };
 
-  const handleAddExpense = (e) => {
+  const handleDeletePaymentEntryWithPin = (docItem, paymentId) => {
+    requireMasterPin(`Delete Payment Entry from ${docItem.partyName}`, () => {
+      const nextStore = {
+        ...store,
+        docs: store.docs.map((d) => {
+          if (d.id !== docItem.id) return d;
+          const updatedPayments = (d.payments || []).filter((p) => p.id !== paymentId);
+          const recalculatedRec = updatedPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+          return {
+            ...d,
+            payments: updatedPayments,
+            receivedAmount: recalculatedRec,
+            stage: recalculatedRec >= Number(d.totalAmount) ? 'PAID IN FULL' : '04. FINAL BILLING DUE',
+          };
+        }),
+      };
+      syncStoreToCloud(nextStore);
+      const refreshedDoc = nextStore.docs.find((d) => d.id === docItem.id);
+      setSelectedDoc(refreshedDoc || null);
+    });
+  };
+
+  const handleSaveExpense = (e) => {
     e.preventDefault();
     const linkedDoc = corpDocs.find((d) => String(d.id) === String(expForm.docId));
-    const newExp = {
-      id: Date.now(),
-      corp,
-      ...expForm,
-      site: linkedDoc ? `${linkedDoc.partyName} (${linkedDoc.location})` : expForm.site || 'General Site',
-    };
-    const nextStore = { ...store, expenses: [newExp, ...store.expenses] };
+    const siteLabel = linkedDoc ? `${linkedDoc.partyName} (${linkedDoc.location})` : expForm.site || 'General Site';
+
+    let nextStore;
+    if (editingExpId) {
+      nextStore = {
+        ...store,
+        expenses: store.expenses.map((item) =>
+          item.id === editingExpId
+            ? { ...item, ...expForm, site: siteLabel }
+            : item
+        ),
+      };
+    } else {
+      const newExp = {
+        id: Date.now(),
+        corp,
+        ...expForm,
+        site: siteLabel,
+      };
+      nextStore = { ...store, expenses: [newExp, ...store.expenses] };
+    }
+
     syncStoreToCloud(nextStore);
+    setEditingExpId(null);
     setExpForm({
       category: 'Pipes & Material',
       docId: '',
@@ -534,6 +653,31 @@ export default function App() {
       date: new Date().toISOString().split('T')[0],
     });
     setModal(null);
+  };
+
+  const handleEditExpenseWithPin = (expItem) => {
+    requireMasterPin(`Edit Expense: ${expItem.title}`, () => {
+      setEditingExpId(expItem.id);
+      setExpForm({
+        category: expItem.category,
+        docId: expItem.docId || '',
+        title: expItem.title,
+        site: expItem.site,
+        amount: expItem.amount,
+        date: expItem.date || new Date().toISOString().split('T')[0],
+      });
+      setModal('Expense');
+    });
+  };
+
+  const handleDeleteExpenseWithPin = (expItem) => {
+    requireMasterPin(`Delete Expense: ${expItem.title}`, () => {
+      const nextStore = {
+        ...store,
+        expenses: store.expenses.filter((e) => e.id !== expItem.id),
+      };
+      syncStoreToCloud(nextStore);
+    });
   };
 
   const handleDeleteDocWithPin = (docItem) => {
@@ -550,13 +694,58 @@ export default function App() {
         const next = !maintenanceMode;
         setMaintenanceMode(next);
         localStorage.setItem('dt_maintenance_mode', String(next));
-        syncStoreToCloud(store, next, savedPin);
+        syncStoreToCloud(store, next, savedPin, bankProfiles);
       }
     );
   };
 
+  const openBankEditorWithPin = () => {
+    requireMasterPin(`Edit Bank / UPI Details (${currentComp.shortName})`, () => {
+      setBankEditForm({ ...currentBank });
+      setModal('EditBank');
+    });
+  };
+
+  const handleSaveBankDetails = (e) => {
+    e.preventDefault();
+    const nextBanks = {
+      ...bankProfiles,
+      [corp]: { ...bankEditForm },
+    };
+    setBankProfiles(nextBanks);
+    localStorage.setItem('dt_bank_profiles_v1', JSON.stringify(nextBanks));
+    syncStoreToCloud(store, maintenanceMode, savedPin, nextBanks);
+    setModal('BankQR');
+  };
+
+  const handleAdminPinChange = (e) => {
+    e.preventDefault();
+    if (pinChangeForm.oldPin !== savedPin) {
+      setPinChangeMsg('Current PIN ખોટો છે!');
+      return;
+    }
+    if (!/^\d{4}$/.test(pinChangeForm.newPin)) {
+      setPinChangeMsg('નવો PIN 4 આંકડાનો હોવો જોઈએ.');
+      return;
+    }
+    if (pinChangeForm.newPin !== pinChangeForm.confirmPin) {
+      setPinChangeMsg('બંને નવા PIN સરખા નથી.');
+      return;
+    }
+    handleUpdateMasterPin(pinChangeForm.newPin);
+    setPinChangeForm({ oldPin: '', newPin: '', confirmPin: '' });
+    setPinChangeMsg('Master PIN સફળતાપૂર્વક બદલાઈ ગયો અને Cloud માં સેવ થઈ ગયો!');
+  };
+
+  const sendWhatsAppReminder = (docItem) => {
+    const due = getDocDue(docItem);
+    const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
+    const msg = `*Payment Reminder — ${currentComp.name}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ₹${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ₹${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ₹${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  };
+
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ ...store, bankProfiles }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -573,7 +762,9 @@ export default function App() {
         const parsed = JSON.parse(ev.target.result);
         requireMasterPin('Restore Backup Data to Cloud', () => {
           const nextStore = { docs: parsed.docs || [], expenses: parsed.expenses || [] };
-          syncStoreToCloud(nextStore);
+          const nextBanks = parsed.bankProfiles ? { ...bankProfiles, ...parsed.bankProfiles } : bankProfiles;
+          setBankProfiles(nextBanks);
+          syncStoreToCloud(nextStore, maintenanceMode, savedPin, nextBanks);
           alert('Data restored and synced to Cloud!');
         });
       } catch {
@@ -639,36 +830,46 @@ export default function App() {
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
-  const pageBg = isDark ? 'bg-[#0E0F12] text-slate-100' : 'bg-[#F6F7F9] text-slate-900';
-  const sidebarBg = isDark ? 'bg-[#13151A] border-[#242730]' : 'bg-white border-[#E2E6ED]';
-  const cardBg = isDark ? 'bg-[#16181D] border border-[#262932]' : 'bg-white border border-[#E2E6ED] shadow-sm';
-  const innerBoxBg = isDark ? 'bg-[#0E0F12] border border-[#242730]' : 'bg-[#F8F9FB] border border-[#E6E9EF]';
-  const primaryBtn =
-    corp === 'STC'
-      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-      : corp === 'GTC'
-      ? 'bg-slate-800 hover:bg-slate-900 text-white'
-      : 'bg-blue-600 hover:bg-blue-700 text-white';
+  const navItems = [
+    { id: 'invoices', label: 'Bills & Quotes', icon: FileText, count: corpDocs.length },
+    { id: 'parties', label: 'Parties', icon: Users, count: corpDocs.length },
+    {
+      id: 'Pipes & Material',
+      label: 'Pipes',
+      icon: Layers,
+      count: corpExpenses.filter((e) => e.category === 'Pipes & Material').length,
+    },
+    {
+      id: 'Rig Settlements',
+      label: 'Rig Cost',
+      icon: Wrench,
+      count: corpExpenses.filter((e) => e.category === 'Rig Settlements').length,
+    },
+    {
+      id: 'Site Labour Cost',
+      label: 'Labour',
+      icon: Users,
+      count: corpExpenses.filter((e) => e.category === 'Site Labour Cost').length,
+    },
+  ];
 
   return (
-    <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 ${pageBg}`}>
-      {/* LEFT SIDEBAR */}
-      <aside className={`w-68 border-r flex flex-col justify-between p-4 shrink-0 print:hidden ${sidebarBg}`}>
+    <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 pb-16 lg:pb-0 ${ui.pageBg}`}>
+      {/* DESKTOP LEFT SIDEBAR */}
+      <aside className={`hidden lg:flex w-68 border-r flex-col justify-between p-4 shrink-0 print:hidden ${ui.sidebarBg}`}>
         <div className="space-y-5">
           <div className="flex items-center space-x-3 px-1 pt-1">
             <CompanyLogo code={corp} size="md" />
             <div>
               <div className="flex items-center space-x-1.5">
-                <span className={`font-bold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  DRILLTRACK
-                </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400">
-                  ERP
+                <span className="font-bold text-base tracking-tight">DRILLTRACK</span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${ui.softBadge}`}>
+                  {corp}
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Cloud className={`w-3 h-3 ${cloudSynced ? 'text-emerald-500' : 'text-amber-500'}`} />
-                <span>{cloudSynced ? 'Cloud Synced' : 'Connecting Cloud...'}</span>
+                <span>{cloudSynced ? 'Cloud Synced' : 'Connecting...'}</span>
               </p>
             </div>
           </div>
@@ -678,20 +879,18 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSwitcherOpen(!switcherOpen)}
-              className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${innerBoxBg}`}
+              className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${ui.innerBoxBg}`}
             >
               <div className="min-w-0 pr-2">
                 <div className="flex items-center space-x-2">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${primaryBtn}`}>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.primaryBtn}`}>
                     {currentComp.code}
                   </span>
                   <span className="text-[10px] font-semibold text-slate-400">
                     {currentComp.hasGst ? 'GST REGISTERED' : 'NON-GST'}
                   </span>
                 </div>
-                <p className={`font-bold text-xs truncate mt-1.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {currentComp.name}
-                </p>
+                <p className="font-bold text-xs truncate mt-1.5">{currentComp.name}</p>
                 <p className="text-[10px] font-mono-num text-slate-400 truncate mt-0.5">
                   {currentComp.hasGst ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
                 </p>
@@ -700,7 +899,7 @@ export default function App() {
             </button>
 
             {switcherOpen && (
-              <div className={`absolute left-0 right-0 mt-1.5 rounded-xl p-1.5 shadow-xl z-50 space-y-1 border ${cardBg}`}>
+              <div className={`absolute left-0 right-0 mt-1.5 rounded-xl p-1.5 shadow-xl z-50 space-y-1 border ${ui.cardBg}`}>
                 {COMPANIES.map((c) => {
                   const active = c.code === corp;
                   return (
@@ -712,13 +911,7 @@ export default function App() {
                         setSwitcherOpen(false);
                       }}
                       className={`w-full text-left p-2.5 rounded-lg transition flex items-center justify-between ${
-                        active
-                          ? isDark
-                            ? 'bg-white/10'
-                            : 'bg-slate-100'
-                          : isDark
-                          ? 'hover:bg-white/5'
-                          : 'hover:bg-slate-50'
+                        active ? (isDark ? 'bg-white/10' : 'bg-slate-100') : 'hover:bg-slate-500/10'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -730,7 +923,7 @@ export default function App() {
                           </p>
                         </div>
                       </div>
-                      {active && <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" />}
+                      {active && <CheckCircle2 className={`w-4 h-4 shrink-0 ${ui.accentText}`} />}
                     </button>
                   );
                 })}
@@ -740,28 +933,7 @@ export default function App() {
 
           {/* NAVIGATION */}
           <nav className="space-y-1">
-            {[
-              { id: 'invoices', label: 'Invoices & Quotations', icon: FileText, count: corpDocs.length },
-              { id: 'parties', label: 'Party Accounts', icon: Users, count: corpDocs.length },
-              {
-                id: 'Pipes & Material',
-                label: 'Pipes & Material',
-                icon: Layers,
-                count: corpExpenses.filter((e) => e.category === 'Pipes & Material').length,
-              },
-              {
-                id: 'Rig Settlements',
-                label: 'Rig Settlements',
-                icon: Wrench,
-                count: corpExpenses.filter((e) => e.category === 'Rig Settlements').length,
-              },
-              {
-                id: 'Site Labour Cost',
-                label: 'Site Labour Cost',
-                icon: Users,
-                count: corpExpenses.filter((e) => e.category === 'Site Labour Cost').length,
-              },
-            ].map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.id;
               return (
@@ -770,7 +942,7 @@ export default function App() {
                   onClick={() => setActiveNav(item.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
                     active
-                      ? primaryBtn
+                      ? ui.primaryBtn
                       : isDark
                       ? 'text-slate-400 hover:bg-white/5 hover:text-white'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -782,7 +954,7 @@ export default function App() {
                   </span>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-mono-num font-semibold ${
-                      active ? 'bg-white/20 text-white' : 'bg-slate-500/15 text-slate-400'
+                      active ? 'bg-black/20 text-current' : 'bg-slate-500/15 text-slate-400'
                     }`}
                   >
                     {item.count}
@@ -793,16 +965,28 @@ export default function App() {
           </nav>
         </div>
 
-        {/* BOTTOM AUTHORITY & BACKUP */}
-        <div className={`pt-4 border-t space-y-2.5 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
-          <div className={`px-3 py-2.5 rounded-xl flex items-center space-x-2.5 ${innerBoxBg}`}>
-            <Award className="w-4 h-4 text-blue-500 shrink-0" />
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                SOLE AUTHORITY
-              </p>
-              <p className="font-bold text-xs">Pratham Patel</p>
+        {/* BOTTOM AUTHORITY, SETTINGS & BACKUP */}
+        <div className={`pt-4 border-t space-y-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
+          <div className={`px-3 py-2.5 rounded-xl flex items-center justify-between ${ui.innerBoxBg}`}>
+            <div className="flex items-center space-x-2.5">
+              <Award className={`w-4 h-4 shrink-0 ${ui.accentText}`} />
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  SOLE AUTHORITY
+                </p>
+                <p className="font-bold text-xs">Pratham Patel</p>
+              </div>
             </div>
+            <button
+              onClick={() => {
+                setPinChangeMsg('');
+                setModal('PinSettings');
+              }}
+              title="Change Master PIN"
+              className="p-1.5 rounded-lg hover:bg-slate-500/15 text-slate-400"
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           <button
@@ -819,14 +1003,14 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={exportBackup}
-              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
             >
               <Download className="w-3.5 h-3.5 text-emerald-500" />
               <span>Backup</span>
             </button>
             <button
               onClick={() => fileRef.current?.click()}
-              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+              className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
             >
               <Upload className="w-3.5 h-3.5 text-blue-500" />
               <span>Restore</span>
@@ -839,23 +1023,39 @@ export default function App() {
       {/* MAIN CONTENT */}
       <div className="flex-1 flex flex-col justify-between overflow-x-hidden print:hidden">
         <div>
-          <header className={`h-16 border-b px-6 flex items-center justify-between gap-3 ${sidebarBg}`}>
-            <div className="relative flex-1 max-w-xs">
+          <header className={`min-h-16 border-b px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 ${ui.sidebarBg}`}>
+            {/* Mobile Company Switcher Pill */}
+            <div className="flex items-center space-x-2 lg:hidden">
+              <CompanyLogo code={corp} size="sm" />
+              <select
+                value={corp}
+                onChange={(e) => setAuthenticatedCorp(e.target.value)}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold ${ui.innerBoxBg}`}
+              >
+                {COMPANIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.shortName} ({c.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex-1 min-w-[180px] max-w-xs">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search party, site, chopda..."
-                className={`w-full rounded-xl pl-10 pr-4 py-2 text-xs focus:outline-none ${innerBoxBg}`}
+                className={`w-full rounded-xl pl-10 pr-4 py-2 text-xs focus:outline-none ${ui.innerBoxBg}`}
               />
             </div>
 
-            <div className="flex items-center space-x-2 shrink-0">
+            <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
               <button
                 onClick={() => setModal('BankQR')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
               >
-                <QrCode className="w-3.5 h-3.5 text-blue-500" />
+                <QrCode className={`w-3.5 h-3.5 ${ui.accentText}`} />
                 <span>Bank / UPI</span>
               </button>
 
@@ -864,7 +1064,7 @@ export default function App() {
                 className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
                   maintenanceMode
                     ? 'bg-rose-600 text-white'
-                    : 'bg-emerald-600/15 text-emerald-600 border border-emerald-600/30'
+                    : 'bg-emerald-600/15 text-emerald-500 border border-emerald-600/30'
                 }`}
               >
                 <Wrench className="w-3.5 h-3.5" />
@@ -873,41 +1073,33 @@ export default function App() {
 
               <button
                 onClick={toggleTheme}
-                className={`p-2 rounded-xl transition ${innerBoxBg}`}
+                className={`p-2 rounded-xl transition ${ui.innerBoxBg}`}
                 title="Switch Light / Dark"
               >
-                {isDark ? <Sun className="w-4 h-4 text-slate-300" /> : <Moon className="w-4 h-4 text-slate-700" />}
+                {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
               </button>
 
               <button
                 onClick={() => setClientMode(!clientMode)}
                 className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                  clientMode ? primaryBtn : innerBoxBg
+                  clientMode ? ui.primaryBtn : ui.innerBoxBg
                 }`}
               >
                 {clientMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{clientMode ? 'Client: ON' : 'Client View'}</span>
+                <span className="hidden sm:inline">{clientMode ? 'Client: ON' : 'Client View'}</span>
               </button>
 
               <button
                 onClick={() => setModal('Reports')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+                className={`hidden md:flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
               >
                 <BarChart3 className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="hidden xl:inline">Reports</span>
-              </button>
-
-              <button
-                onClick={() => setModal('Estimator')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
-              >
-                <Calculator className="w-3.5 h-3.5 text-blue-500" />
-                <span className="hidden xl:inline">Estimator</span>
+                <span>Reports</span>
               </button>
 
               <button
                 onClick={() => openCreateModal('Quotation')}
-                className={`flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-semibold transition ${innerBoxBg}`}
+                className={`flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Quote</span>
@@ -915,7 +1107,7 @@ export default function App() {
 
               <button
                 onClick={() => openCreateModal('Invoice')}
-                className={`flex items-center space-x-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${primaryBtn}`}
+                className={`flex items-center space-x-1 px-3.5 py-2 rounded-xl text-xs transition ${ui.primaryBtn}`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Bill</span>
@@ -923,14 +1115,14 @@ export default function App() {
             </div>
           </header>
 
-          <main className="p-6 space-y-6">
+          <main className="p-4 sm:p-6 space-y-6">
             {/* 4 METRIC CARDS */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className={`rounded-2xl p-5 ${cardBg}`}>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+              <div className={`rounded-2xl p-4 sm:p-5 ${ui.cardBg}`}>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   Total Billed Business
                 </p>
-                <p className="text-2xl font-bold font-mono-num mt-2">
+                <p className="text-xl sm:text-2xl font-bold font-mono-num mt-2">
                   ₹ {totalBilled.toLocaleString('en-IN')}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
@@ -938,11 +1130,11 @@ export default function App() {
                 </p>
               </div>
 
-              <div className={`rounded-2xl p-5 ${cardBg}`}>
+              <div className={`rounded-2xl p-4 sm:p-5 ${ui.cardBg}`}>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   {clientMode ? 'Engineering Standard' : 'Net Pocket Profit'}
                 </p>
-                <p className="text-2xl font-bold font-mono-num text-emerald-500 mt-2">
+                <p className="text-xl sm:text-2xl font-bold font-mono-num text-emerald-500 mt-2">
                   {clientMode ? 'ISI / ISO GRADE' : `₹ ${netProfit.toLocaleString('en-IN')}`}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
@@ -950,11 +1142,11 @@ export default function App() {
                 </p>
               </div>
 
-              <div className={`rounded-2xl p-5 ${cardBg}`}>
+              <div className={`rounded-2xl p-4 sm:p-5 ${ui.cardBg}`}>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   Market Recovery Due
                 </p>
-                <p className="text-2xl font-bold font-mono-num mt-2">
+                <p className="text-xl sm:text-2xl font-bold font-mono-num mt-2">
                   ₹ {totalDue.toLocaleString('en-IN')}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
@@ -962,11 +1154,11 @@ export default function App() {
                 </p>
               </div>
 
-              <div className={`rounded-2xl p-5 ${cardBg}`}>
+              <div className={`rounded-2xl p-4 sm:p-5 ${ui.cardBg}`}>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   Footage Executed
                 </p>
-                <p className="text-2xl font-bold font-mono-num mt-2">
+                <p className="text-xl sm:text-2xl font-bold font-mono-num mt-2">
                   {totalFootage.toLocaleString('en-IN')}{' '}
                   <span className="text-sm font-medium text-slate-400">Ft</span>
                 </p>
@@ -991,7 +1183,7 @@ export default function App() {
                           key={tab.id}
                           onClick={() => setDocFilter(tab.id)}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                            docFilter === tab.id ? primaryBtn : cardBg
+                            docFilter === tab.id ? ui.primaryBtn : ui.cardBg
                           }`}
                         >
                           {tab.label}
@@ -1009,13 +1201,13 @@ export default function App() {
                         const paymentCount = Array.isArray(docItem.payments) ? docItem.payments.length : 0;
 
                         return (
-                          <div key={docItem.id} className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
+                          <div key={docItem.id} className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
                             <div className="flex items-center justify-between gap-2">
                               <span
                                 className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${
                                   isPaid
                                     ? 'bg-emerald-500/15 text-emerald-500'
-                                    : 'bg-blue-500/15 text-blue-500'
+                                    : ui.softBadge
                                 }`}
                               >
                                 {stageBadgeText}
@@ -1034,19 +1226,19 @@ export default function App() {
                                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                                   <span>{docItem.location}</span>
                                 </span>
-                                {docItem.lastEdited && <span className="text-[10px]">Edited: {docItem.lastEdited}</span>}
+                                {docItem.lastEdited && <span className="text-[10px]">{docItem.lastEdited}</span>}
                               </div>
                             </div>
 
-                            <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${innerBoxBg}`}>
+                            <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${ui.innerBoxBg}`}>
                               <span className="truncate pr-2">{docItem.scope}</span>
-                              <span className="font-mono-num font-bold text-blue-500 shrink-0">
+                              <span className={`font-mono-num font-bold shrink-0 ${ui.accentText}`}>
                                 {docItem.footage} FT
                               </span>
                             </div>
 
                             {!clientMode && (
-                              <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl text-[11px] ${innerBoxBg}`}>
+                              <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl text-[11px] ${ui.innerBoxBg}`}>
                                 <div>
                                   <span className="text-slate-400 block">Gross Billed</span>
                                   <span className="font-mono-num font-semibold">
@@ -1068,7 +1260,7 @@ export default function App() {
                               </div>
                             )}
 
-                            <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+                            <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
                               <div>
                                 <p className="text-sm font-bold font-mono-num">
                                   ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
@@ -1083,10 +1275,21 @@ export default function App() {
                                   <button
                                     onClick={() => openEditModalWithPin(docItem)}
                                     title="PIN Protected Edit"
-                                    className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                    className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.innerBoxBg}`}
                                   >
-                                    <Edit3 className="w-3 h-3 text-blue-500" />
+                                    <Edit3 className={`w-3 h-3 ${ui.accentText}`} />
                                     <span>Edit</span>
+                                  </button>
+                                )}
+
+                                {docItem.type === 'Quotation' && !clientMode && (
+                                  <button
+                                    onClick={() => convertQuoteToBillWithPin(docItem)}
+                                    title="Convert Quotation to Official Bill"
+                                    className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.softBadge}`}
+                                  >
+                                    <ArrowRightLeft className="w-3 h-3" />
+                                    <span>To Bill</span>
                                   </button>
                                 )}
 
@@ -1096,7 +1299,7 @@ export default function App() {
                                     setModal('Ledger');
                                   }}
                                   title="Cheque / RTGS / Payment History"
-                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.innerBoxBg}`}
                                 >
                                   <Receipt className="w-3 h-3 text-emerald-500" />
                                   <span>Ledger ({paymentCount})</span>
@@ -1107,24 +1310,33 @@ export default function App() {
                                     setStudioDoc(docItem);
                                     setStudioTab('A4_DOC');
                                   }}
-                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${ui.innerBoxBg}`}
                                 >
-                                  <FileCheck2 className="w-3 h-3 text-blue-500" />
+                                  <FileCheck2 className={`w-3 h-3 ${ui.accentText}`} />
                                   <span>A4</span>
                                 </button>
 
                                 {!isPaid && !clientMode && (
-                                  <button
-                                    onClick={() =>
-                                      requireMasterPin(`Record Cheque / Payment: ${docItem.partyName}`, () => {
-                                        setSelectedDoc(docItem);
-                                        setModal('Payment');
-                                      })
-                                    }
-                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-500 text-[11px] font-semibold"
-                                  >
-                                    + Pay
-                                  </button>
+                                  <>
+                                    <button
+                                      onClick={() =>
+                                        requireMasterPin(`Record Cheque / Payment: ${docItem.partyName}`, () => {
+                                          setSelectedDoc(docItem);
+                                          setModal('Payment');
+                                        })
+                                      }
+                                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-500 text-[11px] font-semibold"
+                                    >
+                                      + Pay
+                                    </button>
+                                    <button
+                                      onClick={() => sendWhatsAppReminder(docItem)}
+                                      title="Send Payment Reminder on WhatsApp"
+                                      className="p-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
+                                    >
+                                      <BellRing className="w-3.5 h-3.5" />
+                                    </button>
+                                  </>
                                 )}
 
                                 {!clientMode && (
@@ -1146,15 +1358,23 @@ export default function App() {
                 )}
 
                 {['Pipes & Material', 'Rig Settlements', 'Site Labour Cost'].includes(activeNav) && (
-                  <div className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
+                  <div className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
                     <div className="flex items-center justify-between">
                       <h3 className="font-bold text-sm">{activeNav}</h3>
                       <button
                         onClick={() => {
-                          setExpForm({ ...expForm, category: activeNav, docId: corpDocs[0]?.id || '' });
+                          setEditingExpId(null);
+                          setExpForm({
+                            category: activeNav,
+                            docId: corpDocs[0]?.id || '',
+                            title: '',
+                            site: '',
+                            amount: '',
+                            date: new Date().toISOString().split('T')[0],
+                          });
                           setModal('Expense');
                         }}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 ${primaryBtn}`}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1 ${ui.primaryBtn}`}
                       >
                         <Plus className="w-3.5 h-3.5" /> Add Site Expense
                       </button>
@@ -1167,14 +1387,30 @@ export default function App() {
                         {corpExpenses
                           .filter((e) => e.category === activeNav)
                           .map((item) => (
-                            <div key={item.id} className={`flex items-center justify-between p-3.5 rounded-xl text-xs ${innerBoxBg}`}>
+                            <div key={item.id} className={`flex items-center justify-between gap-2 p-3.5 rounded-xl text-xs ${ui.innerBoxBg}`}>
                               <div>
                                 <p className="font-semibold">{item.title}</p>
                                 <p className="text-slate-400 text-[11px]">Linked Site: {item.site} • {item.date}</p>
                               </div>
-                              <span className="font-mono-num font-bold text-rose-500">
-                                ₹ {Number(item.amount).toLocaleString('en-IN')}
-                              </span>
+                              <div className="flex items-center space-x-2">
+                                <span className="font-mono-num font-bold text-rose-500">
+                                  ₹ {Number(item.amount).toLocaleString('en-IN')}
+                                </span>
+                                <button
+                                  onClick={() => handleEditExpenseWithPin(item)}
+                                  title="PIN Protected Edit Expense"
+                                  className="p-1.5 rounded-lg hover:bg-slate-500/15 text-slate-400"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteExpenseWithPin(item)}
+                                  title="PIN Protected Delete Expense"
+                                  className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
                           ))}
                       </div>
@@ -1184,7 +1420,7 @@ export default function App() {
               </div>
 
               {/* RIGHT SUMMARY PANEL */}
-              <div className={`rounded-2xl p-5 flex flex-col justify-between space-y-6 h-fit ${cardBg}`}>
+              <div className={`rounded-2xl p-5 flex flex-col justify-between space-y-6 h-fit ${ui.cardBg}`}>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-sm">Pending Collections</h3>
@@ -1193,39 +1429,63 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className={`rounded-xl p-4 space-y-3 ${innerBoxBg}`}>
+                  <div className={`rounded-xl p-4 space-y-3 ${ui.innerBoxBg}`}>
                     {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
                       <p className="text-xs text-slate-400">No pending collections</p>
                     ) : (
                       corpDocs
                         .filter((d) => getDocDue(d) > 0)
                         .map((d) => (
-                          <div key={d.id} className="flex items-center justify-between text-xs">
-                            <span className="font-medium truncate pr-2">{d.partyName}</span>
-                            <span className="font-mono-num font-bold text-rose-500 shrink-0">
-                              ₹{getDocDue(d).toLocaleString('en-IN')}
-                            </span>
+                          <div key={d.id} className="flex items-center justify-between text-xs gap-2">
+                            <span className="font-medium truncate">{d.partyName}</span>
+                            <div className="flex items-center space-x-2 shrink-0">
+                              <span className="font-mono-num font-bold text-rose-500">
+                                ₹{getDocDue(d).toLocaleString('en-IN')}
+                              </span>
+                              <button
+                                onClick={() => sendWhatsAppReminder(d)}
+                                title="Send WhatsApp Reminder"
+                                className="text-amber-500 hover:text-amber-400"
+                              >
+                                <BellRing className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
                         ))
                     )}
                   </div>
 
-                  <div className={`rounded-xl p-3.5 space-y-1 text-[11px] ${innerBoxBg}`}>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">
-                      SETTLEMENT ACCOUNT ({corp})
-                    </p>
+                  <div className={`rounded-xl p-3.5 space-y-1 text-[11px] ${ui.innerBoxBg}`}>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">
+                        SETTLEMENT ACCOUNT ({corp})
+                      </p>
+                      <button
+                        onClick={openBankEditorWithPin}
+                        className={`text-[10px] font-bold flex items-center gap-1 ${ui.accentText}`}
+                      >
+                        <Edit3 className="w-3 h-3" /> Edit
+                      </button>
+                    </div>
                     <p className="font-bold">{currentBank.bankName}</p>
                     <p className="font-mono-num text-slate-400">A/c: {currentBank.accountNo}</p>
                     <p className="font-mono-num text-slate-400">IFSC: {currentBank.ifsc}</p>
-                    {currentBank.upiId && (
-                      <p className="font-mono-num text-blue-500 font-semibold">UPI: {currentBank.upiId}</p>
+                    {currentBank.upiId ? (
+                      <p className={`font-mono-num font-semibold ${ui.accentText}`}>UPI: {currentBank.upiId}</p>
+                    ) : (
+                      <button
+                        onClick={openBankEditorWithPin}
+                        className="text-[10px] text-amber-500 underline font-semibold"
+                      >
+                        + Add UPI ID (PIN Required)
+                      </button>
                     )}
                   </div>
                 </div>
 
                 <button
                   onClick={() => setModal('Estimator')}
-                  className={`w-full py-3 rounded-xl font-semibold text-xs flex items-center justify-center space-x-2 transition ${primaryBtn}`}
+                  className={`w-full py-3 rounded-xl text-xs flex items-center justify-center space-x-2 transition ${ui.primaryBtn}`}
                 >
                   <Calculator className="w-4 h-4" />
                   <span>Open Rate Estimator</span>
@@ -1235,18 +1495,38 @@ export default function App() {
           </main>
         </div>
 
-        <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-slate-400 ${sidebarBg}`}>
+        <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-slate-400 ${ui.sidebarBg}`}>
           <span>DRILLTRACK ERP • {currentComp.name}</span>
           <span>Sole Authority: <strong className={isDark ? 'text-white' : 'text-slate-900'}>Pratham Patel</strong></span>
         </footer>
       </div>
 
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-2 py-1.5 flex items-center justify-around print:hidden ${ui.sidebarBg}`}>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeNav === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveNav(item.id)}
+              className={`flex flex-col items-center justify-center px-2.5 py-1 rounded-xl text-[10px] font-bold transition ${
+                active ? ui.primaryBtn : 'text-slate-400'
+              }`}
+            >
+              <Icon className="w-4 h-4 mb-0.5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/* ==================== MASTER PIN AUTHORIZATION MODAL ==================== */}
       {pinGuard.open && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-          <div className={`max-w-xs w-full rounded-2xl p-6 space-y-4 shadow-2xl ${cardBg}`}>
+          <div className={`max-w-xs w-full rounded-2xl p-6 space-y-4 shadow-2xl ${ui.cardBg}`}>
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-blue-500">
+              <div className={`flex items-center space-x-2 ${ui.accentText}`}>
                 <ShieldAlert className="w-5 h-5" />
                 <span className="font-bold text-xs uppercase tracking-wider">Master PIN Required</span>
               </div>
@@ -1269,10 +1549,10 @@ export default function App() {
                 placeholder="Enter 4-Digit PIN"
                 value={guardInput}
                 onChange={(e) => setGuardInput(e.target.value)}
-                className={`w-full p-3 rounded-xl text-center font-mono-num text-lg tracking-[0.5em] focus:outline-none ${innerBoxBg}`}
+                className={`w-full p-3 rounded-xl text-center font-mono-num text-lg tracking-[0.5em] focus:outline-none ${ui.innerBoxBg}`}
               />
               {guardError && <p className="text-[11px] font-semibold text-rose-500">{guardError}</p>}
-              <button type="submit" className={`w-full py-2.5 rounded-xl font-bold text-xs ${primaryBtn}`}>
+              <button type="submit" className={`w-full py-2.5 rounded-xl text-xs ${ui.primaryBtn}`}>
                 Verify &amp; Proceed
               </button>
             </form>
@@ -1283,18 +1563,18 @@ export default function App() {
       {/* A4 & STRATA STUDIO MODAL */}
       {studioDoc && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-[#13151A] border border-[#262932] rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto">
-            <div className="px-5 py-3.5 bg-[#16181D] border-b border-[#262932] flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <div className="bg-[#13151A] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto">
+            <div className="px-5 py-3.5 bg-[#16181D] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 print:hidden">
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => setStudioTab('A4_DOC')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold ${studioTab === 'A4_DOC' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold ${studioTab === 'A4_DOC' ? 'bg-white text-zinc-900' : 'text-slate-400'}`}
                 >
                   Official A4 {studioDoc.type}
                 </button>
                 <button
                   onClick={() => setStudioTab('STRATA_LOG')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 ${studioTab === 'STRATA_LOG' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 ${studioTab === 'STRATA_LOG' ? 'bg-white text-zinc-900' : 'text-slate-400'}`}
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>Borehole Strata Log</span>
@@ -1321,16 +1601,14 @@ export default function App() {
                 <div className="bg-white text-slate-900 rounded-xl print:rounded-none p-6 sm:p-10 shadow-xl space-y-6 max-w-3xl mx-auto">
                   <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-900 pb-5">
                     <div>
-                      <div className="flex items-center space-x-2.5">
-                        <div className="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center font-black text-sm">
-                          {currentComp.code}
-                        </div>
+                      <div className="flex items-center space-x-3">
+                        <CompanyLogo code={corp} size="md" />
                         <div>
                           <h1 className="text-xl font-black tracking-tight text-slate-900">{currentComp.name}</h1>
                           <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-slate-600 mt-2">Ahmedabad, Gujarat • Contact: +91 81416 18229</p>
+                      <p className="text-xs text-slate-600 mt-2">Ahmedabad, Gujarat • Contact: {currentBank.phone || '+91 81416 18229'}</p>
                       {currentComp.hasGst && (
                         <p className="text-xs font-extrabold text-slate-900 mt-1">
                           GSTIN: <span className="font-mono">{currentComp.gst}</span>
@@ -1480,7 +1758,7 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-[#0E0F12] border border-[#262932] rounded-xl p-6">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-[#0E0F12] border border-white/10 rounded-xl p-6">
                   <div className="md:col-span-5 flex flex-col items-center">
                     <div className="w-full max-w-[230px] border border-slate-700 rounded-lg overflow-hidden text-[11px] font-mono-num">
                       <div className="bg-slate-800 p-3 flex justify-between">
@@ -1524,8 +1802,8 @@ export default function App() {
       {/* CREATE & EDIT BOQ MODAL */}
       {(modal === 'Quotation' || modal === 'Invoice' || modal === 'EditDoc') && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
-          <div className={`rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+          <div className={`rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
               <h3 className="font-bold text-sm">
                 {modal === 'EditDoc'
                   ? `Edit ${form.docType} — ${form.partyName || 'Entry'}`
@@ -1533,14 +1811,14 @@ export default function App() {
                   ? `New Quotation (${currentComp.shortName})`
                   : `New Official Bill (${currentComp.shortName})`}
               </h3>
-              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-blue-500">
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveDoc} className="space-y-4">
               {modal === 'EditDoc' && (
-                <div className={`flex items-center justify-between p-2.5 rounded-xl ${innerBoxBg}`}>
+                <div className={`flex items-center justify-between p-2.5 rounded-xl ${ui.innerBoxBg}`}>
                   <span className="font-semibold text-slate-400">Document Type:</span>
                   <div className="flex space-x-2">
                     {['Quotation', 'Invoice'].map((t) => (
@@ -1548,7 +1826,7 @@ export default function App() {
                         key={t}
                         type="button"
                         onClick={() => setForm({ ...form, docType: t })}
-                        className={`px-3 py-1 rounded-lg font-semibold ${form.docType === t ? primaryBtn : 'text-slate-400'}`}
+                        className={`px-3 py-1 rounded-lg font-semibold ${form.docType === t ? ui.primaryBtn : 'text-slate-400'}`}
                       >
                         {t === 'Invoice' ? 'Final Bill' : 'Quotation'}
                       </button>
@@ -1558,14 +1836,14 @@ export default function App() {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input required placeholder="Client / Party Name" value={form.partyName} onChange={(e) => setForm({ ...form, partyName: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <input required placeholder="Site Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <input required placeholder="Client / Party Name" value={form.partyName} onChange={(e) => setForm({ ...form, partyName: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <input required placeholder="Site Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <input placeholder="Chopda Ref" value={form.chopdaPage} onChange={(e) => setForm({ ...form, chopdaPage: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <input type="number" placeholder="Total Depth (FT)" value={form.footage} onChange={(e) => setForm({ ...form, footage: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}>
+                <input placeholder="Chopda Ref" value={form.chopdaPage} onChange={(e) => setForm({ ...form, chopdaPage: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <input type="number" placeholder="Total Depth (FT)" value={form.footage} onChange={(e) => setForm({ ...form, footage: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${ui.innerBoxBg}`}>
                   <option value="QUOTATION SENT">QUOTATION SENT</option>
                   <option value="01. ADVANCE LOCKED (30%)">01. ADVANCE LOCKED (30%)</option>
                   <option value="02. DRILLING IN PROGRESS">02. DRILLING IN PROGRESS</option>
@@ -1575,19 +1853,19 @@ export default function App() {
                 </select>
               </div>
 
-              <div className={`space-y-2 p-3.5 rounded-xl ${innerBoxBg}`}>
+              <div className={`space-y-2 p-3.5 rounded-xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-blue-500 uppercase">BOQ Engineering Items</span>
-                  <button type="button" onClick={addBoqRow} className="text-[11px] font-semibold text-blue-500 flex items-center gap-1">
+                  <span className={`text-[10px] font-bold uppercase ${ui.accentText}`}>BOQ Engineering Items</span>
+                  <button type="button" onClick={addBoqRow} className={`text-[11px] font-semibold flex items-center gap-1 ${ui.accentText}`}>
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
                 </div>
 
                 {boqItems.map((row) => (
                   <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
-                    <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${cardBg}`} />
-                    <input type="number" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${cardBg}`} />
-                    <input type="number" step="any" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${cardBg}`} />
+                    <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${ui.cardBg}`} />
+                    <input type="number" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
+                    <input type="number" step="any" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
                     <button type="button" onClick={() => removeBoqRow(row.id)} className="col-span-1 text-slate-400 hover:text-rose-500 flex justify-center">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1603,7 +1881,7 @@ export default function App() {
                   ) : (
                     <span className="text-slate-400">Non-GST ({currentComp.shortName})</span>
                   )}
-                  <span className="font-mono-num font-bold text-sm text-blue-500">
+                  <span className={`font-mono-num font-bold text-sm ${ui.accentText}`}>
                     Total: ₹ {boqGrandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -1612,19 +1890,19 @@ export default function App() {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1">Material Cost ₹</label>
-                  <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 </div>
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1">Rig Rent ₹</label>
-                  <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 </div>
                 <div>
                   <label className="text-[10px] text-emerald-500 font-semibold block mb-1">Advance / Paid ₹</label>
-                  <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 </div>
               </div>
 
-              <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
+              <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
                 {modal === 'EditDoc' ? 'Save & Sync to Cloud' : `Save ${form.docType}`}
               </button>
             </form>
@@ -1635,24 +1913,103 @@ export default function App() {
       {/* OTHER MODALS */}
       {modal && !['Quotation', 'Invoice', 'EditDoc'].includes(modal) && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
-          <div className={`rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
+          <div className={`rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
               <h3 className="font-bold text-sm">
                 {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
+                {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
+                {modal === 'PinSettings' && 'Master PIN Security Settings'}
                 {modal === 'Estimator' && 'Borewell Rate Estimator'}
                 {modal === 'Reports' && (currentComp.hasGst ? `CA Summary (${currentComp.gst})` : `Summary (${currentComp.name})`)}
-                {modal === 'Expense' && `Add ${expForm.category}`}
+                {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
                 {modal === 'Payment' && `Record Cheque / RTGS / Payment`}
                 {modal === 'Ledger' && `Payment Ledger — ${selectedDoc?.partyName}`}
               </h3>
-              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-blue-500">
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            {modal === 'PinSettings' && (
+              <form onSubmit={handleAdminPinChange} className="space-y-3">
+                <p className="text-slate-400">નવો PIN સેટ કરતા જ તે Firebase Cloud માં સેવ થઈ જશે.</p>
+                <input
+                  type="password"
+                  maxLength={4}
+                  required
+                  placeholder="Current 4-Digit PIN"
+                  value={pinChangeForm.oldPin}
+                  onChange={(e) => setPinChangeForm({ ...pinChangeForm, oldPin: e.target.value })}
+                  className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                />
+                <input
+                  type="password"
+                  maxLength={4}
+                  required
+                  placeholder="New 4-Digit PIN"
+                  value={pinChangeForm.newPin}
+                  onChange={(e) => setPinChangeForm({ ...pinChangeForm, newPin: e.target.value })}
+                  className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                />
+                <input
+                  type="password"
+                  maxLength={4}
+                  required
+                  placeholder="Confirm New 4-Digit PIN"
+                  value={pinChangeForm.confirmPin}
+                  onChange={(e) => setPinChangeForm({ ...pinChangeForm, confirmPin: e.target.value })}
+                  className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                />
+                {pinChangeMsg && <p className="font-semibold text-emerald-500">{pinChangeMsg}</p>}
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  Update &amp; Sync Master PIN
+                </button>
+              </form>
+            )}
+
+            {modal === 'EditBank' && (
+              <form onSubmit={handleSaveBankDetails} className="space-y-3">
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Account Holder Name</label>
+                  <input required value={bankEditForm.accountName} onChange={(e) => setBankEditForm({ ...bankEditForm, accountName: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Bank Name</label>
+                    <input required value={bankEditForm.bankName} onChange={(e) => setBankEditForm({ ...bankEditForm, bankName: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">IFSC Code</label>
+                    <input required value={bankEditForm.ifsc} onChange={(e) => setBankEditForm({ ...bankEditForm, ifsc: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Account Number</label>
+                  <input required value={bankEditForm.accountNo} onChange={(e) => setBankEditForm({ ...bankEditForm, accountNo: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Branch Address</label>
+                  <input required value={bankEditForm.branch} onChange={(e) => setBankEditForm({ ...bankEditForm, branch: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-emerald-500 font-semibold block mb-1">UPI ID (for QR Code)</label>
+                    <input placeholder="e.g. name@bank" value={bankEditForm.upiId || ''} onChange={(e) => setBankEditForm({ ...bankEditForm, upiId: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Contact Phone</label>
+                    <input value={bankEditForm.phone || ''} onChange={(e) => setBankEditForm({ ...bankEditForm, phone: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                  </div>
+                </div>
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  Save &amp; Sync Bank Details
+                </button>
+              </form>
+            )}
+
             {modal === 'Ledger' && selectedDoc && (
               <div className="space-y-3">
-                <div className={`p-3 rounded-xl flex justify-between ${innerBoxBg}`}>
+                <div className={`p-3 rounded-xl flex justify-between ${ui.innerBoxBg}`}>
                   <span>Total Billed: <strong>₹{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
                   <span className="text-emerald-500">Paid: <strong>₹{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
                 </div>
@@ -1662,18 +2019,27 @@ export default function App() {
                 ) : (
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {selectedDoc.payments.map((p) => (
-                      <div key={p.id} className={`p-3 rounded-xl space-y-1 ${innerBoxBg}`}>
-                        <div className="flex justify-between items-center">
-                          <span className="font-bold text-emerald-500 font-mono-num">
-                            + ₹{Number(p.amount).toLocaleString('en-IN')}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-500">
-                            {p.mode}
-                          </span>
+                      <div key={p.id} className={`p-3 rounded-xl flex items-center justify-between gap-2 ${ui.innerBoxBg}`}>
+                        <div className="space-y-1">
+                          <div className="flex items-center space-x-2">
+                            <span className="font-bold text-emerald-500 font-mono-num">
+                              + ₹{Number(p.amount).toLocaleString('en-IN')}
+                            </span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
+                              {p.mode}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-slate-400">
-                          Ref / Cheque No: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
-                        </p>
+                        <button
+                          onClick={() => handleDeletePaymentEntryWithPin(selectedDoc, p.id)}
+                          title="PIN Protected Remove Entry"
+                          className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -1690,11 +2056,11 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-1">Amount Received (₹)</label>
-                    <input required type="number" placeholder="₹ Amount" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input required type="number" placeholder="₹ Amount" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-1">Payment Mode</label>
-                    <select value={payForm.mode} onChange={(e) => setPayForm({ ...payForm, mode: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}>
+                    <select value={payForm.mode} onChange={(e) => setPayForm({ ...payForm, mode: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${ui.innerBoxBg}`}>
                       <option value="Cheque">Cheque</option>
                       <option value="RTGS / NEFT">RTGS / NEFT</option>
                       <option value="UPI">UPI</option>
@@ -1706,17 +2072,17 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-1">Cheque No / UTR Ref</label>
-                    <input placeholder="e.g. 000618 / UTR..." value={payForm.refNo} onChange={(e) => setPayForm({ ...payForm, refNo: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input placeholder="e.g. 000618 / UTR..." value={payForm.refNo} onChange={(e) => setPayForm({ ...payForm, refNo: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-1">Party Bank Name</label>
-                    <input placeholder="e.g. HDFC / SBI" value={payForm.bankName} onChange={(e) => setPayForm({ ...payForm, bankName: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                    <input placeholder="e.g. HDFC / SBI" value={payForm.bankName} onChange={(e) => setPayForm({ ...payForm, bankName: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                   </div>
                 </div>
 
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1">Receipt Date</label>
-                  <input type="date" value={payForm.date} onChange={(e) => setPayForm({ ...payForm, date: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  <input type="date" value={payForm.date} onChange={(e) => setPayForm({ ...payForm, date: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 </div>
 
                 <button type="submit" className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">
@@ -1734,7 +2100,7 @@ export default function App() {
                   </div>
                 )}
 
-                <div className={`p-4 rounded-xl space-y-1.5 ${innerBoxBg}`}>
+                <div className={`p-4 rounded-xl space-y-1.5 ${ui.innerBoxBg}`}>
                   <p><strong>Account Name:</strong> {currentBank.accountName}</p>
                   <p><strong>Bank:</strong> {currentBank.bankName}</p>
                   <p className="font-mono-num"><strong>A/c No:</strong> {currentBank.accountNo}</p>
@@ -1742,10 +2108,19 @@ export default function App() {
                   <p><strong>Branch:</strong> {currentBank.branch}</p>
                 </div>
 
-                <button onClick={shareBankDetailsWhatsApp} className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center space-x-2">
-                  <Send className="w-4 h-4" />
-                  <span>Share Bank Details on WhatsApp</span>
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={openBankEditorWithPin}
+                    className={`flex-1 py-3 rounded-xl font-bold flex items-center justify-center space-x-1.5 ${ui.innerBoxBg}`}
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit (PIN)</span>
+                  </button>
+                  <button onClick={shareBankDetailsWhatsApp} className="flex-2 py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center space-x-2">
+                    <Send className="w-4 h-4" />
+                    <span>Share WhatsApp</span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1754,19 +2129,19 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-slate-400 block mb-1">Depth (FT)</label>
-                    <input type="number" value={est.depth} onChange={(e) => setEst({ ...est, depth: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input type="number" value={est.depth} onChange={(e) => setEst({ ...est, depth: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Drilling Rate (₹/FT)</label>
-                    <input type="number" value={est.rate} onChange={(e) => setEst({ ...est, rate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input type="number" value={est.rate} onChange={(e) => setEst({ ...est, rate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Casing Pipe (FT)</label>
-                    <input type="number" value={est.pipeFt} onChange={(e) => setEst({ ...est, pipeFt: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input type="number" value={est.pipeFt} onChange={(e) => setEst({ ...est, pipeFt: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Pipe Rate (₹/FT)</label>
-                    <input type="number" value={est.pipeRate} onChange={(e) => setEst({ ...est, pipeRate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${innerBoxBg}`} />
+                    <input type="number" value={est.pipeRate} onChange={(e) => setEst({ ...est, pipeRate: e.target.value })} className={`w-full p-2 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                 </div>
                 {currentComp.hasGst && (
@@ -1775,16 +2150,16 @@ export default function App() {
                     <span>Include 18% GST (Narnarayan)</span>
                   </label>
                 )}
-                <div className={`p-4 rounded-xl text-center ${innerBoxBg}`}>
+                <div className={`p-4 rounded-xl text-center ${ui.innerBoxBg}`}>
                   <p className="text-slate-400">Estimated Quote</p>
-                  <p className="text-2xl font-bold font-mono-num text-blue-500 mt-1">₹ {estTotal.toLocaleString('en-IN')}</p>
+                  <p className={`text-2xl font-bold font-mono-num mt-1 ${ui.accentText}`}>₹ {estTotal.toLocaleString('en-IN')}</p>
                 </div>
               </div>
             )}
 
             {modal === 'Reports' && (
               <div className="space-y-3">
-                <div className={`p-3.5 rounded-xl space-y-1.5 ${innerBoxBg}`}>
+                <div className={`p-3.5 rounded-xl space-y-1.5 ${ui.innerBoxBg}`}>
                   <p><strong>Company:</strong> {currentComp.name}</p>
                   {currentComp.hasGst && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Billed:</strong> ₹ {totalBilled.toLocaleString('en-IN')}</p>
@@ -1799,13 +2174,13 @@ export default function App() {
             )}
 
             {modal === 'Expense' && (
-              <form onSubmit={handleAddExpense} className="space-y-3">
+              <form onSubmit={handleSaveExpense} className="space-y-3">
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1">Select Linked Site / Party</label>
                   <select
                     value={expForm.docId}
                     onChange={(e) => setExpForm({ ...expForm, docId: e.target.value })}
-                    className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}
+                    className={`w-full p-2.5 rounded-xl font-semibold ${ui.innerBoxBg}`}
                   >
                     <option value="">-- General / Unlinked Site --</option>
                     {corpDocs.map((d) => (
@@ -1817,13 +2192,13 @@ export default function App() {
                 </div>
 
                 {!expForm.docId && (
-                  <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
                 )}
 
-                <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
-                  Save &amp; Sync Site Expense
+                <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  {editingExpId ? 'Update & Sync Expense' : 'Save & Sync Site Expense'}
                 </button>
               </form>
             )}
