@@ -3,8 +3,10 @@ import {
   Lock, CheckCircle2, Eye, EyeOff, FileText, Users, Layers,
   Wrench, Search, Calculator, Plus, Download, Upload, Trash2,
   Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
-  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert
+  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud
 } from 'lucide-react';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
 
@@ -31,7 +33,7 @@ const BANK_DETAILS = {
     branch: 'Shyamal Branch, 100 TP Rd, Ahmedabad - 380015',
     accountNo: '10287619495',
     ifsc: 'IDFB0040335',
-    upiId: null,
+    upiId: 'gopinathtubewellcomp@idfcbank',
   },
 };
 
@@ -51,6 +53,7 @@ const INITIAL_DOCS = [
     rate: 1283.84,
     totalAmount: 256768,
     receivedAmount: 0,
+    payments: [],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -61,6 +64,8 @@ const INITIAL_DOCS = [
     date: '2026-12-09',
   },
 ];
+
+const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'light');
@@ -74,6 +79,8 @@ export default function App() {
 
   const [authenticatedCorp, setAuthenticatedCorp] = useState(null);
   const [showAdminGate, setShowAdminGate] = useState(false);
+  const [cloudSynced, setCloudSynced] = useState(false);
+
   const [maintenanceMode, setMaintenanceMode] = useState(
     () => localStorage.getItem('dt_maintenance_mode') === 'true'
   );
@@ -91,7 +98,7 @@ export default function App() {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const fileRef = useRef(null);
 
-  // Strict PIN Authorization Gate for Every Modification
+  // Strict Master PIN Guard
   const [pinGuard, setPinGuard] = useState({ open: false, title: '', onVerified: null });
   const [guardInput, setGuardInput] = useState('');
   const [guardError, setGuardError] = useState('');
@@ -130,9 +137,70 @@ export default function App() {
     }
   });
 
+  // Real-Time Cloud Listener (Firebase Firestore)
   useEffect(() => {
-    localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(store));
-  }, [store]);
+    const unsub = onSnapshot(
+      CLOUD_STATE_REF,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.docs || data.expenses) {
+            const nextStore = {
+              docs: Array.isArray(data.docs) ? data.docs : INITIAL_DOCS,
+              expenses: Array.isArray(data.expenses) ? data.expenses : [],
+            };
+            setStore(nextStore);
+            localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
+          }
+          if (typeof data.maintenanceMode === 'boolean') {
+            setMaintenanceMode(data.maintenanceMode);
+            localStorage.setItem('dt_maintenance_mode', String(data.maintenanceMode));
+          }
+          if (data.masterPin) {
+            setSavedPin(data.masterPin);
+            localStorage.setItem('dt_master_pin_v3', data.masterPin);
+          }
+        } else {
+          // Initialize Cloud Database on first run with existing local data
+          setDoc(CLOUD_STATE_REF, {
+            docs: store.docs,
+            expenses: store.expenses,
+            maintenanceMode,
+            masterPin: savedPin,
+          }).catch(() => {});
+        }
+        setCloudSynced(true);
+      },
+      (err) => {
+        console.warn('Cloud sync offline, using local backup:', err);
+        setCloudSynced(false);
+      }
+    );
+    return () => unsub();
+  }, []);
+
+  // Push updates to both LocalStorage and Firebase Cloud
+  const syncStoreToCloud = (nextStore, nextMaint = maintenanceMode, nextPin = savedPin) => {
+    setStore(nextStore);
+    localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
+    setDoc(
+      CLOUD_STATE_REF,
+      {
+        docs: nextStore.docs,
+        expenses: nextStore.expenses,
+        maintenanceMode: nextMaint,
+        masterPin: nextPin,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    ).catch((err) => console.error('Cloud save error:', err));
+  };
+
+  const handleUpdateMasterPin = (newPin) => {
+    setSavedPin(newPin);
+    localStorage.setItem('dt_master_pin_v3', newPin);
+    syncStoreToCloud(store, maintenanceMode, newPin);
+  };
 
   const [form, setForm] = useState({
     docType: 'Invoice',
@@ -158,6 +226,7 @@ export default function App() {
 
   const [expForm, setExpForm] = useState({
     category: 'Pipes & Material',
+    docId: '',
     title: '',
     site: '',
     amount: '',
@@ -165,7 +234,15 @@ export default function App() {
   });
 
   const [est, setEst] = useState({ depth: 600, rate: 450, pipeFt: 250, pipeRate: 380, gst: true });
-  const [payAdd, setPayAdd] = useState('');
+
+  const [payForm, setPayForm] = useState({
+    amount: '',
+    mode: 'Cheque',
+    refNo: '',
+    bankName: '',
+    date: new Date().toISOString().split('T')[0],
+    note: '',
+  });
 
   if (!authenticatedCorp && !showAdminGate) {
     return (
@@ -185,7 +262,7 @@ export default function App() {
         isDark={isDark}
         toggleTheme={toggleTheme}
         savedPin={savedPin}
-        setSavedPin={setSavedPin}
+        setSavedPin={handleUpdateMasterPin}
         onBackToClientPortal={() => setShowAdminGate(false)}
         onLoginSuccess={(corpCode) => {
           setAuthenticatedCorp(corpCode);
@@ -200,6 +277,17 @@ export default function App() {
   const currentBank = BANK_DETAILS[corp];
   const corpDocs = store.docs.filter((d) => d.corp === corp);
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
+
+  const getLinkedExpenseTotal = (docId) =>
+    corpExpenses
+      .filter((e) => String(e.docId) === String(docId))
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+  const getDocTotalCost = (d) =>
+    Number(d.materialCost || 0) +
+    Number(d.rigCost || 0) +
+    Number(d.labourCost || 0) +
+    getLinkedExpenseTotal(d.id);
 
   const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));
   const getDocSettled = (d) => Number(d.totalAmount || 0) > 0 && getDocDue(d) <= 0;
@@ -282,28 +370,28 @@ export default function App() {
     setModal(type);
   };
 
-  const openEditModalWithPin = (doc) => {
-    requireMasterPin(`Authorize Edit: ${doc.partyName}`, () => {
-      setEditingDocId(doc.id);
+  const openEditModalWithPin = (docItem) => {
+    requireMasterPin(`Authorize Edit: ${docItem.partyName}`, () => {
+      setEditingDocId(docItem.id);
       setForm({
-        docType: doc.type || 'Invoice',
-        partyName: doc.partyName || '',
-        location: doc.location || '',
-        phone: doc.phone || '',
-        chopdaPage: doc.chopdaPage || 'Page 01',
-        scope: doc.scope || '',
-        footage: doc.footage || '',
-        receivedAmount: doc.receivedAmount || '',
-        materialCost: doc.materialCost || '',
-        rigCost: doc.rigCost || '',
-        labourCost: doc.labourCost || '',
-        stage: doc.stage === 'PAID IN FULL' ? '04. FINAL BILLING DUE' : (doc.stage || '01. ADVANCE LOCKED (30%)'),
-        withGst: doc.withGst !== undefined ? doc.withGst : currentComp.hasGst,
+        docType: docItem.type || 'Invoice',
+        partyName: docItem.partyName || '',
+        location: docItem.location || '',
+        phone: docItem.phone || '',
+        chopdaPage: docItem.chopdaPage || 'Page 01',
+        scope: docItem.scope || '',
+        footage: docItem.footage || '',
+        receivedAmount: docItem.receivedAmount || '',
+        materialCost: docItem.materialCost || '',
+        rigCost: docItem.rigCost || '',
+        labourCost: docItem.labourCost || '',
+        stage: docItem.stage === 'PAID IN FULL' ? '04. FINAL BILLING DUE' : (docItem.stage || '01. ADVANCE LOCKED (30%)'),
+        withGst: docItem.withGst !== undefined ? docItem.withGst : currentComp.hasGst,
       });
       setBoqItems(
-        doc.boqItems && doc.boqItems.length > 0
-          ? doc.boqItems
-          : [{ id: 1, desc: doc.scope || 'Borewell Drilling', unit: 'FT', qty: Number(doc.footage || 0), rate: Number(doc.rate || 0) }]
+        docItem.boqItems && docItem.boqItems.length > 0
+          ? docItem.boqItems
+          : [{ id: 1, desc: docItem.scope || 'Borewell Drilling', unit: 'FT', qty: Number(docItem.footage || 0), rate: Number(docItem.rate || 0) }]
       );
       setModal('EditDoc');
     });
@@ -318,10 +406,11 @@ export default function App() {
     const isSettledNow = Number(form.receivedAmount || 0) >= boqGrandTotal && boqGrandTotal > 0;
     const finalStage = isSettledNow ? 'PAID IN FULL' : form.stage;
 
+    let nextStore;
     if (modal === 'EditDoc' && editingDocId) {
-      setStore((prev) => ({
-        ...prev,
-        docs: prev.docs.map((d) =>
+      nextStore = {
+        ...store,
+        docs: store.docs.map((d) =>
           d.id === editingDocId
             ? {
                 ...d,
@@ -344,9 +433,10 @@ export default function App() {
               }
             : d
         ),
-      }));
+      };
     } else {
       const nextNum = String(corpDocs.length + 1).padStart(3, '0');
+      const initPaid = Number(form.receivedAmount || 0);
       const newDoc = {
         id: Date.now(),
         corp,
@@ -359,7 +449,11 @@ export default function App() {
         chopdaPage: form.chopdaPage,
         scope: form.scope,
         footage: derivedFootage,
-        receivedAmount: form.receivedAmount,
+        receivedAmount: initPaid,
+        payments:
+          initPaid > 0
+            ? [{ id: Date.now(), amount: initPaid, mode: 'Initial Advance', refNo: '-', bankName: '-', date: nowDate }]
+            : [],
         materialCost: form.materialCost,
         rigCost: form.rigCost,
         labourCost: form.labourCost,
@@ -368,9 +462,10 @@ export default function App() {
         totalAmount: boqGrandTotal,
         boqItems: [...boqItems],
       };
-      setStore((prev) => ({ ...prev, docs: [newDoc, ...prev.docs] }));
+      nextStore = { ...store, docs: [newDoc, ...store.docs] };
     }
 
+    syncStoreToCloud(nextStore);
     setEditingDocId(null);
     setModal(null);
   };
@@ -378,26 +473,61 @@ export default function App() {
   const handleRecordPayment = (e) => {
     e.preventDefault();
     if (!selectedDoc) return;
-    const added = Number(payAdd || 0);
-    setStore((prev) => ({
-      ...prev,
-      docs: prev.docs.map((d) => {
+    const added = Number(payForm.amount || 0);
+    if (added <= 0) return;
+
+    const newPaymentEntry = {
+      id: Date.now(),
+      amount: added,
+      mode: payForm.mode,
+      refNo: payForm.refNo || 'N/A',
+      bankName: payForm.bankName || '',
+      date: payForm.date || new Date().toISOString().split('T')[0],
+      note: payForm.note || '',
+    };
+
+    const nextStore = {
+      ...store,
+      docs: store.docs.map((d) => {
         if (d.id !== selectedDoc.id) return d;
         const newRec = Number(d.receivedAmount || 0) + added;
         const newStage = newRec >= Number(d.totalAmount) ? 'PAID IN FULL' : d.stage;
-        return { ...d, receivedAmount: newRec, stage: newStage };
+        const existingPayments = Array.isArray(d.payments) ? d.payments : [];
+        return {
+          ...d,
+          receivedAmount: newRec,
+          stage: newStage,
+          payments: [newPaymentEntry, ...existingPayments],
+        };
       }),
-    }));
-    setPayAdd('');
+    };
+
+    syncStoreToCloud(nextStore);
+    setPayForm({
+      amount: '',
+      mode: 'Cheque',
+      refNo: '',
+      bankName: '',
+      date: new Date().toISOString().split('T')[0],
+      note: '',
+    });
     setModal(null);
   };
 
   const handleAddExpense = (e) => {
     e.preventDefault();
-    const newExp = { id: Date.now(), corp, ...expForm };
-    setStore((prev) => ({ ...prev, expenses: [newExp, ...prev.expenses] }));
+    const linkedDoc = corpDocs.find((d) => String(d.id) === String(expForm.docId));
+    const newExp = {
+      id: Date.now(),
+      corp,
+      ...expForm,
+      site: linkedDoc ? `${linkedDoc.partyName} (${linkedDoc.location})` : expForm.site || 'General Site',
+    };
+    const nextStore = { ...store, expenses: [newExp, ...store.expenses] };
+    syncStoreToCloud(nextStore);
     setExpForm({
       category: 'Pipes & Material',
+      docId: '',
       title: '',
       site: '',
       amount: '',
@@ -406,9 +536,10 @@ export default function App() {
     setModal(null);
   };
 
-  const handleDeleteDocWithPin = (doc) => {
-    requireMasterPin(`Delete Record: ${doc.partyName}`, () => {
-      setStore((prev) => ({ ...prev, docs: prev.docs.filter((d) => d.id !== doc.id) }));
+  const handleDeleteDocWithPin = (docItem) => {
+    requireMasterPin(`Delete Record: ${docItem.partyName}`, () => {
+      const nextStore = { ...store, docs: store.docs.filter((d) => d.id !== docItem.id) };
+      syncStoreToCloud(nextStore);
     });
   };
 
@@ -419,6 +550,7 @@ export default function App() {
         const next = !maintenanceMode;
         setMaintenanceMode(next);
         localStorage.setItem('dt_maintenance_mode', String(next));
+        syncStoreToCloud(store, next, savedPin);
       }
     );
   };
@@ -439,9 +571,10 @@ export default function App() {
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        requireMasterPin('Restore Backup Data', () => {
-          setStore({ docs: parsed.docs || [], expenses: parsed.expenses || [] });
-          alert('Data restored successfully!');
+        requireMasterPin('Restore Backup Data to Cloud', () => {
+          const nextStore = { docs: parsed.docs || [], expenses: parsed.expenses || [] };
+          syncStoreToCloud(nextStore);
+          alert('Data restored and synced to Cloud!');
         });
       } catch {
         alert('Invalid backup file.');
@@ -483,8 +616,9 @@ export default function App() {
   const studioWaterLevel = Math.round(studioDepth * 0.35);
 
   const getUpiQrUrl = (amount = 0, note = 'Borewell Payment') => {
-    const upiLink = `upi://pay?pa=8141618229.1@hdfc&pn=${encodeURIComponent(
-      'NARNARAYAN TUBEWELL COMPANY'
+    if (!currentBank.upiId) return '';
+    const upiLink = `upi://pay?pa=${currentBank.upiId}&pn=${encodeURIComponent(
+      currentBank.accountName
     )}${amount > 0 ? `&am=${amount}` : ''}&cu=INR&tn=${encodeURIComponent(note)}`;
     return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
   };
@@ -505,7 +639,6 @@ export default function App() {
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
-  // Clean Solid Surfaces (Zero Gradients/Glows)
   const pageBg = isDark ? 'bg-[#0E0F12] text-slate-100' : 'bg-[#F6F7F9] text-slate-900';
   const sidebarBg = isDark ? 'bg-[#13151A] border-[#242730]' : 'bg-white border-[#E2E6ED]';
   const cardBg = isDark ? 'bg-[#16181D] border border-[#262932]' : 'bg-white border border-[#E2E6ED] shadow-sm';
@@ -519,7 +652,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 ${pageBg}`}>
-      {/* CLEAN SOLID SIDEBAR */}
+      {/* LEFT SIDEBAR */}
       <aside className={`w-68 border-r flex flex-col justify-between p-4 shrink-0 print:hidden ${sidebarBg}`}>
         <div className="space-y-5">
           <div className="flex items-center space-x-3 px-1 pt-1">
@@ -533,7 +666,10 @@ export default function App() {
                   ERP
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">Enterprise Management</p>
+              <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                <Cloud className={`w-3 h-3 ${cloudSynced ? 'text-emerald-500' : 'text-amber-500'}`} />
+                <span>{cloudSynced ? 'Cloud Synced' : 'Connecting Cloud...'}</span>
+              </p>
             </div>
           </div>
 
@@ -788,7 +924,7 @@ export default function App() {
           </header>
 
           <main className="p-6 space-y-6">
-            {/* 4 CLEAN METRIC CARDS */}
+            {/* 4 METRIC CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className={`rounded-2xl p-5 ${cardBg}`}>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
@@ -864,18 +1000,16 @@ export default function App() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {filteredDocs.map((doc) => {
-                        const due = getDocDue(doc);
-                        const siteCost =
-                          Number(doc.materialCost || 0) +
-                          Number(doc.rigCost || 0) +
-                          Number(doc.labourCost || 0);
-                        const siteProfit = Number(doc.totalAmount) - siteCost;
-                        const isPaid = getDocSettled(doc);
-                        const stageBadgeText = getDocStageLabel(doc);
+                      {filteredDocs.map((docItem) => {
+                        const due = getDocDue(docItem);
+                        const siteCost = getDocTotalCost(docItem);
+                        const siteProfit = Number(docItem.totalAmount) - siteCost;
+                        const isPaid = getDocSettled(docItem);
+                        const stageBadgeText = getDocStageLabel(docItem);
+                        const paymentCount = Array.isArray(docItem.payments) ? docItem.payments.length : 0;
 
                         return (
-                          <div key={doc.id} className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
+                          <div key={docItem.id} className={`rounded-2xl p-5 space-y-4 ${cardBg}`}>
                             <div className="flex items-center justify-between gap-2">
                               <span
                                 className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${
@@ -887,27 +1021,27 @@ export default function App() {
                                 {stageBadgeText}
                               </span>
                               <span className="text-[11px] font-mono-num text-slate-400">
-                                {doc.refNo} • {doc.chopdaPage || 'Page 01'}
+                                {docItem.refNo} • {docItem.chopdaPage || 'Page 01'}
                               </span>
                             </div>
 
                             <div>
                               <h3 className="font-bold text-sm uppercase tracking-tight">
-                                {doc.partyName}
+                                {docItem.partyName}
                               </h3>
                               <div className="flex items-center justify-between text-xs text-slate-400 mt-1">
                                 <span className="flex items-center gap-1">
                                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>{doc.location}</span>
+                                  <span>{docItem.location}</span>
                                 </span>
-                                {doc.lastEdited && <span className="text-[10px]">Edited: {doc.lastEdited}</span>}
+                                {docItem.lastEdited && <span className="text-[10px]">Edited: {docItem.lastEdited}</span>}
                               </div>
                             </div>
 
                             <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${innerBoxBg}`}>
-                              <span className="truncate pr-2">{doc.scope}</span>
+                              <span className="truncate pr-2">{docItem.scope}</span>
                               <span className="font-mono-num font-bold text-blue-500 shrink-0">
-                                {doc.footage} FT
+                                {docItem.footage} FT
                               </span>
                             </div>
 
@@ -916,11 +1050,11 @@ export default function App() {
                                 <div>
                                   <span className="text-slate-400 block">Gross Billed</span>
                                   <span className="font-mono-num font-semibold">
-                                    ₹{Number(doc.totalAmount).toLocaleString('en-IN')}
+                                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-slate-400 block">Mat + Rig</span>
+                                  <span className="text-slate-400 block">Total Site Cost</span>
                                   <span className="font-mono-num font-semibold text-slate-400">
                                     ₹{siteCost.toLocaleString('en-IN')}
                                   </span>
@@ -937,19 +1071,19 @@ export default function App() {
                             <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-[#242730]' : 'border-[#E2E6ED]'}`}>
                               <div>
                                 <p className="text-sm font-bold font-mono-num">
-                                  ₹{Number(doc.totalAmount).toLocaleString('en-IN')}
+                                  ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                                 </p>
                                 <p className={`text-[11px] font-semibold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
                                   {isPaid ? 'Due: ₹0' : `Due: ₹${due.toLocaleString('en-IN')}`}
                                 </p>
                               </div>
 
-                              <div className="flex items-center space-x-1.5">
+                              <div className="flex items-center flex-wrap gap-1.5">
                                 {!clientMode && (
                                   <button
-                                    onClick={() => openEditModalWithPin(doc)}
+                                    onClick={() => openEditModalWithPin(docItem)}
                                     title="PIN Protected Edit"
-                                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                    className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
                                   >
                                     <Edit3 className="w-3 h-3 text-blue-500" />
                                     <span>Edit</span>
@@ -958,20 +1092,32 @@ export default function App() {
 
                                 <button
                                   onClick={() => {
-                                    setStudioDoc(doc);
+                                    setSelectedDoc(docItem);
+                                    setModal('Ledger');
+                                  }}
+                                  title="Cheque / RTGS / Payment History"
+                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                >
+                                  <Receipt className="w-3 h-3 text-emerald-500" />
+                                  <span>Ledger ({paymentCount})</span>
+                                </button>
+
+                                <button
+                                  onClick={() => {
+                                    setStudioDoc(docItem);
                                     setStudioTab('A4_DOC');
                                   }}
-                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
+                                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${innerBoxBg}`}
                                 >
-                                  <FileCheck2 className="w-3.5 h-3.5 text-blue-500" />
+                                  <FileCheck2 className="w-3 h-3 text-blue-500" />
                                   <span>A4</span>
                                 </button>
 
                                 {!isPaid && !clientMode && (
                                   <button
                                     onClick={() =>
-                                      requireMasterPin(`Record Payment: ${doc.partyName}`, () => {
-                                        setSelectedDoc(doc);
+                                      requireMasterPin(`Record Cheque / Payment: ${docItem.partyName}`, () => {
+                                        setSelectedDoc(docItem);
                                         setModal('Payment');
                                       })
                                     }
@@ -983,9 +1129,9 @@ export default function App() {
 
                                 {!clientMode && (
                                   <button
-                                    onClick={() => handleDeleteDocWithPin(doc)}
+                                    onClick={() => handleDeleteDocWithPin(docItem)}
                                     title="PIN Protected Delete"
-                                    className="p-2 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
+                                    className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1005,12 +1151,12 @@ export default function App() {
                       <h3 className="font-bold text-sm">{activeNav}</h3>
                       <button
                         onClick={() => {
-                          setExpForm({ ...expForm, category: activeNav });
+                          setExpForm({ ...expForm, category: activeNav, docId: corpDocs[0]?.id || '' });
                           setModal('Expense');
                         }}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 ${primaryBtn}`}
                       >
-                        <Plus className="w-3.5 h-3.5" /> Add Entry
+                        <Plus className="w-3.5 h-3.5" /> Add Site Expense
                       </button>
                     </div>
 
@@ -1024,7 +1170,7 @@ export default function App() {
                             <div key={item.id} className={`flex items-center justify-between p-3.5 rounded-xl text-xs ${innerBoxBg}`}>
                               <div>
                                 <p className="font-semibold">{item.title}</p>
-                                <p className="text-slate-400 text-[11px]">Site: {item.site} • {item.date}</p>
+                                <p className="text-slate-400 text-[11px]">Linked Site: {item.site} • {item.date}</p>
                               </div>
                               <span className="font-mono-num font-bold text-rose-500">
                                 ₹ {Number(item.amount).toLocaleString('en-IN')}
@@ -1043,7 +1189,7 @@ export default function App() {
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-sm">Pending Collections</h3>
                     <span className="text-[10px] font-mono-num text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">
-                      PIN PROTECTED
+                      CLOUD LIVE
                     </span>
                   </div>
 
@@ -1071,6 +1217,9 @@ export default function App() {
                     <p className="font-bold">{currentBank.bankName}</p>
                     <p className="font-mono-num text-slate-400">A/c: {currentBank.accountNo}</p>
                     <p className="font-mono-num text-slate-400">IFSC: {currentBank.ifsc}</p>
+                    {currentBank.upiId && (
+                      <p className="font-mono-num text-blue-500 font-semibold">UPI: {currentBank.upiId}</p>
+                    )}
                   </div>
                 </div>
 
@@ -1254,13 +1403,26 @@ export default function App() {
                           <div className="text-center shrink-0 bg-white p-2 rounded-lg border border-slate-200">
                             <img
                               src={getUpiQrUrl(studioDue, `${studioDoc.refNo} ${studioDoc.partyName}`)}
-                              alt="Narnarayan HDFC UPI QR"
+                              alt={`${currentComp.shortName} UPI QR`}
                               className="w-24 h-24 object-contain mx-auto"
                             />
                             <span className="text-[9px] font-extrabold text-slate-700 block mt-1">SCAN TO PAY</span>
                           </div>
                         )}
                       </div>
+
+                      {Array.isArray(studioDoc.payments) && studioDoc.payments.length > 0 && (
+                        <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                          <p className="font-extrabold text-[10px] text-emerald-900 uppercase mb-1">
+                            Received Payment Receipts:
+                          </p>
+                          {studioDoc.payments.map((p) => (
+                            <p key={p.id} className="text-[10px] text-slate-700 font-mono">
+                              • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                            </p>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="sm:col-span-5 bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-2 text-xs">
@@ -1463,7 +1625,7 @@ export default function App() {
               </div>
 
               <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
-                {modal === 'EditDoc' ? 'Save Updated Changes' : `Save ${form.docType}`}
+                {modal === 'EditDoc' ? 'Save & Sync to Cloud' : `Save ${form.docType}`}
               </button>
             </form>
           </div>
@@ -1480,18 +1642,94 @@ export default function App() {
                 {modal === 'Estimator' && 'Borewell Rate Estimator'}
                 {modal === 'Reports' && (currentComp.hasGst ? `CA Summary (${currentComp.gst})` : `Summary (${currentComp.name})`)}
                 {modal === 'Expense' && `Add ${expForm.category}`}
-                {modal === 'Payment' && `Record Payment — ${selectedDoc?.partyName}`}
+                {modal === 'Payment' && `Record Cheque / RTGS / Payment`}
+                {modal === 'Ledger' && `Payment Ledger — ${selectedDoc?.partyName}`}
               </h3>
               <button onClick={() => setModal(null)} className="text-slate-400 hover:text-blue-500">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            {modal === 'Ledger' && selectedDoc && (
+              <div className="space-y-3">
+                <div className={`p-3 rounded-xl flex justify-between ${innerBoxBg}`}>
+                  <span>Total Billed: <strong>₹{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
+                  <span className="text-emerald-500">Paid: <strong>₹{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
+                </div>
+
+                {!Array.isArray(selectedDoc.payments) || selectedDoc.payments.length === 0 ? (
+                  <p className="text-slate-400 text-center py-4">No Cheque / RTGS / UPI receipts logged yet.</p>
+                ) : (
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {selectedDoc.payments.map((p) => (
+                      <div key={p.id} className={`p-3 rounded-xl space-y-1 ${innerBoxBg}`}>
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-emerald-500 font-mono-num">
+                            + ₹{Number(p.amount).toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-500">
+                            {p.mode}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400">
+                          Ref / Cheque No: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {modal === 'Payment' && (
+              <form onSubmit={handleRecordPayment} className="space-y-3">
+                <p className="text-slate-400">
+                  Party: <strong>{selectedDoc?.partyName}</strong> • Due: <strong className="text-rose-500">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                </p>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Amount Received (₹)</label>
+                    <input required type="number" placeholder="₹ Amount" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Payment Mode</label>
+                    <select value={payForm.mode} onChange={(e) => setPayForm({ ...payForm, mode: e.target.value })} className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}>
+                      <option value="Cheque">Cheque</option>
+                      <option value="RTGS / NEFT">RTGS / NEFT</option>
+                      <option value="UPI">UPI</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Cheque No / UTR Ref</label>
+                    <input placeholder="e.g. 000618 / UTR..." value={payForm.refNo} onChange={(e) => setPayForm({ ...payForm, refNo: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${innerBoxBg}`} />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Party Bank Name</label>
+                    <input placeholder="e.g. HDFC / SBI" value={payForm.bankName} onChange={(e) => setPayForm({ ...payForm, bankName: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Receipt Date</label>
+                  <input type="date" value={payForm.date} onChange={(e) => setPayForm({ ...payForm, date: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                </div>
+
+                <button type="submit" className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">
+                  Save &amp; Sync Payment Receipt
+                </button>
+              </form>
+            )}
+
             {modal === 'BankQR' && (
               <div className="space-y-4">
                 {currentBank.upiId && (
                   <div className="bg-white p-4 rounded-xl text-center space-y-2 border border-slate-200">
-                    <img src={getUpiQrUrl(0, currentBank.accountName)} alt="Narnarayan UPI QR" className="w-44 h-44 mx-auto object-contain" />
+                    <img src={getUpiQrUrl(0, currentBank.accountName)} alt={`${currentComp.shortName} UPI QR`} className="w-44 h-44 mx-auto object-contain" />
                     <p className="font-mono font-bold text-slate-900 text-xs">UPI ID: {currentBank.upiId}</p>
                   </div>
                 )}
@@ -1509,18 +1747,6 @@ export default function App() {
                   <span>Share Bank Details on WhatsApp</span>
                 </button>
               </div>
-            )}
-
-            {modal === 'Payment' && (
-              <form onSubmit={handleRecordPayment} className="space-y-3">
-                <p className="text-slate-400">
-                  Total: ₹{Number(selectedDoc?.totalAmount || 0).toLocaleString('en-IN')} | Paid: ₹{Number(selectedDoc?.receivedAmount || 0).toLocaleString('en-IN')}
-                </p>
-                <input required type="number" placeholder="Received Amount (₹)" value={payAdd} onChange={(e) => setPayAdd(e.target.value)} className={`w-full p-3 rounded-xl font-mono-num text-sm ${innerBoxBg}`} />
-                <button type="submit" className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">
-                  Confirm Payment
-                </button>
-              </form>
             )}
 
             {modal === 'Estimator' && (
@@ -1574,11 +1800,30 @@ export default function App() {
 
             {modal === 'Expense' && (
               <form onSubmit={handleAddExpense} className="space-y-3">
-                <input required placeholder="Item / Vendor Description" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
-                <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Select Linked Site / Party</label>
+                  <select
+                    value={expForm.docId}
+                    onChange={(e) => setExpForm({ ...expForm, docId: e.target.value })}
+                    className={`w-full p-2.5 rounded-xl font-semibold ${innerBoxBg}`}
+                  >
+                    <option value="">-- General / Unlinked Site --</option>
+                    {corpDocs.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.partyName} ({d.location})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {!expForm.docId && (
+                  <input required placeholder="Site Name" value={expForm.site} onChange={(e) => setExpForm({ ...expForm, site: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
+                )}
+
+                <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
                 <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl ${innerBoxBg}`} />
                 <button type="submit" className={`w-full py-3 rounded-xl font-bold ${primaryBtn}`}>
-                  Save Expense
+                  Save &amp; Sync Site Expense
                 </button>
               </form>
             )}
