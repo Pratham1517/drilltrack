@@ -353,7 +353,8 @@ export default function App() {
   const stockList = store.stock || INITIAL_STOCK;
 
   const ui = {
-    pageBg: isDark ? 'bg-[#090B0E] text-zinc-100' : 'bg-[#F2F4F8] text-zinc-900',
+        pageBg: isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900',
+
     sidebarBg: isDark ? 'bg-[#0F1218] border-zinc-800/90' : 'bg-white border-zinc-200/90',
     cardBg: isDark ? 'bg-[#12161F] border border-zinc-800/90 shadow-lg' : 'bg-white border border-zinc-200/90 shadow-sm',
     innerBoxBg: isDark ? 'bg-[#0B0E14] border border-zinc-800/80' : 'bg-zinc-50 border border-zinc-200/80',
@@ -945,7 +946,8 @@ export default function App() {
               </div>
               <p className="text-[11px] text-zinc-400 flex items-center gap-1">
                 <Cloud className={`w-3 h-3 ${cloudSynced ? 'text-emerald-500' : 'text-amber-500'}`} />
-                <span>{cloudSynced ? 'Cloud Synced' : 'Connecting...'}</span>
+                <span>{cloudSynced ? 'DB & Cloud Saved' : 'Syncing DB...'}</span>
+
               </p>
             </div>
           </div>

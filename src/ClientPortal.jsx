@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import {
   Lock, MapPin, CheckCircle2, Send, Sun, Moon,
-  PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench, ShieldCheck, ArrowUpRight
+  PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench,
+  ShieldCheck, ArrowUpRight, Search, Compass, Layers
 } from 'lucide-react';
 import { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 
 const DEFAULT_PORTFOLIO = [
   {
     id: 'default-1',
+    refNo: '2026-27/GIDC-01',
     corpCode: 'NTC',
     corp: 'NARNARAYAN TUBEWELL CO.',
     client: 'Odhav Industrial Infrastructure Development',
@@ -15,11 +17,13 @@ const DEFAULT_PORTFOLIO = [
     depth: '750 FT',
     spec: '12"/10" Rotary Drilling + Heavy MS/UPVC Casing & Gravel Pack',
     category: 'Industrial GIDC Plant',
+    stageIndex: 4,
     isCompleted: true,
     statusLabel: 'COMPLETED PROJECT',
   },
   {
     id: 'default-2',
+    refNo: '2026-27/RES-02',
     corpCode: 'STC',
     corp: 'SAHJANAND TUBEWELL CO.',
     client: 'Shivalik Residency & Commercial Complex',
@@ -27,11 +31,13 @@ const DEFAULT_PORTFOLIO = [
     depth: '620 FT',
     spec: '8" ISI UPVC Casing + V-Wire Slotted Strainer & Compressor Dev.',
     category: 'Residential Township',
+    stageIndex: 4,
     isCompleted: true,
     statusLabel: 'COMPLETED PROJECT',
   },
   {
     id: 'default-3',
+    refNo: '2026-27/AGR-03',
     corpCode: 'GTC',
     corp: 'GOPINATH TUBEWELL CO.',
     client: 'Agro & Green-Belt Water Supply Grid',
@@ -39,9 +45,18 @@ const DEFAULT_PORTFOLIO = [
     depth: '850 FT',
     spec: '10" Deep Aquifer Drilling + High-Yield Submersible Setup',
     category: 'Heavy Rig Division',
+    stageIndex: 4,
     isCompleted: true,
     statusLabel: 'COMPLETED PROJECT',
   },
+];
+
+const TRACK_STEPS = [
+  '01. Site Survey',
+  '02. Advance & Rig',
+  '03. Drilling & Casing',
+  '04. Compressor Flushing',
+  '05. Handover Done',
 ];
 
 export default function ClientPortal({
@@ -52,24 +67,26 @@ export default function ClientPortal({
   maintenanceMode = false,
   companies = COMPANIES,
 }) {
+  const [trackQuery, setTrackQuery] = useState('');
+  const [selectedZone, setSelectedZone] = useState('GIDC');
+
   const [inquiry, setInquiry] = useState({
     entity: 'NTC',
     projectType: 'Industrial GIDC / Factory',
     pipeType: '8" UPVC Heavy ISI Casing',
-    approxDepth: '600 - 800 FT',
     clientName: '',
     clientPhone: '',
     clientSite: '',
     notes: '',
   });
 
-  const pageSurface = isDark ? 'bg-[#090B0E] text-zinc-100' : 'bg-[#F2F4F8] text-zinc-900';
+  const pageSurface = isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900';
   const glassCard = isDark
-    ? 'bg-[#11141B] border border-zinc-800/90 shadow-xl'
-    : 'bg-white border border-zinc-200/90 shadow-sm';
+    ? 'bg-[#11151E]/90 backdrop-blur-xl border border-white/10 shadow-2xl'
+    : 'bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-lg';
   const innerInput = isDark
-    ? 'bg-[#0A0C10] border-zinc-800 text-white focus:border-zinc-500'
-    : 'bg-zinc-50 border-zinc-200 text-zinc-900 focus:border-zinc-900';
+    ? 'bg-[#090C12]/90 border-white/10 text-white focus:border-blue-500'
+    : 'bg-slate-50/90 border-slate-200 text-slate-900 focus:border-slate-900';
 
   if (maintenanceMode) {
     return (
@@ -125,6 +142,16 @@ export default function ClientPortal({
     );
   }
 
+  const getStageIndex = (d, isCompleted) => {
+    if (isCompleted) return 4;
+    const st = (d.stage || '').toUpperCase();
+    if (st.includes('04') || st.includes('FINAL')) return 3;
+    if (st.includes('03') || st.includes('CASING')) return 3;
+    if (st.includes('02') || st.includes('DRILLING')) return 2;
+    if (st.includes('01') || st.includes('ADVANCE')) return 1;
+    return 0;
+  };
+
   const liveProjects = liveDocs
     .filter((d) => d.type === 'Invoice')
     .map((d) => {
@@ -134,6 +161,7 @@ export default function ClientPortal({
 
       return {
         id: d.id,
+        refNo: d.refNo || '2026-27/001',
         corpCode: d.corp || 'NTC',
         corp: comp.name,
         client: d.partyName,
@@ -141,17 +169,48 @@ export default function ClientPortal({
         depth: `${d.footage || 0} FT`,
         spec: d.scope || 'ISI Grade Borewell Drilling & Casing',
         category: d.corp === 'NTC' ? 'Industrial & Commercial' : d.corp === 'STC' ? 'Residential & Society' : 'Field Rig Division',
+        stageIndex: getStageIndex(d, isCompleted),
         isCompleted,
-        statusLabel: isCompleted ? 'COMPLETED PROJECT' : 'UNDER PROCESS • LIVE SITE',
+        statusLabel: isCompleted ? 'COMPLETED PROJECT' : (d.stage || 'UNDER PROCESS • LIVE SITE'),
       };
     });
 
   const allShowcaseProjects = [...liveProjects, ...DEFAULT_PORTFOLIO];
 
+  const trackedProject = trackQuery.trim()
+    ? allShowcaseProjects.find(
+        (p) =>
+          p.refNo.toLowerCase().includes(trackQuery.trim().toLowerCase()) ||
+          p.client.toLowerCase().includes(trackQuery.trim().toLowerCase()) ||
+          p.location.toLowerCase().includes(trackQuery.trim().toLowerCase())
+      )
+    : allShowcaseProjects[0];
+
+  const zoneGuides = {
+    GIDC: {
+      title: 'Industrial Zones (Odhav, Naroda, Vatva, Changodar)',
+      depthRange: '650 – 1,000 FT',
+      pipeSpec: '10" / 12" Heavy MS Steel or Class-20 Cement Fiber + V-Wire Strainer',
+      note: 'High continuous discharge required for industrial plants; multi-stage gravel packing & high-pressure air development mandatory.',
+    },
+    CITY: {
+      title: 'Ahmedabad Residential & Commercial (Ghatlodiya, Bopal, SG Highway)',
+      depthRange: '550 – 800 FT',
+      pipeSpec: '8" Heavy ISI UPVC or Cement Fiber Class 20 Casing',
+      note: 'Corrosion-free long-life casing recommended for 24x7 apartment and commercial water supply.',
+    },
+    AGRI: {
+      title: 'Outstation & Agricultural Belts (Sanand, Bavla, Kadi, Dholka)',
+      depthRange: '700 – 1,200 FT',
+      pipeSpec: '8" / 10" Heavy Casing + Deep Aquifer Slotted Filter',
+      note: 'Designed for high-HP submersible pumps and heavy irrigation duty cycles.',
+    },
+  };
+
   const sendSiteSurveyWhatsApp = (e) => {
     e.preventDefault();
     const compName = companies.find((c) => c.code === inquiry.entity)?.name || 'NARNARAYAN TUBEWELL CO.';
-    const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Expected Depth:* ${inquiry.approxDepth}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
+    const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
     window.open(`https://wa.me/918141618229?text=${msg}`, '_blank');
   };
 
@@ -159,7 +218,7 @@ export default function ClientPortal({
     <div className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${pageSurface}`}>
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-xl px-4 sm:px-8 h-16 flex items-center justify-between ${
-          isDark ? 'bg-[#090B0E]/90 border-zinc-800' : 'bg-white/90 border-zinc-200'
+          isDark ? 'bg-[#080A0F]/85 border-white/10' : 'bg-white/85 border-slate-200'
         }`}
       >
         <div className="flex items-center space-x-3">
@@ -197,13 +256,24 @@ export default function ClientPortal({
       </header>
 
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-        {/* HERO SECTION */}
+        {/* INDUSTRIAL POSTER HERO BANNER */}
         <section className={`rounded-3xl p-7 sm:p-12 relative overflow-hidden ${glassCard}`}>
+          {/* Engineering Rig Watermark Schematic */}
+          <svg
+            viewBox="0 0 240 240"
+            fill="none"
+            className="w-72 h-72 absolute -right-6 -bottom-6 opacity-[0.07] pointer-events-none"
+          >
+            <path d="M120 15L175 195H65L120 15Z" stroke="currentColor" strokeWidth="6" />
+            <path d="M85 130H155M98 85H142M120 10V225" stroke="currentColor" strokeWidth="6" />
+            <circle cx="120" cy="120" r="105" stroke="currentColor" strokeWidth="3" strokeDasharray="10 8" />
+          </svg>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             <div className="lg:col-span-8 space-y-5">
-              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-zinc-800/80 border-zinc-700 text-zinc-200' : 'bg-zinc-100 text-zinc-800 border-zinc-200'}`}>
+              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-blue-500/10 border-blue-500/30 text-blue-300' : 'bg-zinc-900 text-white border-zinc-800'}`}>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Gujarat&apos;s Industrial &amp; Commercial Borewell Specialists</span>
+                <span>Gujarat&apos;s Industrial &amp; Commercial Borewell Infrastructure</span>
               </div>
 
               <h1 className="font-display text-3xl sm:text-5xl font-bold leading-[1.1]">
@@ -217,10 +287,17 @@ export default function ClientPortal({
               <div className="pt-2 flex flex-wrap items-center gap-3.5 text-xs">
                 <a
                   href="#site-inquiry"
-                  className="px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 font-bold flex items-center space-x-2 shadow-sm transition"
+                  className="px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 font-bold flex items-center space-x-2 shadow-md transition"
                 >
-                  <span>Get Exact Site Quotation</span>
+                  <span>Request Site Survey &amp; Rate</span>
                   <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="#live-tracker"
+                  className={`px-5 py-3.5 rounded-2xl border font-bold flex items-center space-x-2 transition ${innerInput}`}
+                >
+                  <Compass className="w-4 h-4 text-blue-500" />
+                  <span>Track Live Borewell</span>
                 </a>
                 <a
                   href="tel:+918141618229"
@@ -252,6 +329,69 @@ export default function ClientPortal({
               </div>
             </div>
           </div>
+        </section>
+
+        {/* INTERACTIVE CLIENT LIVE PROJECT TRACKER */}
+        <section id="live-tracker" className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-blue-500">
+                REAL-TIME TELEMETRY
+              </span>
+              <h2 className="font-display text-xl font-bold mt-0.5">
+                Track Your Borewell Progress (લાઈવ સાઇટ સ્ટેટસ)
+              </h2>
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                value={trackQuery}
+                onChange={(e) => setTrackQuery(e.target.value)}
+                placeholder="Search Ref No or Party Name..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs focus:outline-none ${innerInput}`}
+              />
+            </div>
+          </div>
+
+          {trackedProject ? (
+            <div className={`p-5 rounded-2xl border space-y-5 ${innerInput}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center space-x-3">
+                  <CompanyLogo code={trackedProject.corpCode} size="sm" />
+                  <div>
+                    <h3 className="font-display font-bold text-base uppercase">{trackedProject.client}</h3>
+                    <p className="text-xs text-zinc-400">
+                      Ref: <strong className="font-mono-num">{trackedProject.refNo}</strong> • {trackedProject.location}
+                    </p>
+                  </div>
+                </div>
+                <span className="font-mono-num text-xs font-extrabold px-3 py-1 rounded-lg bg-blue-500/15 text-blue-500 border border-blue-500/30">
+                  Target Depth: {trackedProject.depth}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {TRACK_STEPS.map((step, idx) => {
+                  const done = idx <= trackedProject.stageIndex;
+                  return (
+                    <div
+                      key={step}
+                      className={`p-2.5 rounded-xl border text-[11px] font-bold text-center transition ${
+                        done
+                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500'
+                          : 'border-zinc-500/20 text-zinc-400 opacity-60'
+                      }`}
+                    >
+                      {step}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-zinc-400">No matching project found for &quot;{trackQuery}&quot;.</p>
+          )}
         </section>
 
         {/* GROUP COMPANIES */}
@@ -286,6 +426,52 @@ export default function ClientPortal({
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* SUBSURFACE AQUIFER & PIPE SELECTION GUIDE */}
+        <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center space-x-2.5">
+              <Layers className="w-5 h-5 text-blue-500" />
+              <h2 className="font-display text-xl font-bold">
+                Area-Wise Aquifer &amp; Casing Selection Guide
+              </h2>
+            </div>
+
+            <div className="flex gap-2">
+              {[
+                { id: 'GIDC', label: 'Industrial GIDC' },
+                { id: 'CITY', label: 'City & Society' },
+                { id: 'AGRI', label: 'Outstation & Agri' },
+              ].map((z) => (
+                <button
+                  key={z.id}
+                  onClick={() => setSelectedZone(z.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                    selectedZone === z.id ? 'bg-zinc-900 text-white' : innerInput
+                  }`}
+                >
+                  {z.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={`p-5 rounded-2xl border grid grid-cols-1 md:grid-cols-3 gap-4 text-xs ${innerInput}`}>
+            <div>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase">SELECTED ZONE</span>
+              <p className="font-bold text-sm mt-1">{zoneGuides[selectedZone].title}</p>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase">TYPICAL AQUIFER DEPTH</span>
+              <p className="font-mono-num font-extrabold text-base text-blue-500 mt-1">{zoneGuides[selectedZone].depthRange}</p>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase">RECOMMENDED CASING</span>
+              <p className="font-bold mt-1">{zoneGuides[selectedZone].pipeSpec}</p>
+              <p className="text-[11px] text-zinc-400 mt-1">{zoneGuides[selectedZone].note}</p>
+            </div>
           </div>
         </section>
 
@@ -349,11 +535,11 @@ export default function ClientPortal({
           </div>
         </section>
 
-        {/* SITE SURVEY & EXACT RATE INQUIRY (NO FAKE HARDCODED PRICES) */}
+        {/* SITE SURVEY & EXACT RATE INQUIRY */}
         <section id="site-inquiry" className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
-          <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+          <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
             <div>
-              <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-zinc-400">
+              <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-blue-500">
                 DIRECT ENGINEERING DESK
               </span>
               <h2 className="font-display text-2xl font-bold mt-1">
@@ -432,7 +618,7 @@ export default function ClientPortal({
             </div>
 
             <div>
-              <label className="font-semibold text-zinc-400 block mb-1.5">Expected Depth &amp; Pipe Preference</label>
+              <label className="font-semibold text-zinc-400 block mb-1.5">Pipe Preference</label>
               <select
                 value={inquiry.pipeType}
                 onChange={(e) => setInquiry({ ...inquiry, pipeType: e.target.value })}
@@ -470,7 +656,7 @@ export default function ClientPortal({
 
       <footer
         className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-          isDark ? 'border-zinc-800 text-zinc-400 bg-[#090B0E]' : 'border-zinc-200 text-zinc-500 bg-white'
+          isDark ? 'border-white/10 text-zinc-400 bg-[#080A0F]' : 'border-slate-200 text-zinc-500 bg-white'
         }`}
       >
         <div className="flex items-center space-x-2">
