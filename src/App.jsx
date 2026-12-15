@@ -21,6 +21,7 @@ const DEFAULT_BANK_DETAILS = {
     ifsc: 'HDFC0007445',
     upiId: '8141618229.1@hdfc',
     phone: '+91 81416 18229',
+    address: '18, Gopal Baug Society, Nilkanth Mahadev Road, Nr. Madhuvrund, Ghatlodia, Ahmedabad, Gujarat - 380061',
   },
   STC: {
     accountName: 'SAHJANAND TUBEWELL COMPANY',
@@ -30,6 +31,7 @@ const DEFAULT_BANK_DETAILS = {
     ifsc: 'HDFC0007445',
     upiId: '6353045610@hdfc',
     phone: '+91 81416 18229',
+    address: 'Ghatlodia, Ahmedabad, Gujarat - 380061',
   },
   GTC: {
     accountName: 'GOPINATH TUBEWELL COMPANY',
@@ -39,10 +41,147 @@ const DEFAULT_BANK_DETAILS = {
     ifsc: 'IDFB0040335',
     upiId: 'gopinathtubewellcomp@idfcbank',
     phone: '+91 81416 18229',
+    address: 'Ghatlodia, Ahmedabad, Gujarat - 380061',
   },
 };
 
 const INITIAL_DOCS = [
+  {
+    id: 1710000006,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/006',
+    chopdaPage: 'Page 06',
+    partyName: 'EXCEL LIFE SPACE REDEVELOPMENT LLP',
+    location: '1001, Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
+    phone: '',
+    scope: '200 Ft • 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
+    footage: 200,
+    rate: 730,
+    totalAmount: 256768,
+    receivedAmount: 0,
+    payments: [],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: true,
+    boqItems: [
+      { id: 1, desc: '8" cement fiber ISI pipe brand 20 Class, Pipe accessories galvanize joint heavy clamp, sankus upper plate, Drilling labour charge, Kapchi', unit: 'Feet', qty: 200, rate: 730 },
+      { id: 2, desc: 'Airline with compressor, bor cleaning job', unit: 'Hour', qty: 2, rate: 15000 },
+      { id: 3, desc: '3" Topline with Ghodi', unit: 'Job', qty: 1, rate: 10000 },
+      { id: 4, desc: 'Kapchi Packing, Clay Packing Labour', unit: 'Job', qty: 1, rate: 10000 },
+      { id: 5, desc: 'Mud Lifting', unit: 'Tanker', qty: 12, rate: 1800 },
+    ],
+    date: '2026-09-21',
+  },
+  {
+    id: 1710000005,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/005',
+    chopdaPage: 'Page 05',
+    partyName: 'SHREE HARI STONE',
+    location: 'Pundra, Prantij, Sabarkantha',
+    phone: '',
+    scope: '10HP KSB Pump Motor Rewinding & Labour',
+    footage: 0,
+    rate: 9500,
+    totalAmount: 17110,
+    receivedAmount: 0,
+    payments: [],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: true,
+    boqItems: [
+      { id: 1, desc: '10HP KSB Pump Motor ne rewinding kari bush bearing complete with labour', unit: 'Job', qty: 1, rate: 9500 },
+      { id: 2, desc: 'Pump Motor bar kadhi cable joint kari chalu kari apvani majuri', unit: 'Job', qty: 1, rate: 5000 },
+    ],
+    date: '2026-08-21',
+  },
+  {
+    id: 1710000004,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/004',
+    chopdaPage: 'Page 04',
+    partyName: 'PARMESHWAR ENGINEERING',
+    location: 'Pragatinagar, Naranpura, Ahmedabad',
+    phone: '',
+    scope: 'Gravel Packing Labour',
+    footage: 0,
+    rate: 52956,
+    totalAmount: 62488,
+    receivedAmount: 0,
+    payments: [],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: true,
+    boqItems: [
+      { id: 1, desc: 'Gravel Packing Labour', unit: 'Job', qty: 1, rate: 52956 },
+    ],
+    date: '2026-07-02',
+  },
+  {
+    id: 1710000003,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/003',
+    chopdaPage: 'Page 03',
+    partyName: 'SIDDHI LAND SPACE - SANTORINI WHITE',
+    location: 'Opp. Star Bazar, Satellite, Ahmedabad',
+    phone: '',
+    scope: '880 Ft • 8" x 6.35mm JINDAL Pipe (44 Nos)',
+    footage: 880,
+    rate: 625,
+    totalAmount: 696702,
+    receivedAmount: 0,
+    payments: [],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: true,
+    boqItems: [
+      { id: 1, desc: '8" * 6.35mm JINDAL Pipe (44 Nos)', unit: 'FT', qty: 880, rate: 625 },
+      { id: 2, desc: 'Loading, unloading, carting with accessories like Strainer, chapala, clamp, shanku, tavo', unit: 'Job', qty: 1, rate: 40425 },
+    ],
+    date: '2026-07-02',
+  },
+  {
+    id: 1710000002,
+    corp: 'NTC',
+    type: 'Invoice',
+    stage: '04. FINAL BILLING DUE',
+    refNo: '2026-27/002',
+    chopdaPage: 'Page 02',
+    partyName: 'SIDDHI LAND SPACE LLP - SANTORINI SKY',
+    location: 'Jodhpur Char Rasta, Satellite, Ahmedabad',
+    phone: '',
+    scope: '15 HP 20 Stage KSB Submersible Pump Set & 2" Column Pipe',
+    footage: 0,
+    rate: 50000,
+    totalAmount: 249181,
+    receivedAmount: 0,
+    payments: [],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: true,
+    boqItems: [
+      { id: 1, desc: '15 HP 20 Stage Submersible Pump set - KSB Motor', unit: 'Set', qty: 1, rate: 50000 },
+      { id: 2, desc: '2" Heavy Column Pipe', unit: 'Nos', qty: 60, rate: 1182 },
+      { id: 3, desc: 'Accessory (Top, Bottom, Small Pipe, Bend, Clamp, Coupling)', unit: 'Set', qty: 1, rate: 2500 },
+      { id: 4, desc: '4mm Cable', unit: 'Mtr', qty: 400, rate: 175 },
+      { id: 5, desc: 'MUG-20', unit: 'Nos', qty: 1, rate: 15750 },
+      { id: 6, desc: 'Motor Lifting & Lowering', unit: 'Job', qty: 1, rate: 2000 },
+    ],
+    date: '2026-07-02',
+  },
   {
     id: 1710000001,
     corp: 'NTC',
@@ -50,36 +189,36 @@ const INITIAL_DOCS = [
     stage: '04. FINAL BILLING DUE',
     refNo: '2026-27/001',
     chopdaPage: 'Page 01',
-    partyName: 'EXCEL LIFE SPACE REDEVELOPEMENT LLP',
-    location: 'Vijay 4 Rasta, Ahmedabad',
+    partyName: 'SHREE SIDDHESHWARI BUILDCON',
+    location: 'Saundarya Nihar - 2, Ghatlodiya, Ahmedabad',
     phone: '',
-    scope: '200 Ft • Cement Fiber ISI Class 20',
-    footage: 200,
-    rate: 1283.84,
-    totalAmount: 256768,
+    scope: '880 Ft x 2 Nos New Borewell Labour (With Material)',
+    footage: 1760,
+    rate: 222325,
+    totalAmount: 524687,
     receivedAmount: 0,
     payments: [],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
-    withGst: false,
+    withGst: true,
     boqItems: [
-      { id: 1, desc: 'Rotary / DTH Tube Well Drilling & Cement Fiber ISI Class 20 Casing', unit: 'FT', qty: 200, rate: 1283.84 },
+      { id: 1, desc: '880 FOOT NEW BOREWELL LABOUR (WITH MATERIAL)', unit: 'NOS', qty: 2, rate: 222325 },
     ],
-    date: '2026-12-09',
+    date: '2026-04-08',
   },
 ];
 
 const INITIAL_RIGS = [
-  { id: 'rig-1', name: 'Heavy Rotary Rig Unit-01', type: 'Rotary + DTH (1500 FT)', site: 'Vijay 4 Rasta, Ahmedabad', status: 'DRILLING LIVE', operator: 'Field Team A' },
-  { id: 'rig-2', name: 'High-Pressure Compressor Unit-02', type: '350 PSI Air Compressor', site: 'Odhav GIDC Yard', status: 'STANDBY', operator: 'Field Team B' },
+  { id: 'rig-1', name: 'Heavy Rotary Rig Unit-01', type: 'Rotary + DTH (1500 FT)', site: 'Bodakdev, S.G. Highway', status: 'DRILLING LIVE', operator: 'Field Team A' },
+  { id: 'rig-2', name: 'High-Pressure Compressor Unit-02', type: '350 PSI Air Compressor', site: 'Ghatlodia Yard', status: 'STANDBY', operator: 'Field Team B' },
   { id: 'rig-3', name: 'Support Pipe & Gravel Carrier', type: 'Heavy Logistics Truck', site: 'Ahmedabad Depot', status: 'ACTIVE', operator: 'Logistics' },
 ];
 
 const INITIAL_STOCK = [
   { id: 'stk-1', item: '8" UPVC Heavy ISI Casing Pipe', unit: 'FT', qty: 1200, minAlert: 300 },
   { id: 'stk-2', item: '8" Cement Fiber ISI Class 20 Pipe', unit: 'FT', qty: 800, minAlert: 250 },
-  { id: 'stk-3', item: '10" / 12" Heavy MS Steel Casing', unit: 'FT', qty: 450, minAlert: 150 },
+  { id: 'stk-3', item: '8" x 6.35mm JINDAL MS Steel Pipe', unit: 'FT', qty: 450, minAlert: 150 },
   { id: 'stk-4', item: 'Washed Pea Gravel (Filter Media)', unit: 'TON', qty: 35, minAlert: 10 },
 ];
 
@@ -112,6 +251,11 @@ export default function App() {
       return {
         ...DEFAULT_BANK_DETAILS,
         ...parsed,
+        NTC: {
+          ...DEFAULT_BANK_DETAILS.NTC,
+          ...(parsed.NTC || {}),
+          address: parsed.NTC?.address || DEFAULT_BANK_DETAILS.NTC.address,
+        },
         STC: {
           ...DEFAULT_BANK_DETAILS.STC,
           ...(parsed.STC || {}),
@@ -164,13 +308,19 @@ export default function App() {
     }
   };
 
+  const mergeMissingInitialDocs = (existingDocs) => {
+    const existingRefs = new Set((existingDocs || []).map((d) => `${d.corp}-${d.refNo}`));
+    const missing = INITIAL_DOCS.filter((initD) => !existingRefs.has(`${initD.corp}-${initD.refNo}`));
+    return [...(existingDocs || []), ...missing];
+  };
+
   const [store, setStore] = useState(() => {
     try {
       const savedV3 = localStorage.getItem('drilltrack_titanium_v3');
       if (savedV3) {
         const parsed = JSON.parse(savedV3);
         return {
-          docs: parsed.docs || INITIAL_DOCS,
+          docs: mergeMissingInitialDocs(parsed.docs),
           expenses: parsed.expenses || [],
           rigs: parsed.rigs || INITIAL_RIGS,
           stock: parsed.stock || INITIAL_STOCK,
@@ -190,8 +340,9 @@ export default function App() {
       (snap) => {
         if (snap.exists()) {
           const data = snap.data();
+          const mergedDocs = mergeMissingInitialDocs(Array.isArray(data.docs) ? data.docs : []);
           const nextStore = {
-            docs: Array.isArray(data.docs) ? data.docs : INITIAL_DOCS,
+            docs: mergedDocs,
             expenses: Array.isArray(data.expenses) ? data.expenses : [],
             rigs: Array.isArray(data.rigs) && data.rigs.length > 0 ? data.rigs : INITIAL_RIGS,
             stock: Array.isArray(data.stock) && data.stock.length > 0 ? data.stock : INITIAL_STOCK,
@@ -200,6 +351,11 @@ export default function App() {
           };
           setStore(nextStore);
           localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
+
+          // If new initial invoices were merged, save them back to Cloud once
+          if (Array.isArray(data.docs) && mergedDocs.length > data.docs.length) {
+            setDoc(CLOUD_STATE_REF, { docs: mergedDocs }, { merge: true }).catch(() => {});
+          }
 
           if (typeof data.maintenanceMode === 'boolean') {
             setMaintenanceMode(data.maintenanceMode);
@@ -213,6 +369,11 @@ export default function App() {
             const mergedBanks = {
               ...DEFAULT_BANK_DETAILS,
               ...data.bankProfiles,
+              NTC: {
+                ...DEFAULT_BANK_DETAILS.NTC,
+                ...(data.bankProfiles.NTC || {}),
+                address: data.bankProfiles.NTC?.address || DEFAULT_BANK_DETAILS.NTC.address,
+              },
               STC: {
                 ...DEFAULT_BANK_DETAILS.STC,
                 ...(data.bankProfiles.STC || {}),
@@ -291,7 +452,7 @@ export default function App() {
     partyName: '',
     location: '',
     phone: '',
-    chopdaPage: 'Page 02',
+    chopdaPage: 'Page 07',
     scope: '8" Cement Fiber ISI Class 20 + Flushing',
     footage: '',
     receivedAmount: '',
@@ -914,7 +1075,7 @@ export default function App() {
   const studioCasingDepth = Math.round(studioDepth * 0.55);
   const studioStrainerEnd = Math.round(studioDepth * 0.88);
   const studioWaterLevel = Math.round(studioDepth * 0.35);
-  const recommendedPumpHp = studioDepth >= 800 ? '15 HP / 18 Stage Submersible' : studioDepth >= 550 ? '10 HP / 14 Stage Submersible' : '7.5 HP / 10 Stage Submersible';
+  const recommendedPumpHp = studioDepth >= 800 ? '15 HP / 20 Stage KSB Submersible' : studioDepth >= 550 ? '10 HP / 14 Stage KSB Submersible' : '7.5 HP / 10 Stage Submersible';
 
   const getUpiQrUrl = (amount = 0, note = 'Borewell Payment') => {
     if (!currentBank.upiId) return '';
@@ -996,18 +1157,20 @@ export default function App() {
                 </h3>
                 <div className="flex items-center justify-between text-xs text-zinc-400 mt-1">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-400" />
+                    <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                     <span>{docItem.location}</span>
                   </span>
-                  {docItem.lastEdited && <span className="text-[10px] font-mono-num">{docItem.lastEdited}</span>}
+                  <span className="text-[10px] font-mono-num shrink-0">{docItem.date}</span>
                 </div>
               </div>
 
               <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${ui.innerBoxBg}`}>
                 <span className="truncate pr-2 font-medium">{docItem.scope}</span>
-                <span className="font-mono-num font-extrabold shrink-0">
-                  {docItem.footage} FT
-                </span>
+                {Number(docItem.footage) > 0 && (
+                  <span className="font-mono-num font-extrabold shrink-0">
+                    {docItem.footage} FT
+                  </span>
+                )}
               </div>
 
               <div className="space-y-1">
@@ -1145,7 +1308,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 pb-16 lg:pb-0 ${ui.pageBg}`}>
-      {/* SINGLE CLEAN SIDEBAR WITH COMPANY SWITCHER (SHORT FORM + FULL COMPANY NAME) */}
+      {/* SINGLE CLEAN SIDEBAR */}
       <aside className={`hidden lg:flex w-72 border-r flex-col justify-between p-4 shrink-0 print:hidden ${ui.sidebarBg}`}>
         <div className="space-y-5">
           <div className="flex items-center space-x-3 px-1 pt-1">
@@ -1161,7 +1324,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* ONLY 1 COMPANY SWITCHER: SHORT FORM + FULL COMPANY NAME BELOW */}
+          {/* ONLY 1 COMPANY SWITCHER */}
           <div className="relative">
             <button
               type="button"
@@ -1323,7 +1486,6 @@ export default function App() {
       <div className="flex-1 flex flex-col justify-between overflow-x-hidden print:hidden">
         <div>
           <header className={`min-h-16 border-b px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 ${ui.sidebarBg}`}>
-            {/* MOBILE ONLY COMPANY SELECTOR */}
             <div className="flex items-center space-x-2 lg:hidden">
               <CompanyLogo code={corp} size="sm" />
               <select
@@ -2087,33 +2249,33 @@ export default function App() {
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-600 mt-2">Ahmedabad, Gujarat • Contact: {currentBank.phone || '+91 81416 18229'}</p>
+                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address || 'Ghatlodia, Ahmedabad - 380061'} • Contact: {currentBank.phone || '+91 81416 18229'}</p>
                       {currentComp.hasGst && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
-                          GSTIN: <span className="font-mono">{currentComp.gst}</span>
+                          GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
                         </p>
                       )}
                     </div>
 
-                    <div className="sm:text-right">
+                    <div className="sm:text-right shrink-0">
                       <span className="inline-block px-3 py-1 rounded bg-zinc-900 text-white text-xs font-black uppercase tracking-widest">
                         {studioApplyGst && studioDoc.type === 'Invoice' ? 'TAX INVOICE' : studioDoc.type.toUpperCase()}
                       </span>
-                      <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Ref No: {studioDoc.refNo}</p>
-                      <p className="text-xs text-zinc-500">Date: {studioDoc.date}</p>
+                      <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
+                      <p className="text-xs text-zinc-500">Dated: {studioDoc.date}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-50 p-4 rounded-lg border border-zinc-200 text-xs">
                     <div>
-                      <p className="text-[10px] font-extrabold text-zinc-400 uppercase">BILLED TO</p>
+                      <p className="text-[10px] font-extrabold text-zinc-400 uppercase">BUYER (BILL TO)</p>
                       <p className="font-black text-sm text-zinc-900 mt-1 uppercase">{studioDoc.partyName}</p>
                       <p className="text-zinc-600 mt-0.5">Site: {studioDoc.location}</p>
                     </div>
                     <div className="sm:text-right">
                       <p className="text-[10px] font-extrabold text-zinc-400 uppercase">SPECIFICATIONS</p>
-                      <p className="font-bold text-zinc-800 mt-1">Target Depth: {studioDepth} FT</p>
-                      <p className="text-zinc-600">Casing Depth: {studioCasingDepth} FT</p>
+                      <p className="font-bold text-zinc-800 mt-1">{studioDepth > 0 ? `Target Depth: ${studioDepth} FT` : studioDoc.scope}</p>
+                      <p className="text-zinc-600">Place of Supply: Gujarat (24)</p>
                     </div>
                   </div>
 
@@ -2121,7 +2283,7 @@ export default function App() {
                     <thead>
                       <tr className="bg-zinc-900 text-white uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3">#</th>
-                        <th className="py-2.5 px-3">Description</th>
+                        <th className="py-2.5 px-3">Description of Goods / Work</th>
                         <th className="py-2.5 px-3 text-right">Qty</th>
                         <th className="py-2.5 px-3 text-right">Rate (₹)</th>
                         <th className="py-2.5 px-3 text-right">Amount (₹)</th>
@@ -2184,7 +2346,7 @@ export default function App() {
 
                     <div className="sm:col-span-5 bg-zinc-50 p-4 rounded-lg border border-zinc-200 space-y-2 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-zinc-500">Sub-Total</span>
+                        <span className="text-zinc-500">Taxable Value</span>
                         <span className="font-mono font-bold">₹ {studioSubTotal.toLocaleString('en-IN')}</span>
                       </div>
                       {studioApplyGst && (
@@ -2215,14 +2377,14 @@ export default function App() {
                   </div>
 
                   <div className="text-[10px] text-zinc-500 border-t border-zinc-200 pt-3">
-                    <strong>Declaration:</strong> Certified ISI/ISO grade casing &amp; high-pressure compressor flushing executed as per site strata conditions. Subject to Ahmedabad jurisdiction.
+                    <strong>Terms &amp; Declaration:</strong> 1) 18% interest will be charged on invoices not paid within 30 days. 2) Goods once sold will not be taken back. Subject to Ahmedabad jurisdiction.
                   </div>
 
                   <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Receiver&apos;s Signature &amp; Stamp</div>
                     <div className="text-right">
                       <p className="font-black text-zinc-900">For, {currentComp.name}</p>
-                      <p className="text-zinc-600 mt-5 font-bold">Pratham Patel (Authorized Signatory)</p>
+                      <p className="text-zinc-600 mt-5 font-bold">Authorised Signatory</p>
                     </div>
                   </div>
                 </div>

@@ -2,82 +2,110 @@ import React, { useState } from 'react';
 import {
   Lock, MapPin, CheckCircle2, Send, Sun, Moon,
   PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench,
-  ShieldCheck, ArrowUpRight, Search, Compass, Layers,
+  ShieldCheck, ArrowUpRight, Layers,
   Home, Building2, FolderKanban, FileQuestion, Bot
 } from 'lucide-react';
 import { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 
-const DEFAULT_PORTFOLIO = [
+const REAL_COMPLETED_PORTFOLIO = [
   {
-    id: 'default-1',
-    refNo: '2026-27/GIDC-01',
+    id: 'ntc-006',
+    refNo: '2026-27/006',
     corpCode: 'NTC',
     corp: 'NARNARAYAN TUBEWELL COMPANY',
-    client: 'Odhav Industrial Infrastructure Development',
-    location: 'Odhav GIDC, Ahmedabad',
-    depth: '750 FT',
-    spec: '12"/10" Rotary Drilling + Heavy MS/UPVC Casing & Gravel Pack',
-    category: 'Industrial GIDC Plant',
-    stageIndex: 4,
+    client: 'EXCEL LIFE SPACE REDEVELOPMENT LLP',
+    location: 'Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
+    depth: '200 FT',
+    spec: '8" Cement Fiber ISI Class-20 Casing + Compressor Cleaning & Gravel Packing',
+    category: 'Commercial High-Rise',
     isCompleted: true,
     statusLabel: 'COMPLETED PROJECT',
   },
   {
-    id: 'default-2',
-    refNo: '2026-27/RES-02',
-    corpCode: 'STC',
-    corp: 'SAHJANAND TUBEWELL COMPANY',
-    client: 'Shivalik Residency & Commercial Complex',
-    location: 'Ghatlodiya, Ahmedabad',
-    depth: '620 FT',
-    spec: '8" ISI UPVC Casing + V-Wire Slotted Strainer & Compressor Dev.',
+    id: 'ntc-005',
+    refNo: '2026-27/005',
+    corpCode: 'NTC',
+    corp: 'NARNARAYAN TUBEWELL COMPANY',
+    client: 'SHREE HARI STONE',
+    location: 'Pundra, Prantij, Sabarkantha',
+    depth: 'Submersible Setup',
+    spec: '10 HP KSB Pump Motor Rewinding, Bush-Bearing & Commissioning',
+    category: 'Industrial Quarry Plant',
+    isCompleted: true,
+    statusLabel: 'COMPLETED PROJECT',
+  },
+  {
+    id: 'ntc-004',
+    refNo: '2026-27/004',
+    corpCode: 'NTC',
+    corp: 'NARNARAYAN TUBEWELL COMPANY',
+    client: 'PARMESHWAR ENGINEERING',
+    location: 'Pragatinagar, Naranpura, Ahmedabad',
+    depth: 'Aquifer Filter',
+    spec: 'Precision Pea Gravel Packing & Borewell Stabilization',
+    category: 'Industrial Engineering',
+    isCompleted: true,
+    statusLabel: 'COMPLETED PROJECT',
+  },
+  {
+    id: 'ntc-003',
+    refNo: '2026-27/003',
+    corpCode: 'NTC',
+    corp: 'NARNARAYAN TUBEWELL COMPANY',
+    client: 'SIDDHI LAND SPACE - SANTORINI WHITE',
+    location: 'Opp. Star Bazar, Satellite, Ahmedabad',
+    depth: '880 FT',
+    spec: '8" x 6.35mm Heavy JINDAL MS Steel Casing + Strainer & Clamp Assembly',
+    category: 'Premium Residential Scheme',
+    isCompleted: true,
+    statusLabel: 'COMPLETED PROJECT',
+  },
+  {
+    id: 'ntc-002',
+    refNo: '2026-27/002',
+    corpCode: 'NTC',
+    corp: 'NARNARAYAN TUBEWELL COMPANY',
+    client: 'SIDDHI LAND SPACE LLP - SANTORINI SKY',
+    location: 'Jodhpur Char Rasta, Satellite, Ahmedabad',
+    depth: 'High-Stage Pump',
+    spec: '15 HP 20-Stage KSB Submersible Pump + 2" Heavy Column Pipe & 400m Cable',
+    category: 'High-Rise Township',
+    isCompleted: true,
+    statusLabel: 'COMPLETED PROJECT',
+  },
+  {
+    id: 'ntc-001',
+    refNo: '2026-27/001',
+    corpCode: 'NTC',
+    corp: 'NARNARAYAN TUBEWELL COMPANY',
+    client: 'SHREE SIDDHESHWARI BUILDCON',
+    location: 'Saundarya Nihar - 2, Ghatlodiya, Ahmedabad',
+    depth: '880 FT (x2 Bores)',
+    spec: '2 Nos. 880 FT Complete New Borewells with Material & Heavy Casing',
     category: 'Residential Township',
-    stageIndex: 4,
     isCompleted: true,
     statusLabel: 'COMPLETED PROJECT',
   },
-  {
-    id: 'default-3',
-    refNo: '2026-27/AGR-03',
-    corpCode: 'GTC',
-    corp: 'GOPINATH TUBEWELL COMPANY',
-    client: 'Agro & Green-Belt Water Supply Grid',
-    location: 'Sanand - Bavla Highway',
-    depth: '850 FT',
-    spec: '10" Deep Aquifer Drilling + High-Yield Submersible Setup',
-    category: 'Heavy Rig Division',
-    stageIndex: 4,
-    isCompleted: true,
-    statusLabel: 'COMPLETED PROJECT',
-  },
-];
-
-const TRACK_STEPS = [
-  '01. Site Survey',
-  '02. Advance & Rig',
-  '03. Drilling & Casing',
-  '04. Compressor Flushing',
-  '05. Handover Done',
 ];
 
 function generateAiBorewellReply(questionText) {
   const q = questionText.toLowerCase();
   if (q.includes('gidc') || q.includes('factory') || q.includes('industrial') || q.includes('odhav') || q.includes('changodar') || q.includes('vatva')) {
-    return 'ઇન્ડસ્ટ્રીયલ GIDC પ્લાન્ટ માટે સામાન્ય રીતે 650 થી 1,000 ફૂટ ઊંડાઈ અને 10" અથવા 12" Heavy MS Steel / Class-20 Cement Fiber કેસિંગ પાઇપ શ્રેષ્ઠ રહે છે, જેથી 24x7 હાઈ-ડિસ્ચાર્જ પાણી મળી રહે. અમારી Narnarayan Tubewell Company (GST Registered) આ માટે સંપૂર્ણ સર્ટિફાઇડ કામ કરે છે.';
+    return 'ઇન્ડસ્ટ્રીયલ GIDC પ્લાન્ટ માટે સામાન્ય રીતે 650 થી 1,000 ફૂટ ઊંડાઈ અને 8" અથવા 10" Heavy Jindal MS Steel / Class-20 Cement Fiber કેસિંગ પાઇપ શ્રેષ્ઠ રહે છે, જેથી 24x7 હાઈ-ડિસ્ચાર્જ પાણી મળી રહે. અમારી Narnarayan Tubewell Company (GST Registered) આ માટે સંપૂર્ણ સર્ટિફાઇડ કામ કરે છે.';
   }
-  if (q.includes('pipe') || q.includes('upvc') || q.includes('cement') || q.includes('ms') || q.includes('casing')) {
-    return 'પાઇપની પસંદગી જમીનના સ્તર મુજબ થાય છે: (1) રહેણાંક સોસાયટી માટે 8" Heavy ISI UPVC અથવા Cement Fiber Class-20 પાઇપ કાટ-મુક્ત અને લાંબા આયુષ્ય માટે શ્રેષ્ઠ છે. (2) વધુ ઊંડાઈ કે GIDC હેવી ડ્યુટી માટે Heavy MS Steel Casing અને V-Wire Slotted Strainer વપરાય છે.';
+  if (q.includes('pipe') || q.includes('upvc') || q.includes('cement') || q.includes('ms') || q.includes('jindal') || q.includes('casing')) {
+    return 'પાઇપની પસંદગી જમીનના સ્તર મુજબ થાય છે: (1) રહેણાંક સોસાયટી માટે 8" Heavy ISI UPVC અથવા Cement Fiber Class-20 પાઇપ કાટ-મુક્ત અને લાંબા આયુષ્ય માટે શ્રેષ્ઠ છે. (2) 850+ ફૂટ ઊંડાઈ કે કોમર્શિયલ ટાવર માટે 8" x 6.35mm Heavy Jindal MS Steel Casing અને V-Wire Slotted Strainer વપરાય છે.';
   }
-  if (q.includes('pump') || q.includes('hp') || q.includes('motor') || q.includes('submersible')) {
-    return 'બોરવેલની ઊંડાઈ મુજબ પંપ: 500–600 FT માટે 7.5 HP, 600–800 FT માટે 10 HP (14-Stage), અને 800+ FT ઊંડા બોરવેલ માટે 15 HP (18-Stage) સબમર્સિબલ પંપ યોગ્ય રહે છે. અમે દરેક બોરવેલ સાથે Strata Log & Pump Certificate આપીએ છીએ.';
+  if (q.includes('pump') || q.includes('hp') || q.includes('motor') || q.includes('ksb') || q.includes('submersible')) {
+    return 'બોરવેલની ઊંડાઈ મુજબ પંપ: 500–600 FT માટે 7.5 HP, 600–750 FT માટે 10 HP KSB, અને 800–900 FT ઊંડા બોરવેલ માટે 15 HP 20-Stage KSB Submersible Pump અને 2" Heavy Column Pipe યોગ્ય રહે છે.';
   }
   if (q.includes('rate') || q.includes('price') || q.includes('cost') || q.includes('bhav') || q.includes('ભાવ')) {
     return 'બોરવેલના પ્રતિ-ફૂટ ભાવ તમારા વિસ્તાર (GIDC / સોસાયટી / ખેતી), જમીનના સ્તર અને પાઇપના પ્રકાર મુજબ નક્કી થાય છે. તમારો મોબાઈલ નંબર અને સાઇટનું લોકેશન નીચે મોકલો એટલે અમારા એન્જિનિયર ચોક્કસ ભાવ (Quotation) મોકલી આપશે.';
   }
   if (q.includes('flushing') || q.includes('clean') || q.includes('repair') || q.includes('pani') || q.includes('પાણી')) {
-    return 'જૂના બોરવેલમાં રેતી ભરાઈ ગઈ હોય કે પાણી ઓછું થઈ ગયું હોય તો 350 PSI High-Pressure Air Compressor Flushing દ્વારા બોરવેલની સફાઈ કરીને પાણીનો પ્રવાહ ફરીથી વધારી શકાય છે.';
+    return 'જૂના બોરવેલમાં રેતી ભરાઈ ગઈ હોય કે પાણી ઓછું થઈ ગયું હોય તો High-Pressure Air Compressor Flushing અને 3" Topline દ્વારા બોરવેલની સફાઈ કરીને પાણીનો પ્રવાહ ફરીથી વધારી શકાય છે.';
   }
-  return 'નમસ્તે! DRILLTRACK Engineering Desk પર તમારું સ્વાગત છે. અમે અમદાવાદ અને સમગ્ર ગુજરાતમાં 1,500 ફૂટ સુધી DTH અને Rotary રિગ દ્વારા ISI Class-20 Casing સાથે બોરવેલ ડ્રિલિંગ કરીએ છીએ. તમારી સાઇટનું લોકેશન અને જરૂરિયાત નીચે મોકલો એટલે અમારી ટીમ તરત સંપર્ક કરશે.';
+  return 'નમસ્તે! DRILLTRACK Engineering Desk પર તમારું સ્વાગત છે. અમે અમદાવાદ અને સમગ્ર ગુજરાતમાં 1,500 ફૂટ સુધી DTH અને Rotary રિગ દ્વારા ISI Class-20 તથા Jindal MS Casing સાથે બોરવેલ ડ્રિલિંગ કરીએ છીએ. તમારી સાઇટનું લોકેશન અને જરૂરિયાત નીચે મોકલો એટલે અમારી ટીમ તરત સંપર્ક કરશે.';
 }
 
 export default function ClientPortal({
@@ -90,24 +118,22 @@ export default function ClientPortal({
   onNewLeadSubmit,
 }) {
   const [activePage, setActivePage] = useState('home');
-  const [trackQuery, setTrackQuery] = useState('');
   const [selectedZone, setSelectedZone] = useState('GIDC');
   const [leadSentBanner, setLeadSentBanner] = useState(false);
 
-  // AI Borewell Assistant State
   const [aiInput, setAiInput] = useState('');
   const [aiClientPhone, setAiClientPhone] = useState('');
   const [aiMessages, setAiMessages] = useState([
     {
       sender: 'ai',
-      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમારા વિસ્તાર મુજબ કેટલા ફૂટ બોર કરવો, કઈ પાઇપ (UPVC / Cement Fiber / MS) વાપરવી, કે કેટલા HP નો પંપ મૂકવો — કોઈ પણ સવાલ ગુજરાતી અથવા English માં પૂછો!',
+      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમારા વિસ્તાર મુજબ કેટલા ફૂટ બોર કરવો, કઈ પાઇપ (Jindal MS / Cement Fiber / UPVC) વાપરવી, કે કેટલા HP નો KSB પંપ મૂકવો — કોઈ પણ સવાલ ગુજરાતી અથવા English માં પૂછો!',
     },
   ]);
 
   const [inquiry, setInquiry] = useState({
     entity: 'NTC',
     projectType: 'Industrial GIDC / Factory',
-    pipeType: '8" UPVC Heavy ISI Casing',
+    pipeType: '8" Cement Fiber ISI Class 20',
     clientName: '',
     clientPhone: '',
     clientSite: '',
@@ -181,18 +207,10 @@ export default function ClientPortal({
     );
   }
 
-  const getStageIndex = (d, isCompleted) => {
-    if (isCompleted) return 4;
-    const st = (d.stage || '').toUpperCase();
-    if (st.includes('04') || st.includes('FINAL')) return 3;
-    if (st.includes('03') || st.includes('CASING')) return 3;
-    if (st.includes('02') || st.includes('DRILLING')) return 2;
-    if (st.includes('01') || st.includes('ADVANCE')) return 1;
-    return 0;
-  };
-
-  const liveProjects = liveDocs
-    .filter((d) => d.type === 'Invoice')
+  // Merge new live invoices (excluding duplicates already in REAL_COMPLETED_PORTFOLIO)
+  const existingRefs = new Set(REAL_COMPLETED_PORTFOLIO.map((p) => p.refNo));
+  const extraLiveProjects = liveDocs
+    .filter((d) => d.type === 'Invoice' && !existingRefs.has(d.refNo))
     .map((d) => {
       const comp = companies.find((c) => c.code === d.corp) || companies[0];
       const due = Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));
@@ -200,49 +218,39 @@ export default function ClientPortal({
 
       return {
         id: d.id,
-        refNo: d.refNo || '2026-27/001',
+        refNo: d.refNo || '2026-27/NEW',
         corpCode: d.corp || 'NTC',
         corp: comp.name,
         client: d.partyName,
         location: d.location,
-        depth: `${d.footage || 0} FT`,
+        depth: d.footage ? `${d.footage} FT` : 'Active Site',
         spec: d.scope || 'ISI Grade Borewell Drilling & Casing',
         category: d.corp === 'NTC' ? 'Industrial & Commercial' : d.corp === 'STC' ? 'Residential & Society' : 'Field Rig Division',
-        stageIndex: getStageIndex(d, isCompleted),
         isCompleted,
         statusLabel: isCompleted ? 'COMPLETED PROJECT' : (d.stage || 'UNDER PROCESS • LIVE SITE'),
       };
     });
 
-  const allShowcaseProjects = [...liveProjects, ...DEFAULT_PORTFOLIO];
-
-  const trackedProject = trackQuery.trim()
-    ? allShowcaseProjects.find(
-        (p) =>
-          p.refNo.toLowerCase().includes(trackQuery.trim().toLowerCase()) ||
-          p.client.toLowerCase().includes(trackQuery.trim().toLowerCase()) ||
-          p.location.toLowerCase().includes(trackQuery.trim().toLowerCase())
-      )
-    : allShowcaseProjects[0];
+  const allShowcaseProjects = [...extraLiveProjects, ...REAL_COMPLETED_PORTFOLIO];
 
   const zoneGuides = {
     GIDC: {
       title: 'Industrial Zones (Odhav, Naroda, Vatva, Changodar)',
       depthRange: '650 – 1,000 FT',
-      pipeSpec: '10" / 12" Heavy MS Steel or Class-20 Cement Fiber + V-Wire Strainer',
+      pipeSpec: '8" x 6.35mm Jindal MS Steel or Class-20 Cement Fiber + Strainer',
       note: 'High continuous discharge required for industrial plants; multi-stage gravel packing & high-pressure air development mandatory.',
     },
     CITY: {
-      title: 'Ahmedabad Residential & Commercial (Ghatlodiya, Bopal, SG Highway)',
-      depthRange: '550 – 800 FT',
+      title: 'Ahmedabad Residential & Commercial (Ghatlodiya, Bodakdev, Satellite)',
+      depthRange: '550 – 880 FT',
       pipeSpec: '8" Heavy ISI UPVC or Cement Fiber Class 20 Casing',
       note: 'Corrosion-free long-life casing recommended for 24x7 apartment and commercial water supply.',
     },
     AGRI: {
-      title: 'Outstation & Agricultural Belts (Sanand, Bavla, Kadi, Dholka)',
+      title: 'Outstation & Agricultural Belts (Sanand, Bavla, Prantij, Dholka)',
       depthRange: '700 – 1,200 FT',
       pipeSpec: '8" / 10" Heavy Casing + Deep Aquifer Slotted Filter',
-      note: 'Designed for high-HP submersible pumps and heavy irrigation duty cycles.',
+      note: 'Designed for 10 HP to 15 HP KSB submersible pumps and heavy duty cycles.',
     },
   };
 
@@ -254,7 +262,6 @@ export default function ClientPortal({
     setAiMessages((prev) => [...prev, { sender: 'user', text: userMsg }, { sender: 'ai', text: reply }]);
     setAiInput('');
 
-    // Forward AI client query directly to Admin Leads Inbox
     if (onNewLeadSubmit) {
       onNewLeadSubmit({
         id: Date.now(),
@@ -297,7 +304,6 @@ export default function ClientPortal({
     { id: 'home', label: 'Home', icon: Home },
     { id: 'divisions', label: 'Divisions', icon: Building2 },
     { id: 'projects', label: 'Projects', icon: FolderKanban },
-    { id: 'tracker', label: 'Live Tracker', icon: Compass },
     { id: 'ai', label: 'AI Engineer', icon: Bot },
     { id: 'quote', label: 'Get Quote', icon: FileQuestion },
   ];
@@ -431,9 +437,55 @@ export default function ClientPortal({
                       <Gauge className="w-4 h-4 text-emerald-500" />
                       <span>Casing Standards</span>
                     </div>
-                    <p className="font-mono-num text-xl font-extrabold mt-1">ISI Class 20 / MS</p>
+                    <p className="font-mono-num text-xl font-extrabold mt-1">Jindal MS / ISI Class 20</p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">Cement Fiber, UPVC &amp; Steel</p>
                   </div>
+                </div>
+              </div>
+            </section>
+
+            {/* AREA-WISE CASING & AQUIFER GUIDE */}
+            <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center space-x-2.5">
+                  <Layers className="w-5 h-5 text-amber-500" />
+                  <h2 className="font-display text-xl font-bold">
+                    Area-Wise Aquifer &amp; Casing Selection Guide
+                  </h2>
+                </div>
+
+                <div className="flex gap-2">
+                  {[
+                    { id: 'GIDC', label: 'Industrial GIDC' },
+                    { id: 'CITY', label: 'City & Society' },
+                    { id: 'AGRI', label: 'Outstation & Agri' },
+                  ].map((z) => (
+                    <button
+                      key={z.id}
+                      onClick={() => setSelectedZone(z.id)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                        selectedZone === z.id ? 'bg-zinc-900 text-white' : innerInput
+                      }`}
+                    >
+                      {z.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={`p-5 rounded-2xl border grid grid-cols-1 md:grid-cols-3 gap-4 text-xs ${innerInput}`}>
+                <div>
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase">SELECTED ZONE</span>
+                  <p className="font-bold text-sm mt-1">{zoneGuides[selectedZone].title}</p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase">TYPICAL AQUIFER DEPTH</span>
+                  <p className="font-mono-num font-extrabold text-base text-amber-500 mt-1">{zoneGuides[selectedZone].depthRange}</p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase">RECOMMENDED CASING</span>
+                  <p className="font-bold mt-1">{zoneGuides[selectedZone].pipeSpec}</p>
+                  <p className="text-[11px] text-zinc-400 mt-1">{zoneGuides[selectedZone].note}</p>
                 </div>
               </div>
             </section>
@@ -446,15 +498,15 @@ export default function ClientPortal({
               </button>
 
               <button onClick={() => navigateTo('projects')} className={`text-left rounded-3xl p-6 space-y-2 transition hover:-translate-y-1 ${glassCard}`}>
-                <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">02 • PORTFOLIO</span>
-                <h3 className="font-display font-bold text-lg">{allShowcaseProjects.length} Active &amp; Executed Sites</h3>
-                <p className="text-xs text-zinc-400">View completed GIDC, residential &amp; agricultural borewells &rarr;</p>
+                <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">02 • EXECUTED WORK</span>
+                <h3 className="font-display font-bold text-lg">{allShowcaseProjects.length} Completed Sites</h3>
+                <p className="text-xs text-zinc-400">View completed GIDC, Bodakdev, Satellite &amp; Ghatlodiya projects &rarr;</p>
               </button>
 
               <button onClick={() => navigateTo('ai')} className={`text-left rounded-3xl p-6 space-y-2 transition hover:-translate-y-1 ${glassCard}`}>
                 <span className="text-[10px] font-mono-num font-bold text-sky-500 uppercase">03 • AI ASSISTANT</span>
                 <h3 className="font-display font-bold text-lg">AI Borewell Consultation</h3>
-                <p className="text-xs text-zinc-400">Ask depth, pipe &amp; pump questions in Gujarati/English &rarr;</p>
+                <p className="text-xs text-zinc-400">Ask depth, pipe &amp; KSB pump questions in Gujarati/English &rarr;</p>
               </button>
             </div>
           </div>
@@ -500,18 +552,18 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 3: LIVE & EXECUTED PROJECTS */}
+        {/* PAGE 3: COMPLETED & LIVE PROJECTS */}
         {activePage === 'projects' && (
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">FIELD EXECUTION PORTFOLIO</span>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
-                  Live Sites &amp; Executed Projects (ચાલુ અને પૂર્ણ થયેલા કામ)
+                  Executed &amp; Live Projects (પૂર્ણ થયેલા અને ચાલુ કામ)
                 </h1>
               </div>
               <span className={`text-xs font-mono-num font-bold px-3.5 py-1.5 rounded-full border ${innerInput}`}>
-                {allShowcaseProjects.length} Sites
+                {allShowcaseProjects.length} Projects
               </span>
             </div>
 
@@ -552,7 +604,7 @@ export default function ClientPortal({
                   </div>
 
                   <p className="text-[11px] text-zinc-400">
-                    Division: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{proj.corp}</strong>
+                    Executed By: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{proj.corp}</strong>
                   </p>
                 </div>
               ))}
@@ -560,119 +612,7 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 4: LIVE PROJECT TRACKER & AQUIFER GUIDE */}
-        {activePage === 'tracker' && (
-          <div className="space-y-8">
-            <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-amber-500">
-                    REAL-TIME TELEMETRY
-                  </span>
-                  <h1 className="font-display text-2xl font-bold mt-0.5">
-                    Track Your Borewell Progress (લાઈવ સાઇટ સ્ટેટસ)
-                  </h1>
-                </div>
-
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    value={trackQuery}
-                    onChange={(e) => setTrackQuery(e.target.value)}
-                    placeholder="Search Ref No or Party Name..."
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs focus:outline-none ${innerInput}`}
-                  />
-                </div>
-              </div>
-
-              {trackedProject ? (
-                <div className={`p-5 rounded-2xl border space-y-5 ${innerInput}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center space-x-3">
-                      <CompanyLogo code={trackedProject.corpCode} size="sm" />
-                      <div>
-                        <h3 className="font-display font-bold text-base uppercase">{trackedProject.client}</h3>
-                        <p className="text-xs text-zinc-400">
-                          Ref: <strong className="font-mono-num">{trackedProject.refNo}</strong> • {trackedProject.location}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-mono-num text-xs font-extrabold px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                      Target Depth: {trackedProject.depth}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    {TRACK_STEPS.map((step, idx) => {
-                      const done = idx <= trackedProject.stageIndex;
-                      return (
-                        <div
-                          key={step}
-                          className={`p-2.5 rounded-xl border text-[11px] font-bold text-center transition ${
-                            done
-                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500'
-                              : 'border-zinc-500/20 text-zinc-400 opacity-60'
-                          }`}
-                        >
-                          {step}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-zinc-400">No matching project found for &quot;{trackQuery}&quot;.</p>
-              )}
-            </section>
-
-            <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center space-x-2.5">
-                  <Layers className="w-5 h-5 text-amber-500" />
-                  <h2 className="font-display text-xl font-bold">
-                    Area-Wise Aquifer &amp; Casing Selection Guide
-                  </h2>
-                </div>
-
-                <div className="flex gap-2">
-                  {[
-                    { id: 'GIDC', label: 'Industrial GIDC' },
-                    { id: 'CITY', label: 'City & Society' },
-                    { id: 'AGRI', label: 'Outstation & Agri' },
-                  ].map((z) => (
-                    <button
-                      key={z.id}
-                      onClick={() => setSelectedZone(z.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
-                        selectedZone === z.id ? 'bg-zinc-900 text-white' : innerInput
-                      }`}
-                    >
-                      {z.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={`p-5 rounded-2xl border grid grid-cols-1 md:grid-cols-3 gap-4 text-xs ${innerInput}`}>
-                <div>
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase">SELECTED ZONE</span>
-                  <p className="font-bold text-sm mt-1">{zoneGuides[selectedZone].title}</p>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase">TYPICAL AQUIFER DEPTH</span>
-                  <p className="font-mono-num font-extrabold text-base text-amber-500 mt-1">{zoneGuides[selectedZone].depthRange}</p>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase">RECOMMENDED CASING</span>
-                  <p className="font-bold mt-1">{zoneGuides[selectedZone].pipeSpec}</p>
-                  <p className="text-[11px] text-zinc-400 mt-1">{zoneGuides[selectedZone].note}</p>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* PAGE 5: AI BOREWELL ENGINEER ASSISTANT */}
+        {/* PAGE 4: AI BOREWELL ENGINEER ASSISTANT */}
         {activePage === 'ai' && (
           <section className={`rounded-3xl p-6 sm:p-8 space-y-5 max-w-4xl mx-auto ${glassCard}`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-500/20 pb-4">
@@ -702,9 +642,9 @@ export default function ClientPortal({
             <div className="flex flex-wrap gap-2">
               {[
                 'Odhav GIDC માટે કેટલા ફૂટ બોર કરવો?',
-                'UPVC vs Cement Fiber પાઇપમાં શું સારું?',
-                '700 ફૂટ બોરમાં કેટલા HP નો પંપ ચાલે?',
-                'જૂના બોરવેલનું Flushing કરવું છે',
+                'Jindal MS vs Cement Fiber પાઇપમાં શું સારું?',
+                '880 ફૂટ બોરમાં કેટલા HP નો KSB પંપ ચાલે?',
+                'જૂના બોરવેલનું Compressor Flushing કરવું છે',
               ].map((sample) => (
                 <button
                   key={sample}
@@ -753,7 +693,7 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 6: SITE SURVEY & QUOTATION FORM */}
+        {/* PAGE 5: SITE SURVEY & QUOTATION FORM */}
         {activePage === 'quote' && (
           <section className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
             <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
@@ -809,7 +749,7 @@ export default function ClientPortal({
                 <label className="font-semibold text-zinc-400 block mb-1.5">Exact Site Location / GIDC *</label>
                 <input
                   required
-                  placeholder="e.g. Odhav GIDC / Changodar / Bavla / Bopal"
+                  placeholder="e.g. Odhav GIDC / Changodar / Bodakdev / Bopal"
                   value={inquiry.clientSite}
                   onChange={(e) => setInquiry({ ...inquiry, clientSite: e.target.value })}
                   className={`w-full p-3.5 border rounded-2xl focus:outline-none ${innerInput}`}
@@ -839,7 +779,7 @@ export default function ClientPortal({
                   <option value="Industrial GIDC / Factory">Industrial GIDC / Factory Borewell</option>
                   <option value="Residential Society / Commercial">Residential Society / Commercial Scheme</option>
                   <option value="Agriculture / Farm Borewell">Agriculture / Farm Borewell</option>
-                  <option value="Old Borewell Flushing / Repair">Old Borewell Flushing / Repair</option>
+                  <option value="Submersible Pump & Flushing">Submersible Pump Set &amp; Flushing</option>
                 </select>
               </div>
 
@@ -850,9 +790,9 @@ export default function ClientPortal({
                   onChange={(e) => setInquiry({ ...inquiry, pipeType: e.target.value })}
                   className={`w-full p-3.5 border rounded-2xl font-semibold focus:outline-none ${innerInput}`}
                 >
-                  <option value='8" UPVC Heavy ISI Casing'>8&quot; UPVC Heavy ISI Casing</option>
                   <option value='8" Cement Fiber ISI Class 20'>8&quot; Cement Fiber ISI Class 20</option>
-                  <option value='10" / 12" Heavy MS Steel Casing'>10&quot; / 12&quot; Heavy MS Steel Casing</option>
+                  <option value='8" x 6.35mm Heavy Jindal MS Pipe'>8&quot; x 6.35mm Heavy Jindal MS Pipe</option>
+                  <option value='8" UPVC Heavy ISI Casing'>8&quot; UPVC Heavy ISI Casing</option>
                   <option value="Need Engineer Advice">Need Engineer Advice on Pipe</option>
                 </select>
               </div>
@@ -860,7 +800,7 @@ export default function ClientPortal({
               <div className="md:col-span-2">
                 <label className="font-semibold text-zinc-400 block mb-1.5">Additional Site Requirement (Optional)</label>
                 <input
-                  placeholder="e.g. Required depth around 700 ft, 3-phase power available at site..."
+                  placeholder="e.g. Required depth around 800 ft, 15 HP KSB pump set..."
                   value={inquiry.notes}
                   onChange={(e) => setInquiry({ ...inquiry, notes: e.target.value })}
                   className={`w-full p-3.5 border rounded-2xl focus:outline-none ${innerInput}`}
@@ -912,7 +852,7 @@ export default function ClientPortal({
         <div className="flex items-center space-x-2">
           <span className="font-display font-bold">DRILLTRACK</span>
           <span>•</span>
-          <span>Narnarayan • Sahjanand • Gopinath Tubewell Company</span>
+          <span>18, Gopal Baug Society, Ghatlodiya, Ahmedabad - 380061</span>
         </div>
         <div className="flex items-center space-x-1.5">
           <span>Sole Authority:</span>
