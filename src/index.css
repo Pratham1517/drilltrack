@@ -13,8 +13,8 @@
   }
   h1, h2, h3, h4, .font-display {
     font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Gujarati', sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     word-break: break-word;
   }
 }
@@ -22,11 +22,25 @@
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
+/* Luxury Obsidian & Warm Bronze Dark Mode */
 .dt-poster-dark {
   background-color: #09090B;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(180, 120, 45, 0.10), transparent 42%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
+/* Architectural Warm-Stone & Espresso Light Mode */
 .dt-poster-light {
-  background-color: #FAFAFA;
+  background-color: #EAE6DF;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(180, 130, 50, 0.12), transparent 40%),
+    radial-gradient(circle at 88% 88%, rgba(24, 24, 27, 0.06), transparent 45%),
+    linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 @media print {
   html { font-size: 14px; }
