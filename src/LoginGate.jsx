@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   Lock, ArrowRight, Sun, Moon, KeyRound, CheckCircle2,
   ArrowLeft, ShieldCheck, Building2, Sparkles
@@ -12,7 +12,7 @@ export const COMPANIES = [
     gst: '24IDMPP4151E1ZA',
     hasGst: true,
     badge: 'GST REGISTERED',
-    accentBorder: 'border-amber-500/70 shadow-amber-500/15',
+    accentBorder: 'border-blue-500/70 shadow-blue-500/15',
     tagline: 'Industrial & Commercial Tube Well Infrastructure',
   },
   {
@@ -46,7 +46,7 @@ export function BrandLogo({ size = 'md' }) {
       : 'w-10 h-10 rounded-xl p-1.5';
 
   return (
-    <div className={`${dim} bg-[#141414] border border-amber-500/45 flex items-center justify-center shrink-0 shadow-md`}>
+    <div className={`${dim} bg-[#141414] border border-blue-500/45 flex items-center justify-center shrink-0 shadow-md`}>
       <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
         <path
           d="M16 24H34C45.5 24 53 31.5 53 42.5C53 53.5 45.5 61 34 61H16V24ZM25 32V53H33.5C40 53 44 48.8 44 42.5C44 36.2 40 32 33.5 32H25Z"
@@ -81,7 +81,7 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
 
   if (code === 'NTC') {
     return (
-      <div className={`${dim} bg-[#141824] border-2 border-amber-500/60 flex items-center justify-center shrink-0 shadow-md`}>
+      <div className={`${dim} bg-[#141824] border-2 border-blue-500/60 flex items-center justify-center shrink-0 shadow-md`}>
         <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
           <path d="M10 29V11L23 29V11" stroke="#FBBF24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M30 10V30M26.5 14.5H33.5M26.5 25.5H33.5" stroke="#F8FAFC" strokeWidth="2.4" strokeLinecap="round" />
@@ -199,16 +199,16 @@ export default function LoginGate({
           onClick={toggleTheme}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl border text-xs font-bold transition ${glassCard}`}
         >
-          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
+          {isDark ? <Sun className="w-4 h-4 text-blue-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
           <span>{isDark ? 'Daylight Mode' : 'Dark Mode'}</span>
         </button>
       </div>
 
       <div className="max-w-5xl w-full mx-auto my-auto py-8 space-y-8">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-2xl border border-amber-500/30 bg-amber-500/10">
+          <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-2xl border border-blue-500/30 bg-blue-500/10">
             <BrandLogo size="sm" />
-            <span className="font-display font-extrabold text-sm tracking-wider text-amber-500">
+            <span className="font-display font-extrabold text-sm tracking-wider text-blue-500">
               DRILLTRACK
             </span>
           </div>
@@ -216,7 +216,7 @@ export default function LoginGate({
             Choose Division Workspace
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400">
-            દરેક કંપનીનું અલગ ડેશબોર્ડ, બિલિંગ, ખાતાવહી અને બેંક QR — નીચેથી તમારી કંપની પસંદ કરો
+            àª¦àª°à«‡àª• àª•àª‚àªªàª¨à«€àª¨à«àª‚ àª…àª²àª— àª¡à«‡àª¶àª¬à«‹àª°à«àª¡, àª¬àª¿àª²àª¿àª‚àª—, àª–àª¾àª¤àª¾àªµàª¹à«€ àª…àª¨à«‡ àª¬à«‡àª‚àª• QR â€” àª¨à«€àªšà«‡àª¥à«€ àª¤àª®àª¾àª°à«€ àª•àª‚àªªàª¨à«€ àªªàª¸àª‚àª¦ àª•àª°à«‹
           </p>
         </div>
 
@@ -242,7 +242,7 @@ export default function LoginGate({
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-mono-num text-[11px] font-extrabold text-amber-500">{c.code}</p>
+                  <p className="font-mono-num text-[11px] font-extrabold text-blue-500">{c.code}</p>
                   <h2 className="font-display font-extrabold text-base leading-snug">
                     {c.name}
                   </h2>
@@ -265,9 +265,9 @@ export default function LoginGate({
         <div className={`max-w-md mx-auto rounded-3xl border p-6 sm:p-7 space-y-5 ${glassCard}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <Building2 className="w-4 h-4 text-amber-500" />
+              <Building2 className="w-4 h-4 text-blue-500" />
               <span className="text-xs font-bold">
-                Entering: <strong className="text-amber-500">{activeCompanyObj.name}</strong>
+                Entering: <strong className="text-blue-500">{activeCompanyObj.name}</strong>
               </span>
             </div>
             <span className="text-[10px] font-mono-num font-bold text-zinc-400 flex items-center gap-1">
@@ -298,7 +298,7 @@ export default function LoginGate({
                   maxLength={4}
                   required
                   autoFocus
-                  placeholder="••••"
+                  placeholder="â€¢â€¢â€¢â€¢"
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   className={`w-full border rounded-2xl px-4 py-3.5 text-center text-2xl tracking-[0.65em] font-mono-num focus:outline-none ${inputSurface}`}
@@ -366,9 +366,10 @@ export default function LoginGate({
       </div>
 
       <p className="text-center text-[11px] text-zinc-500 flex items-center justify-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-        <span>DRILLTRACK • Sole Authority: Pratham Patel</span>
+        <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+        <span>DRILLTRACK â€¢ Sole Authority: Pratham Patel</span>
       </p>
     </div>
   );
 }
+

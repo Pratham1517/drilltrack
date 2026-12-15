@@ -1,61 +1,46 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
   html {
     font-size: 14.5px;
   }
-
   body {
-    font-family: 'Outfit', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
-
   h1, h2, h3, h4, .font-display {
-    font-family: 'Rajdhani', 'Outfit', 'Noto Sans Gujarati', sans-serif;
+    font-family: 'DM Sans', 'Inter', 'Noto Sans Gujarati', sans-serif;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.02em;
     word-break: break-word;
   }
 }
-
 .font-mono-num {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
-
-/* Industrial Engineering Blueprint & Subsurface Poster Backdrop */
 .dt-poster-dark {
-  background-color: #07090E;
+  background-color: #080B11;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(217, 169, 68, 0.14), transparent 38%),
-    radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.11), transparent 40%),
-    radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.09), transparent 45%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.14), transparent 40%),
+    radial-gradient(circle at 84% 18%, rgba(14, 165, 233, 0.10), transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
-
 .dt-poster-light {
-  background-color: #ECEFF4;
+  background-color: #F1F5F9;
   background-image:
-    radial-gradient(circle at 14% 10%, rgba(180, 130, 40, 0.09), transparent 40%),
-    radial-gradient(circle at 86% 18%, rgba(14, 116, 144, 0.08), transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(15, 23, 42, 0.06), transparent 45%),
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(circle at 14% 10%, rgba(37, 99, 235, 0.07), transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(15, 23, 42, 0.05), transparent 42%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
-
 @media print {
-  html {
-    font-size: 14px;
-  }
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
+  html { font-size: 14px; }
+  body { background: #ffffff !important; color: #000000 !important; }
 }

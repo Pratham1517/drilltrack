@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   Lock, MapPin, CheckCircle2, Send, Sun, Moon,
   PhoneCall, Sparkles, Droplets, Gauge, Loader2, Wrench,
@@ -91,21 +91,21 @@ const REAL_COMPLETED_PORTFOLIO = [
 function generateAiBorewellReply(questionText) {
   const q = questionText.toLowerCase();
   if (q.includes('gidc') || q.includes('factory') || q.includes('industrial') || q.includes('odhav') || q.includes('changodar') || q.includes('vatva')) {
-    return 'ઇન્ડસ્ટ્રીયલ GIDC પ્લાન્ટ માટે સામાન્ય રીતે 650 થી 1,000 ફૂટ ઊંડાઈ અને 8" અથવા 10" Heavy Jindal MS Steel / Class-20 Cement Fiber કેસિંગ પાઇપ શ્રેષ્ઠ રહે છે, જેથી 24x7 હાઈ-ડિસ્ચાર્જ પાણી મળી રહે. અમારી Narnarayan Tubewell Company (GST Registered) આ માટે સંપૂર્ણ સર્ટિફાઇડ કામ કરે છે.';
+    return 'àª‡àª¨à«àª¡àª¸à«àªŸà«àª°à«€àª¯àª² GIDC àªªà«àª²àª¾àª¨à«àªŸ àª®àª¾àªŸà«‡ àª¸àª¾àª®àª¾àª¨à«àª¯ àª°à«€àª¤à«‡ 650 àª¥à«€ 1,000 àª«à«‚àªŸ àªŠàª‚àª¡àª¾àªˆ àª…àª¨à«‡ 8" àª…àª¥àªµàª¾ 10" Heavy Jindal MS Steel / Class-20 Cement Fiber àª•à«‡àª¸àª¿àª‚àª— àªªàª¾àª‡àªª àª¶à«àª°à«‡àª·à«àª  àª°àª¹à«‡ àª›à«‡, àªœà«‡àª¥à«€ 24x7 àª¹àª¾àªˆ-àª¡àª¿àª¸à«àªšàª¾àª°à«àªœ àªªàª¾àª£à«€ àª®àª³à«€ àª°àª¹à«‡. àª…àª®àª¾àª°à«€ Narnarayan Tubewell Company (GST Registered) àª† àª®àª¾àªŸà«‡ àª¸àª‚àªªà«‚àª°à«àª£ àª¸àª°à«àªŸàª¿àª«àª¾àª‡àª¡ àª•àª¾àª® àª•àª°à«‡ àª›à«‡.';
   }
   if (q.includes('pipe') || q.includes('upvc') || q.includes('cement') || q.includes('ms') || q.includes('jindal') || q.includes('casing')) {
-    return 'પાઇપની પસંદગી જમીનના સ્તર મુજબ થાય છે: (1) રહેણાંક સોસાયટી માટે 8" Heavy ISI UPVC અથવા Cement Fiber Class-20 પાઇપ કાટ-મુક્ત અને લાંબા આયુષ્ય માટે શ્રેષ્ઠ છે. (2) 850+ ફૂટ ઊંડાઈ કે કોમર્શિયલ ટાવર માટે 8" x 6.35mm Heavy Jindal MS Steel Casing અને V-Wire Slotted Strainer વપરાય છે.';
+    return 'àªªàª¾àª‡àªªàª¨à«€ àªªàª¸àª‚àª¦àª—à«€ àªœàª®à«€àª¨àª¨àª¾ àª¸à«àª¤àª° àª®à«àªœàª¬ àª¥àª¾àª¯ àª›à«‡: (1) àª°àª¹à«‡àª£àª¾àª‚àª• àª¸à«‹àª¸àª¾àª¯àªŸà«€ àª®àª¾àªŸà«‡ 8" Heavy ISI UPVC àª…àª¥àªµàª¾ Cement Fiber Class-20 àªªàª¾àª‡àªª àª•àª¾àªŸ-àª®à«àª•à«àª¤ àª…àª¨à«‡ àª²àª¾àª‚àª¬àª¾ àª†àª¯à«àª·à«àª¯ àª®àª¾àªŸà«‡ àª¶à«àª°à«‡àª·à«àª  àª›à«‡. (2) 850+ àª«à«‚àªŸ àªŠàª‚àª¡àª¾àªˆ àª•à«‡ àª•à«‹àª®àª°à«àª¶àª¿àª¯àª² àªŸàª¾àªµàª° àª®àª¾àªŸà«‡ 8" x 6.35mm Heavy Jindal MS Steel Casing àª…àª¨à«‡ V-Wire Slotted Strainer àªµàªªàª°àª¾àª¯ àª›à«‡.';
   }
   if (q.includes('pump') || q.includes('hp') || q.includes('motor') || q.includes('ksb') || q.includes('submersible')) {
-    return 'બોરવેલની ઊંડાઈ મુજબ પંપ: 500–600 FT માટે 7.5 HP, 600–750 FT માટે 10 HP KSB, અને 800–900 FT ઊંડા બોરવેલ માટે 15 HP 20-Stage KSB Submersible Pump અને 2" Heavy Column Pipe યોગ્ય રહે છે.';
+    return 'àª¬à«‹àª°àªµà«‡àª²àª¨à«€ àªŠàª‚àª¡àª¾àªˆ àª®à«àªœàª¬ àªªàª‚àªª: 500â€“600 FT àª®àª¾àªŸà«‡ 7.5 HP, 600â€“750 FT àª®àª¾àªŸà«‡ 10 HP KSB, àª…àª¨à«‡ 800â€“900 FT àªŠàª‚àª¡àª¾ àª¬à«‹àª°àªµà«‡àª² àª®àª¾àªŸà«‡ 15 HP 20-Stage KSB Submersible Pump àª…àª¨à«‡ 2" Heavy Column Pipe àª¯à«‹àª—à«àª¯ àª°àª¹à«‡ àª›à«‡.';
   }
-  if (q.includes('rate') || q.includes('price') || q.includes('cost') || q.includes('bhav') || q.includes('ભાવ')) {
-    return 'બોરવેલના પ્રતિ-ફૂટ ભાવ તમારા વિસ્તાર (GIDC / સોસાયટી / ખેતી), જમીનના સ્તર અને પાઇપના પ્રકાર મુજબ નક્કી થાય છે. તમારો મોબાઈલ નંબર અને સાઇટનું લોકેશન નીચે મોકલો એટલે અમારા એન્જિનિયર ચોક્કસ ભાવ (Quotation) મોકલી આપશે.';
+  if (q.includes('rate') || q.includes('price') || q.includes('cost') || q.includes('bhav') || q.includes('àª­àª¾àªµ')) {
+    return 'àª¬à«‹àª°àªµà«‡àª²àª¨àª¾ àªªà«àª°àª¤àª¿-àª«à«‚àªŸ àª­àª¾àªµ àª¤àª®àª¾àª°àª¾ àªµàª¿àª¸à«àª¤àª¾àª° (GIDC / àª¸à«‹àª¸àª¾àª¯àªŸà«€ / àª–à«‡àª¤à«€), àªœàª®à«€àª¨àª¨àª¾ àª¸à«àª¤àª° àª…àª¨à«‡ àªªàª¾àª‡àªªàª¨àª¾ àªªà«àª°àª•àª¾àª° àª®à«àªœàª¬ àª¨àª•à«àª•à«€ àª¥àª¾àª¯ àª›à«‡. àª¤àª®àª¾àª°à«‹ àª®à«‹àª¬àª¾àªˆàª² àª¨àª‚àª¬àª° àª…àª¨à«‡ àª¸àª¾àª‡àªŸàª¨à«àª‚ àª²à«‹àª•à«‡àª¶àª¨ àª¨à«€àªšà«‡ àª®à«‹àª•àª²à«‹ àªàªŸàª²à«‡ àª…àª®àª¾àª°àª¾ àªàª¨à«àªœàª¿àª¨àª¿àª¯àª° àªšà«‹àª•à«àª•àª¸ àª­àª¾àªµ (Quotation) àª®à«‹àª•àª²à«€ àª†àªªàª¶à«‡.';
   }
-  if (q.includes('flushing') || q.includes('clean') || q.includes('repair') || q.includes('pani') || q.includes('પાણી')) {
-    return 'જૂના બોરવેલમાં રેતી ભરાઈ ગઈ હોય કે પાણી ઓછું થઈ ગયું હોય તો High-Pressure Air Compressor Flushing અને 3" Topline દ્વારા બોરવેલની સફાઈ કરીને પાણીનો પ્રવાહ ફરીથી વધારી શકાય છે.';
+  if (q.includes('flushing') || q.includes('clean') || q.includes('repair') || q.includes('pani') || q.includes('àªªàª¾àª£à«€')) {
+    return 'àªœà«‚àª¨àª¾ àª¬à«‹àª°àªµà«‡àª²àª®àª¾àª‚ àª°à«‡àª¤à«€ àª­àª°àª¾àªˆ àª—àªˆ àª¹à«‹àª¯ àª•à«‡ àªªàª¾àª£à«€ àª“àª›à«àª‚ àª¥àªˆ àª—àª¯à«àª‚ àª¹à«‹àª¯ àª¤à«‹ High-Pressure Air Compressor Flushing àª…àª¨à«‡ 3" Topline àª¦à«àªµàª¾àª°àª¾ àª¬à«‹àª°àªµà«‡àª²àª¨à«€ àª¸àª«àª¾àªˆ àª•àª°à«€àª¨à«‡ àªªàª¾àª£à«€àª¨à«‹ àªªà«àª°àªµàª¾àª¹ àª«àª°à«€àª¥à«€ àªµàª§àª¾àª°à«€ àª¶àª•àª¾àª¯ àª›à«‡.';
   }
-  return 'નમસ્તે! DRILLTRACK Engineering Desk પર તમારું સ્વાગત છે. અમે અમદાવાદ અને સમગ્ર ગુજરાતમાં 1,500 ફૂટ સુધી DTH અને Rotary રિગ દ્વારા ISI Class-20 તથા Jindal MS Casing સાથે બોરવેલ ડ્રિલિંગ કરીએ છીએ. તમારી સાઇટનું લોકેશન અને જરૂરિયાત નીચે મોકલો એટલે અમારી ટીમ તરત સંપર્ક કરશે.';
+  return 'àª¨àª®àª¸à«àª¤à«‡! DRILLTRACK Engineering Desk àªªàª° àª¤àª®àª¾àª°à«àª‚ àª¸à«àªµàª¾àª—àª¤ àª›à«‡. àª…àª®à«‡ àª…àª®àª¦àª¾àªµàª¾àª¦ àª…àª¨à«‡ àª¸àª®àª—à«àª° àª—à«àªœàª°àª¾àª¤àª®àª¾àª‚ 1,500 àª«à«‚àªŸ àª¸à«àª§à«€ DTH àª…àª¨à«‡ Rotary àª°àª¿àª— àª¦à«àªµàª¾àª°àª¾ ISI Class-20 àª¤àª¥àª¾ Jindal MS Casing àª¸àª¾àª¥à«‡ àª¬à«‹àª°àªµà«‡àª² àª¡à«àª°àª¿àª²àª¿àª‚àª— àª•àª°à«€àª àª›à«€àª. àª¤àª®àª¾àª°à«€ àª¸àª¾àª‡àªŸàª¨à«àª‚ àª²à«‹àª•à«‡àª¶àª¨ àª…àª¨à«‡ àªœàª°à«‚àª°àª¿àª¯àª¾àª¤ àª¨à«€àªšà«‡ àª®à«‹àª•àª²à«‹ àªàªŸàª²à«‡ àª…àª®àª¾àª°à«€ àªŸà«€àª® àª¤àª°àª¤ àª¸àª‚àªªàª°à«àª• àª•àª°àª¶à«‡.';
 }
 
 export default function ClientPortal({
@@ -126,7 +126,7 @@ export default function ClientPortal({
   const [aiMessages, setAiMessages] = useState([
     {
       sender: 'ai',
-      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમારા વિસ્તાર મુજબ કેટલા ફૂટ બોર કરવો, કઈ પાઇપ (Jindal MS / Cement Fiber / UPVC) વાપરવી, કે કેટલા HP નો KSB પંપ મૂકવો — કોઈ પણ સવાલ ગુજરાતી અથવા English માં પૂછો!',
+      text: 'àª¨àª®àª¸à«àª¤à«‡! àª¹à«àª‚ DRILLTRACK AI Borewell Engineer àª›à«àª‚. àª¤àª®àª¾àª°àª¾ àªµàª¿àª¸à«àª¤àª¾àª° àª®à«àªœàª¬ àª•à«‡àªŸàª²àª¾ àª«à«‚àªŸ àª¬à«‹àª° àª•àª°àªµà«‹, àª•àªˆ àªªàª¾àª‡àªª (Jindal MS / Cement Fiber / UPVC) àªµàª¾àªªàª°àªµà«€, àª•à«‡ àª•à«‡àªŸàª²àª¾ HP àª¨à«‹ KSB àªªàª‚àªª àª®à«‚àª•àªµà«‹ â€” àª•à«‹àªˆ àªªàª£ àª¸àªµàª¾àª² àª—à«àªœàª°àª¾àª¤à«€ àª…àª¥àªµàª¾ English àª®àª¾àª‚ àªªà«‚àª›à«‹!',
     },
   ]);
 
@@ -145,7 +145,7 @@ export default function ClientPortal({
     ? 'bg-[#11151E]/90 backdrop-blur-xl border border-white/10 shadow-2xl'
     : 'bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-lg';
   const innerInput = isDark
-    ? 'bg-[#090C12]/90 border-white/10 text-white focus:border-amber-500'
+    ? 'bg-[#090C12]/90 border-white/10 text-white focus:border-blue-500'
     : 'bg-slate-50/90 border-slate-200 text-slate-900 focus:border-slate-900';
 
   const navigateTo = (page) => {
@@ -182,11 +182,11 @@ export default function ClientPortal({
               Portal is Currently Under Maintenance
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              અમે હાલમાં અમારી નવી સાઇટ્સ અને એન્જિનિયરિંગ ડેટા અપડેટ કરી રહ્યા છીએ. થોડી જ વારમાં પોર્ટલ ફરીથી લાઈવ થઈ જશે.
+              àª…àª®à«‡ àª¹àª¾àª²àª®àª¾àª‚ àª…àª®àª¾àª°à«€ àª¨àªµà«€ àª¸àª¾àª‡àªŸà«àª¸ àª…àª¨à«‡ àªàª¨à«àªœàª¿àª¨àª¿àª¯àª°àª¿àª‚àª— àª¡à«‡àªŸàª¾ àª…àªªàª¡à«‡àªŸ àª•àª°à«€ àª°àª¹à«àª¯àª¾ àª›à«€àª. àª¥à«‹àª¡à«€ àªœ àªµàª¾àª°àª®àª¾àª‚ àªªà«‹àª°à«àªŸàª² àª«àª°à«€àª¥à«€ àª²àª¾àªˆàªµ àª¥àªˆ àªœàª¶à«‡.
             </p>
           </div>
           <div className={`p-4 rounded-2xl border text-xs space-y-2 ${innerInput}`}>
-            <p className="text-zinc-400">નવા બોરવેલ કે તાત્કાલિક ઇન્ક્વાયરી માટે સીધો સંપર્ક કરો:</p>
+            <p className="text-zinc-400">àª¨àªµàª¾ àª¬à«‹àª°àªµà«‡àª² àª•à«‡ àª¤àª¾àª¤à«àª•àª¾àª²àª¿àª• àª‡àª¨à«àª•à«àªµàª¾àª¯àª°à«€ àª®àª¾àªŸà«‡ àª¸à«€àª§à«‹ àª¸àª‚àªªàª°à«àª• àª•àª°à«‹:</p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <a href="tel:+918141618229" className="px-4 py-2.5 rounded-xl bg-zinc-900 text-white font-bold flex items-center space-x-1.5">
                 <PhoneCall className="w-3.5 h-3.5" />
@@ -201,7 +201,7 @@ export default function ClientPortal({
         </div>
 
         <div className="text-center text-[11px] text-zinc-500">
-          DRILLTRACK • Sole Authority: Pratham Patel
+          DRILLTRACK â€¢ Sole Authority: Pratham Patel
         </div>
       </div>
     );
@@ -227,7 +227,7 @@ export default function ClientPortal({
         spec: d.scope || 'ISI Grade Borewell Drilling & Casing',
         category: d.corp === 'NTC' ? 'Industrial & Commercial' : d.corp === 'STC' ? 'Residential & Society' : 'Field Rig Division',
         isCompleted,
-        statusLabel: isCompleted ? 'COMPLETED PROJECT' : (d.stage || 'UNDER PROCESS • LIVE SITE'),
+        statusLabel: isCompleted ? 'COMPLETED PROJECT' : (d.stage || 'UNDER PROCESS â€¢ LIVE SITE'),
       };
     });
 
@@ -236,19 +236,19 @@ export default function ClientPortal({
   const zoneGuides = {
     GIDC: {
       title: 'Industrial Zones (Odhav, Naroda, Vatva, Changodar)',
-      depthRange: '650 – 1,000 FT',
+      depthRange: '650 â€“ 1,000 FT',
       pipeSpec: '8" x 6.35mm Jindal MS Steel or Class-20 Cement Fiber + Strainer',
       note: 'High continuous discharge required for industrial plants; multi-stage gravel packing & high-pressure air development mandatory.',
     },
     CITY: {
       title: 'Ahmedabad Residential & Commercial (Ghatlodiya, Bodakdev, Satellite)',
-      depthRange: '550 – 880 FT',
+      depthRange: '550 â€“ 880 FT',
       pipeSpec: '8" Heavy ISI UPVC or Cement Fiber Class 20 Casing',
       note: 'Corrosion-free long-life casing recommended for 24x7 apartment and commercial water supply.',
     },
     AGRI: {
       title: 'Outstation & Agricultural Belts (Sanand, Bavla, Prantij, Dholka)',
-      depthRange: '700 – 1,200 FT',
+      depthRange: '700 â€“ 1,200 FT',
       pipeSpec: '8" / 10" Heavy Casing + Deep Aquifer Slotted Filter',
       note: 'Designed for 10 HP to 15 HP KSB submersible pumps and heavy duty cycles.',
     },
@@ -296,7 +296,7 @@ export default function ClientPortal({
     }
     setLeadSentBanner(true);
     const compName = companies.find((c) => c.code === inquiry.entity)?.name || 'NARNARAYAN TUBEWELL COMPANY';
-    const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
+    const msg = `*New Borewell Site Survey & Rate Inquiry â€” DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
     window.open(`https://wa.me/918141618229?text=${msg}`, '_blank');
   };
 
@@ -322,7 +322,7 @@ export default function ClientPortal({
               <span className="font-display font-extrabold text-xl tracking-tight">DRILLTRACK</span>
             </div>
             <p className="text-[10px] text-zinc-400 font-medium hidden lg:block">
-              Narnarayan • Sahjanand • Gopinath Group
+              Narnarayan â€¢ Sahjanand â€¢ Gopinath Group
             </p>
           </div>
         </button>
@@ -354,7 +354,7 @@ export default function ClientPortal({
             className={`p-2 rounded-xl border text-xs font-semibold transition ${innerInput}`}
             title="Switch Theme"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
+            {isDark ? <Sun className="w-4 h-4 text-blue-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
           </button>
 
           <button
@@ -384,7 +384,7 @@ export default function ClientPortal({
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
                 <div className="lg:col-span-8 space-y-5">
-                  <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-amber-500/10 border-amber-500/30 text-amber-300' : 'bg-zinc-900 text-white border-zinc-800'}`}>
+                  <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${isDark ? 'bg-blue-500/10 border-blue-500/30 text-blue-300' : 'bg-zinc-900 text-white border-zinc-800'}`}>
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Gujarat&apos;s Industrial &amp; Commercial Borewell Infrastructure</span>
                   </div>
@@ -394,7 +394,7 @@ export default function ClientPortal({
                   </h1>
 
                   <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl">
-                    ઇન્ડસ્ટ્રીયલ GIDC પ્લાન્ટ્સ, કોમર્શિયલ પ્રોજેક્ટ્સ અને રહેણાંક સોસાયટીઓ માટે હાઈ-પ્રેશર DTH અને Rotary રિગ મશીનરી દ્વારા સંપૂર્ણ ISI/ISO ધોરણો મુજબ ટ્યુબવેલ ડ્રિલિંગ, કેસિંગ અને કોમ્પ્રેસર ફ્લશિંગ સોલ્યુશન્સ.
+                    àª‡àª¨à«àª¡àª¸à«àªŸà«àª°à«€àª¯àª² GIDC àªªà«àª²àª¾àª¨à«àªŸà«àª¸, àª•à«‹àª®àª°à«àª¶àª¿àª¯àª² àªªà«àª°à«‹àªœà«‡àª•à«àªŸà«àª¸ àª…àª¨à«‡ àª°àª¹à«‡àª£àª¾àª‚àª• àª¸à«‹àª¸àª¾àª¯àªŸà«€àª“ àª®àª¾àªŸà«‡ àª¹àª¾àªˆ-àªªà«àª°à«‡àª¶àª° DTH àª…àª¨à«‡ Rotary àª°àª¿àª— àª®àª¶à«€àª¨àª°à«€ àª¦à«àªµàª¾àª°àª¾ àª¸àª‚àªªà«‚àª°à«àª£ ISI/ISO àª§à«‹àª°àª£à«‹ àª®à«àªœàª¬ àªŸà«àª¯à«àª¬àªµà«‡àª² àª¡à«àª°àª¿àª²àª¿àª‚àª—, àª•à«‡àª¸àª¿àª‚àª— àª…àª¨à«‡ àª•à«‹àª®à«àªªà«àª°à«‡àª¸àª° àª«à«àª²àª¶àª¿àª‚àª— àª¸à«‹àª²à«àª¯à«àª¶àª¨à«àª¸.
                   </p>
 
                   <div className="pt-2 flex flex-wrap items-center gap-3.5 text-xs">
@@ -409,7 +409,7 @@ export default function ClientPortal({
                       onClick={() => navigateTo('ai')}
                       className={`px-5 py-3.5 rounded-2xl border font-bold flex items-center space-x-2 transition ${innerInput}`}
                     >
-                      <Bot className="w-4 h-4 text-amber-500" />
+                      <Bot className="w-4 h-4 text-blue-500" />
                       <span>Ask AI Engineer</span>
                     </button>
                     <a
@@ -425,7 +425,7 @@ export default function ClientPortal({
                 <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5">
                   <div className={`p-4 rounded-2xl border ${innerInput}`}>
                     <div className="flex items-center space-x-2 text-zinc-400 text-[11px] font-bold uppercase">
-                      <Droplets className="w-4 h-4 text-amber-500" />
+                      <Droplets className="w-4 h-4 text-blue-500" />
                       <span>Drilling Capacity</span>
                     </div>
                     <p className="font-mono-num text-2xl font-extrabold mt-1">Up to 1,500 FT</p>
@@ -448,7 +448,7 @@ export default function ClientPortal({
             <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center space-x-2.5">
-                  <Layers className="w-5 h-5 text-amber-500" />
+                  <Layers className="w-5 h-5 text-blue-500" />
                   <h2 className="font-display text-xl font-bold">
                     Area-Wise Aquifer &amp; Casing Selection Guide
                   </h2>
@@ -480,7 +480,7 @@ export default function ClientPortal({
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-zinc-400 uppercase">TYPICAL AQUIFER DEPTH</span>
-                  <p className="font-mono-num font-extrabold text-base text-amber-500 mt-1">{zoneGuides[selectedZone].depthRange}</p>
+                  <p className="font-mono-num font-extrabold text-base text-blue-500 mt-1">{zoneGuides[selectedZone].depthRange}</p>
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-zinc-400 uppercase">RECOMMENDED CASING</span>
@@ -492,19 +492,19 @@ export default function ClientPortal({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <button onClick={() => navigateTo('divisions')} className={`text-left rounded-3xl p-6 space-y-2 transition hover:-translate-y-1 ${glassCard}`}>
-                <span className="text-[10px] font-mono-num font-bold text-amber-500 uppercase">01 • GROUP ENTITIES</span>
+                <span className="text-[10px] font-mono-num font-bold text-blue-500 uppercase">01 â€¢ GROUP ENTITIES</span>
                 <h3 className="font-display font-bold text-lg">3 Specialized Divisions</h3>
                 <p className="text-xs text-zinc-400">Narnarayan (GST), Sahjanand &amp; Gopinath Tubewell Company &rarr;</p>
               </button>
 
               <button onClick={() => navigateTo('projects')} className={`text-left rounded-3xl p-6 space-y-2 transition hover:-translate-y-1 ${glassCard}`}>
-                <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">02 • EXECUTED WORK</span>
+                <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">02 â€¢ EXECUTED WORK</span>
                 <h3 className="font-display font-bold text-lg">{allShowcaseProjects.length} Completed Sites</h3>
                 <p className="text-xs text-zinc-400">View completed GIDC, Bodakdev, Satellite &amp; Ghatlodiya projects &rarr;</p>
               </button>
 
               <button onClick={() => navigateTo('ai')} className={`text-left rounded-3xl p-6 space-y-2 transition hover:-translate-y-1 ${glassCard}`}>
-                <span className="text-[10px] font-mono-num font-bold text-sky-500 uppercase">03 • AI ASSISTANT</span>
+                <span className="text-[10px] font-mono-num font-bold text-sky-500 uppercase">03 â€¢ AI ASSISTANT</span>
                 <h3 className="font-display font-bold text-lg">AI Borewell Consultation</h3>
                 <p className="text-xs text-zinc-400">Ask depth, pipe &amp; KSB pump questions in Gujarati/English &rarr;</p>
               </button>
@@ -517,9 +517,9 @@ export default function ClientPortal({
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="text-[10px] font-mono-num font-bold text-amber-500 uppercase">CORPORATE STRUCTURE</span>
+                <span className="text-[10px] font-mono-num font-bold text-blue-500 uppercase">CORPORATE STRUCTURE</span>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
-                  Our Group Companies (અમારી કંપનીઓ)
+                  Our Group Companies (àª…àª®àª¾àª°à«€ àª•àª‚àªªàª¨à«€àª“)
                 </h1>
               </div>
               <button onClick={() => navigateTo('quote')} className="px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold">
@@ -533,7 +533,7 @@ export default function ClientPortal({
                   <div className="flex items-center space-x-3.5">
                     <CompanyLogo code={comp.code} size="lg" />
                     <div>
-                      <span className="font-mono-num text-xs font-extrabold text-amber-500">{comp.code}</span>
+                      <span className="font-mono-num text-xs font-extrabold text-blue-500">{comp.code}</span>
                       <h3 className="font-display font-bold text-base mt-0.5">
                         {comp.name}
                       </h3>
@@ -559,7 +559,7 @@ export default function ClientPortal({
               <div>
                 <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">FIELD EXECUTION PORTFOLIO</span>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
-                  Executed &amp; Live Projects (પૂર્ણ થયેલા અને ચાલુ કામ)
+                  Executed &amp; Live Projects (àªªà«‚àª°à«àª£ àª¥àª¯à«‡àª²àª¾ àª…àª¨à«‡ àªšàª¾àª²à« àª•àª¾àª®)
                 </h1>
               </div>
               <span className={`text-xs font-mono-num font-bold px-3.5 py-1.5 rounded-full border ${innerInput}`}>
@@ -577,7 +577,7 @@ export default function ClientPortal({
                         <span>{proj.statusLabel}</span>
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/30 flex items-center gap-1.5">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         <span>{proj.statusLabel}</span>
                       </span>
@@ -617,7 +617,7 @@ export default function ClientPortal({
           <section className={`rounded-3xl p-6 sm:p-8 space-y-5 max-w-4xl mx-auto ${glassCard}`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-500/20 pb-4">
               <div className="flex items-center space-x-3">
-                <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-500">
+                <div className="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/35 flex items-center justify-center text-blue-500">
                   <Bot className="w-6 h-6" />
                 </div>
                 <div>
@@ -625,7 +625,7 @@ export default function ClientPortal({
                     DRILLTRACK AI Borewell Engineer
                   </h1>
                   <p className="text-xs text-zinc-400">
-                    તમારા સવાલો પૂછો — જવાબ તરત મળશે અને તમારી ક્વેરી અમારી એન્જિનિયરિંગ ટીમ સુધી પણ પહોંચશે
+                    àª¤àª®àª¾àª°àª¾ àª¸àªµàª¾àª²à«‹ àªªà«‚àª›à«‹ â€” àªœàªµàª¾àª¬ àª¤àª°àª¤ àª®àª³àª¶à«‡ àª…àª¨à«‡ àª¤àª®àª¾àª°à«€ àª•à«àªµà«‡àª°à«€ àª…àª®àª¾àª°à«€ àªàª¨à«àªœàª¿àª¨àª¿àª¯àª°àª¿àª‚àª— àªŸà«€àª® àª¸à«àª§à«€ àªªàª£ àªªàª¹à«‹àª‚àªšàª¶à«‡
                   </p>
                 </div>
               </div>
@@ -641,16 +641,16 @@ export default function ClientPortal({
 
             <div className="flex flex-wrap gap-2">
               {[
-                'Odhav GIDC માટે કેટલા ફૂટ બોર કરવો?',
-                'Jindal MS vs Cement Fiber પાઇપમાં શું સારું?',
-                '880 ફૂટ બોરમાં કેટલા HP નો KSB પંપ ચાલે?',
-                'જૂના બોરવેલનું Compressor Flushing કરવું છે',
+                'Odhav GIDC àª®àª¾àªŸà«‡ àª•à«‡àªŸàª²àª¾ àª«à«‚àªŸ àª¬à«‹àª° àª•àª°àªµà«‹?',
+                'Jindal MS vs Cement Fiber àªªàª¾àª‡àªªàª®àª¾àª‚ àª¶à«àª‚ àª¸àª¾àª°à«àª‚?',
+                '880 àª«à«‚àªŸ àª¬à«‹àª°àª®àª¾àª‚ àª•à«‡àªŸàª²àª¾ HP àª¨à«‹ KSB àªªàª‚àªª àªšàª¾àª²à«‡?',
+                'àªœà«‚àª¨àª¾ àª¬à«‹àª°àªµà«‡àª²àª¨à«àª‚ Compressor Flushing àª•àª°àªµà«àª‚ àª›à«‡',
               ].map((sample) => (
                 <button
                   key={sample}
                   type="button"
                   onClick={() => setAiInput(sample)}
-                  className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition hover:border-amber-500 ${innerInput}`}
+                  className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition hover:border-blue-500 ${innerInput}`}
                 >
                   {sample}
                 </button>
@@ -666,7 +666,7 @@ export default function ClientPortal({
                       ? isDark
                         ? 'bg-zinc-800/90 text-zinc-100'
                         : 'bg-white border border-slate-200 text-slate-900'
-                      : 'bg-amber-500 text-zinc-950 font-bold ml-auto'
+                      : 'bg-blue-500 text-zinc-950 font-bold ml-auto'
                   }`}
                 >
                   {m.text}
@@ -679,7 +679,7 @@ export default function ClientPortal({
                 required
                 value={aiInput}
                 onChange={(e) => setAiInput(e.target.value)}
-                placeholder="તમારો સવાલ અહીં લખો (ગુજરાતી અથવા English)..."
+                placeholder="àª¤àª®àª¾àª°à«‹ àª¸àªµàª¾àª² àª…àª¹à«€àª‚ àª²àª–à«‹ (àª—à«àªœàª°àª¾àª¤à«€ àª…àª¥àªµàª¾ English)..."
                 className={`flex-1 p-3.5 rounded-2xl border text-xs focus:outline-none ${innerInput}`}
               />
               <button
@@ -698,14 +698,14 @@ export default function ClientPortal({
           <section className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
             <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
               <div>
-                <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-amber-500">
+                <span className="text-[10px] font-mono-num font-bold uppercase tracking-widest text-blue-500">
                   DIRECT ENGINEERING DESK
                 </span>
                 <h1 className="font-display text-2xl font-bold mt-1">
-                  તમારી સાઇટ મુજબ ચોક્કસ ભાવ (Quotation) મેળવો
+                  àª¤àª®àª¾àª°à«€ àª¸àª¾àª‡àªŸ àª®à«àªœàª¬ àªšà«‹àª•à«àª•àª¸ àª­àª¾àªµ (Quotation) àª®à«‡àª³àªµà«‹
                 </h1>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  દરેક વિસ્તાર (GIDC / સોસાયટી / ખેતી) અને જમીનના સ્તર મુજબ ડ્રિલિંગ તથા પાઇપના ભાવ અલગ હોય છે — તમારી સાઇટની વિગત મોકલો એટલે અમારી ટીમ ચોક્કસ ક્વોટેશન આપશે.
+                  àª¦àª°à«‡àª• àªµàª¿àª¸à«àª¤àª¾àª° (GIDC / àª¸à«‹àª¸àª¾àª¯àªŸà«€ / àª–à«‡àª¤à«€) àª…àª¨à«‡ àªœàª®à«€àª¨àª¨àª¾ àª¸à«àª¤àª° àª®à«àªœàª¬ àª¡à«àª°àª¿àª²àª¿àª‚àª— àª¤àª¥àª¾ àªªàª¾àª‡àªªàª¨àª¾ àª­àª¾àªµ àª…àª²àª— àª¹à«‹àª¯ àª›à«‡ â€” àª¤àª®àª¾àª°à«€ àª¸àª¾àª‡àªŸàª¨à«€ àªµàª¿àª—àª¤ àª®à«‹àª•àª²à«‹ àªàªŸàª²à«‡ àª…àª®àª¾àª°à«€ àªŸà«€àª® àªšà«‹àª•à«àª•àª¸ àª•à«àªµà«‹àªŸà«‡àª¶àª¨ àª†àªªàª¶à«‡.
                 </p>
               </div>
               <div className="flex items-center space-x-2 text-xs font-bold text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2 rounded-xl">
@@ -717,7 +717,7 @@ export default function ClientPortal({
             {leadSentBanner && (
               <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>તમારી ઇન્ક્વાયરી DrillTrack Engineering Desk પર સેવ થઈ ગઈ છે!</span>
+                <span>àª¤àª®àª¾àª°à«€ àª‡àª¨à«àª•à«àªµàª¾àª¯àª°à«€ DrillTrack Engineering Desk àªªàª° àª¸à«‡àªµ àª¥àªˆ àª—àªˆ àª›à«‡!</span>
               </div>
             )}
 
@@ -851,7 +851,7 @@ export default function ClientPortal({
       >
         <div className="flex items-center space-x-2">
           <span className="font-display font-bold">DRILLTRACK</span>
-          <span>•</span>
+          <span>â€¢</span>
           <span>18, Gopal Baug Society, Ghatlodiya, Ahmedabad - 380061</span>
         </div>
         <div className="flex items-center space-x-1.5">
@@ -862,3 +862,4 @@ export default function ClientPortal({
     </div>
   );
 }
+
