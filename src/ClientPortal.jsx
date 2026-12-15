@@ -66,9 +66,11 @@ export default function ClientPortal({
   liveDocs = [],
   maintenanceMode = false,
   companies = COMPANIES,
+  onNewLeadSubmit,
 }) {
   const [trackQuery, setTrackQuery] = useState('');
   const [selectedZone, setSelectedZone] = useState('GIDC');
+  const [leadSentBanner, setLeadSentBanner] = useState(false);
 
   const [inquiry, setInquiry] = useState({
     entity: 'NTC',
@@ -209,6 +211,21 @@ export default function ClientPortal({
 
   const sendSiteSurveyWhatsApp = (e) => {
     e.preventDefault();
+    if (onNewLeadSubmit) {
+      onNewLeadSubmit({
+        id: Date.now(),
+        corp: inquiry.entity,
+        clientName: inquiry.clientName,
+        clientPhone: inquiry.clientPhone,
+        clientSite: inquiry.clientSite,
+        projectType: inquiry.projectType,
+        pipeType: inquiry.pipeType,
+        notes: inquiry.notes,
+        status: 'NEW',
+        date: new Date().toISOString().split('T')[0],
+      });
+    }
+    setLeadSentBanner(true);
     const compName = companies.find((c) => c.code === inquiry.entity)?.name || 'NARNARAYAN TUBEWELL CO.';
     const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Preferred Division:* ${compName}%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
     window.open(`https://wa.me/918141618229?text=${msg}`, '_blank');
@@ -256,9 +273,7 @@ export default function ClientPortal({
       </header>
 
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-        {/* INDUSTRIAL POSTER HERO BANNER */}
         <section className={`rounded-3xl p-7 sm:p-12 relative overflow-hidden ${glassCard}`}>
-          {/* Engineering Rig Watermark Schematic */}
           <svg
             viewBox="0 0 240 240"
             fill="none"
@@ -331,7 +346,6 @@ export default function ClientPortal({
           </div>
         </section>
 
-        {/* INTERACTIVE CLIENT LIVE PROJECT TRACKER */}
         <section id="live-tracker" className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -394,7 +408,6 @@ export default function ClientPortal({
           )}
         </section>
 
-        {/* GROUP COMPANIES */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold">
@@ -429,7 +442,6 @@ export default function ClientPortal({
           </div>
         </section>
 
-        {/* SUBSURFACE AQUIFER & PIPE SELECTION GUIDE */}
         <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${glassCard}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-2.5">
@@ -475,7 +487,6 @@ export default function ClientPortal({
           </div>
         </section>
 
-        {/* LIVE & EXECUTED PROJECTS */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -535,7 +546,6 @@ export default function ClientPortal({
           </div>
         </section>
 
-        {/* SITE SURVEY & EXACT RATE INQUIRY */}
         <section id="site-inquiry" className={`rounded-3xl p-6 sm:p-10 space-y-6 ${glassCard}`}>
           <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
             <div>
@@ -554,6 +564,13 @@ export default function ClientPortal({
               <span>Free Site Inspection</span>
             </div>
           </div>
+
+          {leadSentBanner && (
+            <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>તમારી ઇન્ક્વાયરી DrillTrack Engineering Desk પર સેવ થઈ ગઈ છે!</span>
+            </div>
+          )}
 
           <form onSubmit={sendSiteSurveyWhatsApp} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
@@ -647,7 +664,7 @@ export default function ClientPortal({
                 className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center space-x-2 shadow-sm transition"
               >
                 <Send className="w-4 h-4" />
-                <span>Send Site Details on WhatsApp for Exact Rate</span>
+                <span>Send Site Details on WhatsApp &amp; Register Inquiry</span>
               </button>
             </div>
           </form>
