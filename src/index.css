@@ -8,16 +8,16 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.01em;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Noto Sans Gujarati', sans-serif;
-    letter-spacing: -0.02em;
+    font-family: 'Barlow Condensed', 'Chakra Petch', 'Noto Sans Gujarati', sans-serif;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
     word-break: break-word;
   }
 }
