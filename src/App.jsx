@@ -1218,6 +1218,38 @@ export default function App() {
           </header>
 
           <main className="p-4 sm:p-6 space-y-6">
+                        {/* TOP 3-COMPANY WORKSPACE SWITCHER BAR */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {COMPANIES.map((c) => {
+                const isSelected = c.code === corp;
+                return (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setAuthenticatedCorp(c.code)}
+                    className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between ${
+                      isSelected
+                        ? `${ui.primaryBtn} scale-[1.01]`
+                        : `${ui.cardBg} opacity-75 hover:opacity-100`
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <CompanyLogo code={c.code} size="sm" />
+                      <div className="min-w-0">
+                        <p className="font-display font-extrabold text-xs sm:text-sm truncate">
+                          {c.shortName}
+                        </p>
+                        <p className="text-[10px] font-mono-num opacity-70 truncate hidden sm:block">
+                          {c.hasGst ? c.gst : c.badge}
+                        </p>
+                      </div>
+                    </div>
+                    {isSelected && <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* PAGE 1: OVERVIEW (COMMAND CENTER) */}
             {activeNav === 'overview' && (
               <div className="space-y-6">

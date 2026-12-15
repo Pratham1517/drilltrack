@@ -4,15 +4,15 @@
 
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Outfit', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.01em;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', 'Noto Sans Gujarati', sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Syne', 'Outfit', 'Noto Sans Gujarati', sans-serif;
+    letter-spacing: -0.03em;
   }
 }
 
@@ -23,21 +23,21 @@
 
 /* Industrial Engineering Blueprint & Subsurface Poster Backdrop */
 .dt-poster-dark {
-  background-color: #080A0F;
+  background-color: #07090E;
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.16), transparent 42%),
-    radial-gradient(circle at 85% 20%, rgba(220, 38, 38, 0.12), transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.10), transparent 45%),
+    radial-gradient(circle at 18% 12%, rgba(217, 169, 68, 0.14), transparent 38%),
+    radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.11), transparent 40%),
+    radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.09), transparent 45%),
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
 
 .dt-poster-light {
-  background-color: #EEF2F6;
+  background-color: #ECEFF4;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.09), transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(220, 38, 38, 0.07), transparent 40%),
+    radial-gradient(circle at 14% 10%, rgba(180, 130, 40, 0.09), transparent 40%),
+    radial-gradient(circle at 86% 18%, rgba(14, 116, 144, 0.08), transparent 40%),
     radial-gradient(circle at 50% 90%, rgba(15, 23, 42, 0.06), transparent 45%),
     linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
