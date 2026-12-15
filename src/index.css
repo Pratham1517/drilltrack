@@ -14,7 +14,7 @@
   h1, h2, h3, h4, .font-display {
     font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Gujarati', sans-serif;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     word-break: break-word;
   }
 }
@@ -23,20 +23,10 @@
   font-variant-numeric: tabular-nums;
 }
 .dt-poster-dark {
-  background-color: #0C0D10;
-  background-image:
-    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.04), transparent 45%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-color: #09090B;
 }
 .dt-poster-light {
-  background-color: #F4F4F5;
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(24, 24, 27, 0.03), transparent 45%),
-    linear-gradient(to right, rgba(24, 24, 27, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-color: #FAFAFA;
 }
 @media print {
   html { font-size: 14px; }
