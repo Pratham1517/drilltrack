@@ -2697,26 +2697,38 @@ export default function App() {
                     </div>
                   </div>
 
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-xs border border-zinc-300">
                     <thead>
                       <tr className="bg-zinc-900 text-white uppercase text-[10px] tracking-wider">
-                        <th className="py-2.5 px-3">#</th>
-                        <th className="py-2.5 px-3">Description of Goods / Work</th>
-                        <th className="py-2.5 px-3 text-right">Qty</th>
-                        <th className="py-2.5 px-3 text-right">Rate (₹)</th>
-                        <th className="py-2.5 px-3 text-right">Amount (₹)</th>
+                        <th className="py-2.5 px-3 w-12 text-center border-r border-zinc-700">No.</th>
+                        <th className="py-2.5 px-3 border-r border-zinc-700">Description Of Goods / Work</th>
+                        <th className="py-2.5 px-3 w-36 text-right">Amount (?)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-200 border-b border-zinc-300">
-                      {studioItems.map((item, index) => (
-                        <tr key={item.id || index}>
-                          <td className="py-3 px-3 font-mono text-zinc-500">{index + 1}</td>
-                          <td className="py-3 px-3 font-bold text-zinc-800">{item.desc}</td>
-                          <td className="py-3 px-3 text-right font-mono">{item.qty} {item.unit || 'FT'}</td>
-                          <td className="py-3 px-3 text-right font-mono">{Number(item.rate).toLocaleString('en-IN')}</td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-zinc-900">
-                            {(Number(item.qty || 0) * Number(item.rate || 0)).toLocaleString('en-IN')}
-                          </td>
+                      {studioItems.map((item, index) => {
+                        const rowTotal = Number(item.qty || 0) * Number(item.rate || 0);
+                        const qtyRateInfo = Number(item.qty || 0) > 1
+                          ? ` (${item.qty} ${item.unit || 'FT'} @ ?${Number(item.rate).toLocaleString('en-IN')})`
+                          : '';
+                        return (
+                          <tr key={item.id || index}>
+                            <td className="py-3 px-3 font-mono text-zinc-500 text-center border-r border-zinc-200">{index + 1}</td>
+                            <td className="py-3 px-3 font-bold text-zinc-800 border-r border-zinc-200">
+                              {item.desc}
+                              {qtyRateInfo && <span className="font-mono font-semibold text-zinc-500">{qtyRateInfo}</span>}
+                            </td>
+                            <td className="py-3 px-3 text-right font-mono font-bold text-zinc-900">
+                              {rowTotal.toLocaleString('en-IN')}/-
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {Array.from({ length: Math.max(0, 3 - studioItems.length) }).map((_, emptyIdx) => (
+                        <tr key={'empty-' + emptyIdx}>
+                          <td className="py-4 px-3 border-r border-zinc-200">&nbsp;</td>
+                          <td className="py-4 px-3 border-r border-zinc-200">&nbsp;</td>
+                          <td className="py-4 px-3">&nbsp;</td>
                         </tr>
                       ))}
                     </tbody>
