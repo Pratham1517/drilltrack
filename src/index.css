@@ -3,16 +3,22 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-size: 14.5px;
+  }
+
   body {
-    font-family: 'Outfit', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.01em;
+    overflow-x: hidden;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: 'Syne', 'Outfit', 'Noto Sans Gujarati', sans-serif;
-    letter-spacing: -0.03em;
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Noto Sans Gujarati', sans-serif;
+    letter-spacing: -0.02em;
+    word-break: break-word;
   }
 }
 
@@ -45,6 +51,9 @@
 }
 
 @media print {
+  html {
+    font-size: 14px;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
