@@ -5,7 +5,7 @@ import {
   Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
   Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt,
   Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity,
-  Truck, Package, Droplets
+  Truck, Package, Droplets, CalendarDays
 } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
@@ -28,7 +28,7 @@ const DEFAULT_BANK_DETAILS = {
     branch: 'Naranpura Sports Complex, Naranpura, Ahmedabad - 380013',
     accountNo: '50200097056080',
     ifsc: 'HDFC0007445',
-    upiId: '',
+    upiId: '6353045610@hdfc',
     phone: '+91 81416 18229',
   },
   GTC: {
@@ -107,7 +107,17 @@ export default function App() {
   const [bankProfiles, setBankProfiles] = useState(() => {
     try {
       const saved = localStorage.getItem('dt_bank_profiles_v1');
-      return saved ? { ...DEFAULT_BANK_DETAILS, ...JSON.parse(saved) } : DEFAULT_BANK_DETAILS;
+      if (!saved) return DEFAULT_BANK_DETAILS;
+      const parsed = JSON.parse(saved);
+      return {
+        ...DEFAULT_BANK_DETAILS,
+        ...parsed,
+        STC: {
+          ...DEFAULT_BANK_DETAILS.STC,
+          ...(parsed.STC || {}),
+          upiId: parsed.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId,
+        },
+      };
     } catch {
       return DEFAULT_BANK_DETAILS;
     }
@@ -196,7 +206,15 @@ export default function App() {
             localStorage.setItem('dt_master_pin_v3', data.masterPin);
           }
           if (data.bankProfiles) {
-            const mergedBanks = { ...DEFAULT_BANK_DETAILS, ...data.bankProfiles };
+            const mergedBanks = {
+              ...DEFAULT_BANK_DETAILS,
+              ...data.bankProfiles,
+              STC: {
+                ...DEFAULT_BANK_DETAILS.STC,
+                ...(data.bankProfiles.STC || {}),
+                upiId: data.bankProfiles.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId,
+              },
+            };
             setBankProfiles(mergedBanks);
             localStorage.setItem('dt_bank_profiles_v1', JSON.stringify(mergedBanks));
           }
@@ -250,6 +268,8 @@ export default function App() {
     syncStoreToCloud(store, maintenanceMode, newPin, bankProfiles);
   };
 
+  const todayIso = new Date().toISOString().split('T')[0];
+
   const [form, setForm] = useState({
     docType: 'Invoice',
     partyName: '',
@@ -278,7 +298,7 @@ export default function App() {
     title: '',
     site: '',
     amount: '',
-    date: new Date().toISOString().split('T')[0],
+    date: todayIso,
   });
 
   const [payForm, setPayForm] = useState({
@@ -286,7 +306,7 @@ export default function App() {
     mode: 'Cheque',
     refNo: '',
     bankName: '',
-    date: new Date().toISOString().split('T')[0],
+    date: todayIso,
     note: '',
   });
 
@@ -369,6 +389,25 @@ export default function App() {
   const totalDue = corpDocs.reduce((s, d) => s + getDocDue(d), 0);
   const totalFootage = corpDocs.reduce((s, d) => s + Number(d.footage || 0), 0);
   const collectionPercent = totalBilled > 0 ? Math.min(100, Math.round((totalReceived / totalBilled) * 100)) : 0;
+
+  // Today's Activity Metrics
+  const todayBilled = corpDocs
+    .filter((d) => d.date === todayIso && d.type === 'Invoice')
+    .reduce((s, d) => s + Number(d.totalAmount || 0), 0);
+  const todayCollected = corpDocs.reduce((sum, d) => {
+    const pList = Array.isArray(d.payments) ? d.payments : [];
+    const todayP = pList
+      .filter((p) => p.date === todayIso)
+      .reduce((ps, p) => ps + Number(p.amount || 0), 0);
+    return sum + todayP;
+  }, 0);
+  const todayExpense = corpExpenses
+    .filter((e) => e.date === todayIso)
+    .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+  // All 3 Companies Group Turnover
+  const groupTotalBilled = store.docs.reduce((s, d) => s + Number(d.totalAmount || 0), 0);
+  const groupTotalDue = store.docs.reduce((s, d) => s + getDocDue(d), 0);
 
   const docDirectCost = corpDocs.reduce(
     (s, d) => s + Number(d.materialCost || 0) + Number(d.rigCost || 0) + Number(d.labourCost || 0),
@@ -995,6 +1034,21 @@ export default function App() {
               );
             })}
           </nav>
+
+          {/* ALL 3 COMPANIES GROUP SNAPSHOT */}
+          <div className={`p-3.5 rounded-2xl space-y-2 text-[11px] ${ui.innerBoxBg}`}>
+            <p className="text-[9px] font-mono-num font-bold uppercase tracking-wider text-zinc-400">
+              GROUP TOTAL (NTC + STC + GTC)
+            </p>
+            <div className="flex justify-between">
+              <span className="text-zinc-400">Total Billed</span>
+              <span className="font-mono-num font-bold">₹{groupTotalBilled.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-zinc-400">Total Due</span>
+              <span className="font-mono-num font-bold text-rose-500">₹{groupTotalDue.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
         </div>
 
         {/* BOTTOM AUTHORITY, SETTINGS & BACKUP */}
@@ -1157,7 +1211,11 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2 text-xs">
+                <div className="flex items-center flex-wrap gap-2 text-xs">
+                  <span className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-mono-num font-bold ${ui.innerBoxBg}`}>
+                    <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>{todayIso}</span>
+                  </span>
                   <span className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 font-mono-num font-bold border border-emerald-500/20">
                     <Activity className="w-3.5 h-3.5" />
                     <span>Recovery: {collectionPercent}%</span>
@@ -1217,6 +1275,26 @@ export default function App() {
                   </p>
                 </div>
               </div>
+
+              {/* TODAY'S CASHBOOK PULSE STRIP */}
+              {!clientMode && (
+                <div className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${ui.innerBoxBg}`}>
+                  <span className="font-mono-num font-bold text-[11px] uppercase tracking-wider text-zinc-400">
+                    TODAY&apos;S PULSE ({todayIso}):
+                  </span>
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
+                    <span>
+                      Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
+                    </span>
+                    <span className="text-emerald-500">
+                      Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
+                    </span>
+                    <span className="text-rose-500">
+                      Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* WORKSPACE GRID */}
@@ -2029,7 +2107,11 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="pt-8 flex justify-between items-end text-xs">
+                  <div className="text-[10px] text-zinc-500 border-t border-zinc-200 pt-3">
+                    <strong>Declaration:</strong> Certified ISI/ISO grade casing &amp; high-pressure compressor flushing executed as per site strata conditions. Subject to Ahmedabad jurisdiction.
+                  </div>
+
+                  <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Receiver&apos;s Signature &amp; Stamp</div>
                     <div className="text-right">
                       <p className="font-black text-zinc-900">For, {currentComp.name}</p>
