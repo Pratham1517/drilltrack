@@ -9,11 +9,10 @@ export const COMPANIES = [
     code: 'NTC',
     shortName: 'NARNARAYAN',
     name: 'NARNARAYAN TUBEWELL COMPANY',
-    gst: '24AAKFN4848P1ZD',
+    gst: '24IDMPP4151E1ZA',
     hasGst: true,
     badge: 'GST REGISTERED',
-    accentBorder: 'border-amber-500/60 shadow-amber-500/10',
-    accentPill: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+    accentBorder: 'border-amber-500/70 shadow-amber-500/15',
     tagline: 'Industrial & Commercial Tube Well Infrastructure',
   },
   {
@@ -23,8 +22,7 @@ export const COMPANIES = [
     gst: '',
     hasGst: false,
     badge: 'NON-GST DIVISION',
-    accentBorder: 'border-emerald-500/60 shadow-emerald-500/10',
-    accentPill: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    accentBorder: 'border-emerald-500/70 shadow-emerald-500/15',
     tagline: 'Residential & Commercial Tube Well Engineering',
   },
   {
@@ -34,8 +32,7 @@ export const COMPANIES = [
     gst: '',
     hasGst: false,
     badge: 'NON-GST DIVISION',
-    accentBorder: 'border-sky-500/60 shadow-sky-500/10',
-    accentPill: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+    accentBorder: 'border-sky-500/70 shadow-sky-500/15',
     tagline: 'Heavy Rig & Field Tube Well Operations',
   },
 ];
@@ -49,31 +46,25 @@ export function BrandLogo({ size = 'md' }) {
       : 'w-10 h-10 rounded-xl p-1.5';
 
   return (
-    <div className={`${dim} bg-[#141414] border border-amber-500/40 flex items-center justify-center shrink-0 shadow-md`}>
+    <div className={`${dim} bg-[#141414] border border-amber-500/45 flex items-center justify-center shrink-0 shadow-md`}>
       <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
-        <defs>
-          <linearGradient id="dtGold" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F3D37A" />
-            <stop offset="100%" stopColor="#B88E34" />
-          </linearGradient>
-        </defs>
         <path
           d="M16 24H34C45.5 24 53 31.5 53 42.5C53 53.5 45.5 61 34 61H16V24ZM25 32V53H33.5C40 53 44 48.8 44 42.5C44 36.2 40 32 33.5 32H25Z"
-          fill="url(#dtGold)"
+          fill="#E5C158"
         />
-        <path d="M47 24H72V32H53L47 24Z" fill="url(#dtGold)" />
-        <rect x="75" y="24" width="10" height="8" fill="url(#dtGold)" />
-        <path d="M59 32H68V40L59 44V32Z" fill="url(#dtGold)" />
-        <path d="M59 47L68 43V49L59 53V47Z" fill="url(#dtGold)" />
-        <path d="M59 56L68 52V58L59 62V56Z" fill="url(#dtGold)" />
-        <path d="M59 65L68 61V66L63.5 72L59 68V65Z" fill="url(#dtGold)" />
+        <path d="M47 24H72V32H53L47 24Z" fill="#E5C158" />
+        <rect x="75" y="24" width="10" height="8" fill="#E5C158" />
+        <path d="M59 32H68V40L59 44V32Z" fill="#E5C158" />
+        <path d="M59 47L68 43V49L59 53V47Z" fill="#E5C158" />
+        <path d="M59 56L68 52V58L59 62V56Z" fill="#E5C158" />
+        <path d="M59 65L68 61V66L63.5 72L59 68V65Z" fill="#E5C158" />
         <path
           d="M14 71C28 63 42 66 56 72C68 77 78 74 86 67C77 78 65 81 52 75C39 69 26 68 14 71Z"
-          fill="url(#dtGold)"
+          fill="#E5C158"
         />
         <path
           d="M18 77C29 72 40 73 50 77C39 76 28 76 18 77Z"
-          fill="url(#dtGold)"
+          fill="#E5C158"
         />
       </svg>
     </div>
@@ -83,17 +74,17 @@ export function BrandLogo({ size = 'md' }) {
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
   const dim =
     size === 'sm'
-      ? 'w-8 h-8 rounded-lg'
+      ? 'w-9 h-9 rounded-xl'
       : size === 'lg'
       ? 'w-12 h-12 rounded-2xl'
       : 'w-10 h-10 rounded-xl';
 
   if (code === 'NTC') {
     return (
-      <div className={`${dim} bg-zinc-900 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-sm`}>
-        <svg viewBox="0 0 36 36" fill="none" className="w-6 h-6">
-          <path d="M9 26V10L21 26V10" stroke="#FBBF24" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M27 9V27M24 13H30M24 23H30" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+      <div className={`${dim} bg-[#141824] border-2 border-amber-500/60 flex items-center justify-center shrink-0 shadow-md`}>
+        <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
+          <path d="M10 29V11L23 29V11" stroke="#FBBF24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M30 10V30M26.5 14.5H33.5M26.5 25.5H33.5" stroke="#F8FAFC" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       </div>
     );
@@ -101,31 +92,31 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
 
   if (code === 'STC') {
     return (
-      <div className={`${dim} bg-slate-900 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-sm`}>
-        <svg viewBox="0 0 36 36" fill="none" className="w-6 h-6">
+      <div className={`${dim} bg-[#0F1F1C] border-2 border-emerald-500/60 flex items-center justify-center shrink-0 shadow-md`}>
+        <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
           <path
-            d="M23 12.5C23 10.5 20.8 9 18 9C15.2 9 13 10.5 13 12.5C13 14.5 15.2 15.8 18 16.5C20.8 17.2 23 18.5 23 20.8C23 23 20.8 24.8 18 24.8C15.2 24.8 13 23.2 13 21"
+            d="M25.5 13.5C25.5 11.2 23 9.5 20 9.5C17 9.5 14.5 11.2 14.5 13.5C14.5 15.8 17 17.2 20 18C23 18.8 25.5 20.2 25.5 22.8C25.5 25.3 23 27.2 20 27.2C17 27.2 14.5 25.4 14.5 23"
             stroke="#34D399"
-            strokeWidth="2.6"
+            strokeWidth="3.2"
             strokeLinecap="round"
           />
-          <path d="M10 28.5C14 27 22 27 26 28.5" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+          <path d="M11 31.5C15.5 29.8 24.5 29.8 29 31.5" stroke="#F8FAFC" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       </div>
     );
   }
 
   return (
-    <div className={`${dim} bg-stone-900 border border-sky-500/40 flex items-center justify-center shrink-0 shadow-sm`}>
-      <svg viewBox="0 0 36 36" fill="none" className="w-6 h-6">
+    <div className={`${dim} bg-[#101C26] border-2 border-sky-500/60 flex items-center justify-center shrink-0 shadow-md`}>
+      <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
         <path
-          d="M24 13.5C22.5 11.2 20.4 10 17.8 10C13.2 10 10 13.5 10 18C10 22.5 13.2 26 17.8 26C22.2 26 25 23 25 18.5H18.5"
+          d="M26.5 14.5C24.8 11.8 22.4 10.5 19.5 10.5C14.2 10.5 10.5 14.5 10.5 19.8C10.5 25 14.2 29 19.5 29C24.5 29 27.8 25.5 27.8 20.5H20.2"
           stroke="#38BDF8"
-          strokeWidth="2.6"
+          strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="25" cy="11" r="2" fill="#A8A29E" />
+        <circle cx="28" cy="12" r="2.5" fill="#F8FAFC" />
       </svg>
     </div>
   );
@@ -191,7 +182,6 @@ export default function LoginGate({
 
   return (
     <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-8 transition-colors duration-200 ${pageSurface}`}>
-      {/* TOP BAR */}
       <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
         {onBackToClientPortal ? (
           <button
@@ -214,13 +204,12 @@ export default function LoginGate({
         </button>
       </div>
 
-      {/* CENTER COMMAND GATE */}
       <div className="max-w-5xl w-full mx-auto my-auto py-8 space-y-8">
         <div className="text-center space-y-3">
           <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-2xl border border-amber-500/30 bg-amber-500/10">
             <BrandLogo size="sm" />
             <span className="font-display font-extrabold text-sm tracking-wider text-amber-500">
-              DRILLTRACK COMMAND GATEWAY
+              DRILLTRACK
             </span>
           </div>
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -231,9 +220,8 @@ export default function LoginGate({
           </p>
         </div>
 
-        {/* 3 SPOTLIGHT DIVISION CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {COMPANIES.map((c, index) => {
+          {COMPANIES.map((c) => {
             const active = selectedCorp === c.code;
             return (
               <button
@@ -243,25 +231,26 @@ export default function LoginGate({
                 className={`text-left p-6 rounded-3xl border-2 transition-all duration-200 flex flex-col justify-between space-y-5 relative overflow-hidden ${glassCard} ${
                   active
                     ? `${c.accentBorder} -translate-y-1 shadow-2xl`
-                    : 'border-transparent opacity-75 hover:opacity-100'
+                    : 'border-transparent opacity-80 hover:opacity-100'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <CompanyLogo code={c.code} size="lg" />
                   <span className="font-mono-num text-xs font-extrabold px-3 py-1 rounded-xl bg-zinc-500/15">
-                    0{index + 1} • {c.code}
+                    {c.code}
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
-                  <h2 className="font-display font-extrabold text-base sm:text-lg leading-snug">
+                <div className="space-y-1">
+                  <p className="font-mono-num text-[11px] font-extrabold text-amber-500">{c.code}</p>
+                  <h2 className="font-display font-extrabold text-base leading-snug">
                     {c.name}
                   </h2>
-                  <p className="text-xs text-zinc-400">{c.tagline}</p>
+                  <p className="text-xs text-zinc-400 pt-0.5">{c.tagline}</p>
                 </div>
 
                 <div className="pt-2 border-t border-zinc-500/15 flex items-center justify-between text-[11px] font-mono-num">
-                  <span className="text-zinc-400">{c.hasGst ? c.gst : c.badge}</span>
+                  <span className="text-zinc-400">{c.hasGst ? `GST: ${c.gst}` : c.badge}</span>
                   {active && (
                     <span className="flex items-center gap-1 text-emerald-500 font-bold">
                       <CheckCircle2 className="w-4 h-4" /> Selected
@@ -273,13 +262,12 @@ export default function LoginGate({
           })}
         </div>
 
-        {/* FLOATING MASTER PIN VAULT */}
         <div className={`max-w-md mx-auto rounded-3xl border p-6 sm:p-7 space-y-5 ${glassCard}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
               <Building2 className="w-4 h-4 text-amber-500" />
               <span className="text-xs font-bold">
-                Entering: <strong className="text-amber-500">{activeCompanyObj.shortName}</strong>
+                Entering: <strong className="text-amber-500">{activeCompanyObj.name}</strong>
               </span>
             </div>
             <span className="text-[10px] font-mono-num font-bold text-zinc-400 flex items-center gap-1">
@@ -379,7 +367,7 @@ export default function LoginGate({
 
       <p className="text-center text-[11px] text-zinc-500 flex items-center justify-center gap-1.5">
         <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-        <span>DRILLTRACK Enterprise Suite • Sole Authority: Pratham Patel</span>
+        <span>DRILLTRACK • Sole Authority: Pratham Patel</span>
       </p>
     </div>
   );
