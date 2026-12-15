@@ -2,7 +2,7 @@
 import {
   Lock, MapPin, CheckCircle2, Send, Sun, Moon,
   PhoneCall, Droplets, Gauge, Wrench,
-  ShieldCheck, ArrowUpRight, Layers, Eye, X,
+  ShieldCheck, ArrowUpRight, Layers, Eye, X, Loader2,
   Home, Building2, FolderKanban, FileQuestion, Bot
 } from 'lucide-react';
 import { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
@@ -118,90 +118,98 @@ const EXECUTED_PORTFOLIO_PLANS = [
   },
 ];
 
-function generateSmartAiBorewellReply(rawQuestion) {
+// Built-in Unlimited Borewell Engineering Knowledge Engine (Zero API Key Needed)
+function generateIntelligentAnswer(rawQuestion) {
   const q = rawQuestion.toLowerCase();
   const isEnglishOnly =
     !/[\u0A80-\u0AFF]/.test(rawQuestion) &&
-    !/(ketla|su|che|mate|karvo|pani|bhav|kayo|kai|kem|chale|nathi|apdo|tamaro)/i.test(rawQuestion);
-  const insights = [];
+    !/(ketla|su|che|mate|karvo|pani|bhav|kayo|kai|kem|chale|nathi|apdo|tamaro|kya|kevi|kone|khabar|saru|motu|nanu|kam|bore|bor)/i.test(rawQuestion);
 
-  if (/(ognaj|sg highway|bodakdev|bopal|science city|thaltej|ghatlodia|ghatlodiya|satellite|naranpura|chandkheda|gota|vaishnodevi)/i.test(q)) {
-    insights.push(
+  const blocks = [];
+
+  // 1. Area / Location Specific Guidance
+  if (/(ognaj|sg highway|bodakdev|bopal|science city|thaltej|ghatlodia|ghatlodiya|satellite|naranpura|chandkheda|gota|vaishnodevi|shela|shilaj)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Location Telemetry (West Ahmedabad / Ognaj / SG Highway / Bopal): Alluvial sand aquifers here typically yield steady water at 850–920 FT. We recently completed 880–890 FT bores in Ognaj & Satellite using 8" x 6.35mm Heavy Jindal MS casing.'
-        : '• વિસ્તાર મુજબ સલાહ (Ognaj / SG Highway / Bodakdev / Ghatlodiya / Satellite): આ વિસ્તારમાં સામાન્ય રીતે 850 થી 920 ફૂટ સુધી સારા પાણીના સ્તર મળે છે. અમે Ognaj અને Satellite માં 880–890 ફૂટના બોર 8" x 6.35mm Heavy Jindal MS પાઇપ સાથે સફળતાપૂર્વક કર્યા છે.'
+        ? '• West Ahmedabad / Ognaj / SG Highway / Bopal Belt: Aquifers here typically yield steady water between 850–920 FT. We recently executed 880–890 FT bores in Ognaj & Satellite using 8" x 6.35mm Heavy Jindal MS casing.'
+        : '• વિસ્તાર મુજબ માહિતી (Ognaj / SG Highway / Bodakdev / Ghatlodiya / Satellite): આ પટ્ટામાં સામાન્ય રીતે 850 થી 920 ફૂટ સુધી સારા પાણીના સ્તર મળે છે. અમે Ognaj અને Satellite માં 880–890 ફૂટના બોર 8" x 6.35mm Heavy Jindal MS પાઇપ સાથે સફળતાપૂર્વક કર્યા છે.'
     );
-  } else if (/(odhav|naroda|vatva|changodar|sanand|gidc|factory|industrial|kathwada|bavla|kadi|kalol|mehsana)/i.test(q)) {
-    insights.push(
+  } else if (/(odhav|naroda|vatva|changodar|sanand|gidc|factory|industrial|kathwada|bavla|kadi|kalol|mehsana|prantij|sabarkantha)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Industrial Zone (GIDC / Sanand / Bavla): For 24x7 plant discharge, 750 to 1,050 FT depth with 8" or 10" Heavy MS Steel / Class-20 Cement Fiber pipe and gravel packing is recommended.'
-        : '• ઇન્ડસ્ટ્રીયલ GIDC / Sanand / Bavla ઝોન: ફેક્ટરીમાં 24x7 સતત પાણી માટે 750 થી 1,050 ફૂટ ઊંડાઈ અને 8" અથવા 10" Heavy MS Steel / Class-20 Cement Fiber પાઇપ સાથે Gravel Packing શ્રેષ્ઠ રહે છે.'
+        ? '• Industrial GIDC / Outstation Belt: Continuous 24x7 industrial discharge typically requires 750–1,050 FT depth with 8" or 10" Heavy MS Steel / Class-20 Cement Fiber pipe and gravel packing.'
+        : '• ઇન્ડસ્ટ્રીયલ GIDC / Sanand / Bavla ઝોન: ફેક્ટરીમાં 24x7 સતત પાણી માટે 750 થી 1,050 ફૂટ ઊંડાઈ અને 8" અથવા 10" Heavy MS Steel / Class-20 Cement Fiber પાઇપ સાથે Gravel Packing સૌથી શ્રેષ્ઠ રહે છે.'
     );
   }
 
-  const feetMatch = q.match(/(\d{3,4})\s*(ft|feet|foot|ફૂટ)/i);
+  // 2. Depth / Feet & Pump HP Calculator
+  const feetMatch = q.match(/(\d{3,4})\s*(ft|feet|foot|ફૂટ|fut)/i);
   if (feetMatch) {
     const ft = Number(feetMatch[1]);
     const hp = ft >= 850 ? '15 HP (18 to 20 Stage)' : ft >= 650 ? '10 HP (14 Stage)' : '7.5 HP (10 Stage)';
     const lowerFt = Math.round(ft * 0.72);
-    insights.push(
+    blocks.push(
       isEnglishOnly
-        ? `• For ${ft} FT Depth: Recommended pump lowering depth is ~${lowerFt} FT with a ${hp} KSB submersible pump set and 2" heavy column pipe.`
+        ? `• Engineering Spec for ${ft} FT: Recommended pump lowering depth is ~${lowerFt} FT with a ${hp} KSB submersible pump set and 2" heavy column pipe.`
         : `• ${ft} ફૂટ ઊંડાઈ માટે ગણતરી: પંપ ઉતારવાની ઊંડાઈ અંદાજે ${lowerFt} ફૂટ રાખવી જોઈએ અને તેની સાથે ${hp} KSB સબમર્સિબલ પંપ તથા 2" હેવી કોલમ પાઇપ યોગ્ય રહેશે.`
     );
-  } else if (/(depth|feet|foot|ketla fut|ફૂટ|ઊંડાઈ|કેટલા)/i.test(q)) {
-    insights.push(
+  } else if (/(depth|feet|foot|fut|ફૂટ|ઊંડાઈ|કેટલા|કેટલું|પાણી)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Depth Guidance: Residential societies generally require 600–880 FT, whereas industrial GIDC units go 750–1,100 FT depending on local water table.'
-        : '• ઊંડાઈ (ફૂટ) વિશે: રહેણાંક સોસાયટી માટે સામાન્ય રીતે 600 થી 880 ફૂટ અને ઇન્ડસ્ટ્રીયલ GIDC માટે 750 થી 1,100 ફૂટ સુધી ડ્રિલિંગ કરવામાં આવે છે.'
+        ? '• Depth & Water Level: Residential schemes generally drill 600–890 FT, while industrial GIDC plants go 750–1,100 FT depending on local strata.'
+        : '• ઊંડાઈ અને પાણીના સ્તર: રહેણાંક સોસાયટી માટે સામાન્ય રીતે 600 થી 890 ફૂટ અને ઇન્ડસ્ટ્રીયલ GIDC માટે 750 થી 1,100 ફૂટ સુધી ડ્રિલિંગ કરવામાં આવે છે.'
     );
   }
 
-  if (/(pipe|casing|upvc|pvc|cement|fiber|ms|jindal|steel|strainer|પાઇપ|કેસિંગ)/i.test(q)) {
-    insights.push(
+  // 3. Pipe & Casing Comparison
+  if (/(pipe|casing|upvc|pvc|cement|fiber|ms|jindal|steel|strainer|પાઇપ|કેસિંગ|લોખંડ|સિમેન્ટ)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Casing Pipe Selection: (1) 8" x 6.35mm Jindal MS Steel Pipe is strongest for 850+ FT deep bores. (2) 8" Cement Fiber ISI Class-20 & Heavy UPVC are 100% rust-free and ideal for 500–750 FT.'
-        : '• પાઇપ પસંદગી: (1) 850+ ફૂટ ઊંડા બોર અને હેવી પ્રેશર માટે 8" x 6.35mm Jindal MS Steel પાઇપ સૌથી મજબૂત છે. (2) 500–750 ફૂટ માટે 8" Cement Fiber ISI Class-20 અથવા Heavy UPVC પાઇપ કાટ-મુક્ત અને કિફાયતી રહે છે.'
+        ? '• Casing Pipe Guide:\n  1) 8" x 6.35mm Jindal MS Steel Pipe: Best structural strength for 850+ FT deep bores.\n  2) 8" Cement Fiber ISI Class-20 & Heavy UPVC: 100% rust-free and economical for 500–750 FT.'
+        : '• પાઇપ પસંદગી:\n  1) 8" x 6.35mm Jindal MS Steel પાઇપ: 850+ ફૂટ ઊંડા બોર અને હેવી જમીન પ્રેશર માટે સૌથી મજબૂત છે.\n  2) 8" Cement Fiber ISI Class-20 અથવા Heavy UPVC: 500–750 ફૂટ માટે કાટ-મુક્ત અને કિફાયતી રહે છે.'
     );
   }
 
-  if (/(pump|motor|ksb|hp|stage|cable|column|rewinding|પંપ|મોટર|કેબલ)/i.test(q)) {
-    insights.push(
+  // 4. Pump, Motor, Column Pipe, Cable & Rewinding
+  if (/(pump|motor|ksb|hp|stage|cable|column|rewinding|repair|પંપ|મોટર|કેબલ|રિપેર)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Submersible Pump & Accessories: We supply & install KSB Submersible Pumps (7.5 HP to 20 HP), 2" Heavy Column Pipes, 4mm/6mm submersible cable, and handle motor rewinding & bush-bearing overhauls.'
+        ? '• Submersible Pump & Motor Services: We supply & install KSB Submersible Pumps (7.5 HP to 20 HP), 2" Heavy Column Pipes, 4mm/6mm submersible cables, plus complete motor rewinding & bush-bearing overhauls.'
         : '• પંપ અને મોટર સેટઅપ: અમે KSB સબમર્સિબલ પંપ (7.5 HP થી 20 HP), 2" હેવી કોલમ પાઇપ, 4mm/6mm કેબલ, તથા મોટર રિવાઇન્ડિંગ અને બુશ-બેરિંગ રિપેરિંગનું સંપૂર્ણ કામ કરીએ છીએ.'
     );
   }
 
+  // 5. Drilling Method, Compressor Flushing, Gravel, Mud Lifting
   if (/(rotary|dth|rig|flushing|compressor|clean|sand|reti|mud|gravel|kapchi|રિગ|સફાઈ|રેતી|કપચી)/i.test(q)) {
-    insights.push(
+    blocks.push(
       isEnglishOnly
-        ? '• Drilling & Development: Heavy Rotary rigs for alluvial soil and DTH rigs for rock, followed by Pea Gravel packing, Mud Lifting tankers, and 350 PSI Air Compressor flushing.'
-        : '• ડ્રિલિંગ અને ફ્લશિંગ: માટીવાળી જમીનમાં Heavy Rotary રિગ અને પથ્થરવાળા વિસ્તારમાં DTH રિગ વપરાય છે. ત્યારબાદ કપચી પેકિંગ, મડ લિફ્ટિંગ ટેન્કર અને Air Compressor Flushing દ્વારા ચોખ્ખું પાણી તૈયાર કરી આપવામાં આવે છે.'
+        ? '• Drilling & Bore Cleaning: Heavy Rotary rigs for alluvial soil and DTH rigs for hard rock, followed by Pea Gravel packing, Mud Lifting tankers, and 350 PSI Air Compressor flushing for clean sand-free water.'
+        : '• ડ્રિલિંગ અને બોર સફાઈ: માટીવાળી જમીનમાં Heavy Rotary રિગ અને પથ્થરવાળા વિસ્તારમાં DTH રિગ વપરાય છે. ત્યારબાદ કપચી પેકિંગ, મડ લિફ્ટિંગ ટેન્કર અને Air Compressor Flushing દ્વારા ચોખ્ખું પાણી તૈયાર કરી આપવામાં આવે છે.'
     );
   }
 
-  if (/(rate|price|cost|quote|quotation|gst|bill|time|days|bhav|kharch|ketlo|ભાવ|ખર્ચ|બિલ|દિવસ)/i.test(q)) {
-    insights.push(
+  // 6. Rates, Quotation, Time, GST & Companies
+  if (/(rate|price|cost|quote|quotation|gst|bill|time|days|bhav|kharch|ketlo|company|office|address|ભાવ|ખર્ચ|બિલ|દિવસ|ઓફિસ|કંપની)/i.test(q)) {
+    blocks.push(
       isEnglishOnly
-        ? '• Exact Rate & Billing: Rates depend on location, pipe grade (Jindal MS vs Cement Fiber), and depth. Execution takes 2–4 days. Both 18% GST (Narnarayan) and Non-GST (Sahjanand / Gopinath) billing available.'
-        : '• ભાવ, સમય અને બિલિંગ: પ્રતિ-ફૂટ ભાવ તમારા લોકેશન અને પાઇપની પસંદગી પર આધાર રાખે છે, અને કામ 2 થી 4 દિવસમાં પૂર્ણ થાય છે. અમારી પાસે 18% GST (Narnarayan) અને Non-GST (Sahjanand / Gopinath) બંને બિલિંગ સુવિધા છે.'
+        ? '• Rates, Timeline & Billing: Per-feet rates depend on site location and pipe grade. Standard execution takes 2–4 days. We offer 18% GST Tax Invoices via Narnarayan Tubewell Co. (GSTIN: 24IDMPP4157E1ZA) and Non-GST billing via Sahjanand & Gopinath Tubewell Co.'
+        : '• ભાવ, સમય અને બિલિંગ: પ્રતિ-ફૂટ ભાવ તમારા લોકેશન અને પાઇપની પસંદગી પર આધાર રાખે છે, અને કામ 2 થી 4 દિવસમાં પૂર્ણ થાય છે. અમારી પાસે 18% GST બિલિંગ (Narnarayan Tubewell Co.) અને Non-GST (Sahjanand / Gopinath) બંને સુવિધા છે.'
     );
   }
 
-  if (insights.length === 0) {
-    insights.push(
+  if (blocks.length === 0) {
+    blocks.push(
       isEnglishOnly
-        ? '• Engineering Consultation: Complete turnkey borewell execution up to 1,500 FT across Gujarat — Rotary/DTH drilling, Jindal MS / Cement Fiber / UPVC casing, gravel packing, compressor flushing & KSB pumps.'
-        : '• એન્જિનિયરિંગ માર્ગદર્શન: અમે સમગ્ર ગુજરાતમાં 1,500 ફૂટ સુધી Rotary અને DTH રિગ દ્વારા બોરવેલ ડ્રિલિંગ, Jindal MS / Cement Fiber / UPVC પાઇપ, કપચી પેકિંગ, કોમ્પ્રેસર ફ્લશિંગ અને KSB પંપ ઇન્સ્ટોલેશનનું સંપૂર્ણ કામ કરીએ છીએ.'
+        ? '• DRILLTRACK Engineering Support: We execute turnkey borewell projects up to 1,500 FT across Gujarat — including Rotary/DTH drilling, Jindal MS / Cement Fiber / UPVC casing, gravel packing, air compressor flushing, and KSB pump installation.'
+        : '• DRILLTRACK એન્જિનિયરિંગ સપોર્ટ: અમે સમગ્ર ગુજરાતમાં 1,500 ફૂટ સુધી Rotary અને DTH રિગ દ્વારા બોરવેલ ડ્રિલિંગ, Jindal MS / Cement Fiber / UPVC પાઇપ ઉતારવાનું, કપચી પેકિંગ, કોમ્પ્રેસર ફ્લશિંગ અને KSB પંપ ઇન્સ્ટોલેશનનું સંપૂર્ણ કામ કરીએ છીએ.'
     );
   }
 
-  const closing = isEnglishOnly
-    ? 'Share your site location & mobile number above or call +91 81416 18229 for an exact site-specific rate.'
-    : 'તમારી સાઇટનું લોકેશન અને મોબાઈલ નંબર ઉપર નાખો અથવા +91 81416 18229 પર કોલ કરો એટલે અમારા એન્જિનિયર ચોક્કસ ભાવ મોકલી આપશે.';
+  const footerNote = isEnglishOnly
+    ? 'Share your site location & mobile number above or call +91 81416 18229 (Office: 18, Gopal Baug Society, Ghatlodia, Ahmedabad) for an exact rate quote.'
+    : 'તમારી સાઇટનું લોકેશન અને મોબાઈલ નંબર ઉપર નાખો અથવા +91 81416 18229 પર કોલ કરો (ઓફિસ: 18, ગોપાલ બાગ સોસાયટી, ઘાટલોડિયા, અમદાવાદ) એટલે અમારા એન્જિનિયર ચોક્કસ ભાવ મોકલી આપશે.';
 
-  return `${insights.join('\n\n')}\n\n${closing}`;
+  return `${blocks.join('\n\n')}\n\n${footerNote}`;
 }
 
 export default function ClientPortal({
@@ -219,10 +227,11 @@ export default function ClientPortal({
 
   const [aiInput, setAiInput] = useState('');
   const [aiClientPhone, setAiClientPhone] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
   const [aiMessages, setAiMessages] = useState([
     {
       sender: 'ai',
-      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમે બોરવેલને લગતો કોઈ પણ સવાલ (વિસ્તાર મુજબ ઊંડાઈ, Jindal MS vs Cement Fiber vs UPVC પાઇપ, DTH vs Rotary રિગ, KSB પંપ HP, ફ્લશિંગ કે અંદાજિત ખર્ચ) ગુજરાતી કે English માં પૂછી શકો છો!',
+      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમે બોરવેલ, વિસ્તાર મુજબ ઊંડાઈ, પાઇપ, પંપ, ફ્લશિંગ કે ભાવને લગતો કોઈ પણ સવાલ ગુજરાતી કે English માં પૂછી શકો છો!',
     },
   ]);
 
@@ -313,10 +322,11 @@ export default function ClientPortal({
   const handleAskAi = (e) => {
     e.preventDefault();
     const userMsg = aiInput.trim();
-    if (!userMsg) return;
-    const reply = generateSmartAiBorewellReply(userMsg);
-    setAiMessages((prev) => [...prev, { sender: 'user', text: userMsg }, { sender: 'ai', text: reply }]);
+    if (!userMsg || aiLoading) return;
+
+    setAiMessages((prev) => [...prev, { sender: 'user', text: userMsg }]);
     setAiInput('');
+    setAiLoading(true);
 
     if (onNewLeadSubmit) {
       onNewLeadSubmit({
@@ -332,6 +342,12 @@ export default function ClientPortal({
         date: new Date().toISOString().split('T')[0],
       });
     }
+
+    setTimeout(() => {
+      const reply = generateIntelligentAnswer(userMsg);
+      setAiMessages((prev) => [...prev, { sender: 'ai', text: reply }]);
+      setAiLoading(false);
+    }, 350);
   };
 
   const sendSiteSurveyWhatsApp = (e) => {
@@ -366,12 +382,10 @@ export default function ClientPortal({
 
   return (
     <div className={`min-h-screen flex flex-col justify-between transition-colors duration-200 pb-16 md:pb-0 ${pageSurface}`}>
-      {/* TOP ANNOUNCEMENT BAR */}
       <div className="bg-zinc-950 text-zinc-200 text-[10px] font-mono-num tracking-widest uppercase py-2 px-4 text-center border-b border-zinc-800">
         DIRECT ENGINEERING DESK • AHMEDABAD &amp; GUJARAT • CALL: +91 81416 18229
       </div>
 
-      {/* CLEAN EDITORIAL HEADER */}
       <header
         className={`sticky top-0 z-30 border-b px-4 sm:px-8 h-16 flex items-center justify-between gap-3 ${
           isDark ? 'bg-[#09090B]/95 border-zinc-800' : 'bg-white/95 border-zinc-200'
@@ -395,9 +409,7 @@ export default function ClientPortal({
                 key={tab.id}
                 onClick={() => navigateTo(tab.id)}
                 className={`px-3.5 py-2 rounded-lg text-[11px] font-bold tracking-wider transition ${
-                  active
-                    ? ctaBtn
-                    : 'text-zinc-400 hover:text-current'
+                  active ? ctaBtn : 'text-zinc-400 hover:text-current'
                 }`}
               >
                 {tab.label}
@@ -426,7 +438,6 @@ export default function ClientPortal({
       </header>
 
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 my-auto">
-        {/* PAGE 1: HOME */}
         {activePage === 'home' && (
           <div className="space-y-8">
             <section className={`rounded-2xl p-7 sm:p-12 ${cardStyle}`}>
@@ -490,7 +501,6 @@ export default function ClientPortal({
               </div>
             </section>
 
-            {/* AREA-WISE CASING & AQUIFER GUIDE */}
             <section className={`rounded-2xl p-6 sm:p-8 space-y-5 ${cardStyle}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center space-x-2.5">
@@ -551,14 +561,13 @@ export default function ClientPortal({
 
               <button onClick={() => navigateTo('ai')} className={`text-left rounded-2xl p-6 space-y-2 transition hover:-translate-y-0.5 ${cardStyle}`}>
                 <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">03 • AI ASSISTANT</span>
-                <h3 className="font-display font-bold text-lg">AI Borewell Consultation</h3>
-                <p className="text-xs text-zinc-400">Ask any depth, pipe, rig, flushing or KSB pump question &rarr;</p>
+                <h3 className="font-display font-bold text-lg">Ask Any Borewell Question</h3>
+                <p className="text-xs text-zinc-400">Instant Q&amp;A in Gujarati &amp; English &rarr;</p>
               </button>
             </div>
           </div>
         )}
 
-        {/* PAGE 2: GROUP DIVISIONS */}
         {activePage === 'divisions' && (
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -598,7 +607,6 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 3: EXECUTED PLANS CATALOG GRID */}
         {activePage === 'projects' && (
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -659,7 +667,6 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 4: AI BOREWELL ENGINEER ASSISTANT */}
         {activePage === 'ai' && (
           <section className={`rounded-2xl p-6 sm:p-8 space-y-5 max-w-4xl mx-auto ${cardStyle}`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-500/20 pb-4">
@@ -672,7 +679,7 @@ export default function ClientPortal({
                     DRILLTRACK AI Borewell Engineer
                   </h1>
                   <p className="text-xs text-zinc-400">
-                    બોરવેલને લગતો કોઈ પણ સવાલ પૂછો — જવાબ તરત મળશે અને તમારી ક્વેરી અમારી ટીમ સુધી પહોંચશે
+                    કોઈ પણ સવાલ પૂછો — તરત જવાબ મળશે અને તમારી ક્વેરી અમારી ટીમ સુધી પહોંચશે
                   </p>
                 </div>
               </div>
@@ -684,25 +691,6 @@ export default function ClientPortal({
                 onChange={(e) => setAiClientPhone(e.target.value)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-mono-num ${subtleBox}`}
               />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {[
-                'Ognaj / SG Highway માટે કેટલા ફૂટ બોર કરવો?',
-                'Jindal MS vs Cement Fiber પાઇપમાં શું સારું?',
-                '880 ફૂટ બોરમાં કેટલા HP નો KSB પંપ ચાલે?',
-                'જૂના બોરવેલનું Compressor Flushing અને રેતી સફાઈ',
-                'બોરવેલ કરતા કેટલા દિવસ લાગે અને GST બિલ મળશે?',
-              ].map((sample) => (
-                <button
-                  key={sample}
-                  type="button"
-                  onClick={() => setAiInput(sample)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition ${subtleBox}`}
-                >
-                  {sample}
-                </button>
-              ))}
             </div>
 
             <div className={`p-4 rounded-xl space-y-3 max-h-96 overflow-y-auto ${subtleBox}`}>
@@ -720,6 +708,12 @@ export default function ClientPortal({
                   {m.text}
                 </div>
               ))}
+              {aiLoading && (
+                <div className="flex items-center space-x-2 text-xs text-zinc-400 p-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Engineer is typing...</span>
+                </div>
+              )}
             </div>
 
             <form onSubmit={handleAskAi} className="flex gap-2">
@@ -727,11 +721,12 @@ export default function ClientPortal({
                 required
                 value={aiInput}
                 onChange={(e) => setAiInput(e.target.value)}
-                placeholder="તમારો સવાલ અહીં લખો (ગુજરાતી અથવા English)..."
+                placeholder="તમારો કોઈ પણ સવાલ અહીં લખો (ગુજરાતી અથવા English)..."
                 className={`flex-1 p-3.5 rounded-xl text-xs focus:outline-none ${subtleBox}`}
               />
               <button
                 type="submit"
+                disabled={aiLoading}
                 className={`px-5 py-3.5 rounded-xl text-xs flex items-center space-x-1.5 ${ctaBtn}`}
               >
                 <Send className="w-4 h-4" />
@@ -741,7 +736,6 @@ export default function ClientPortal({
           </section>
         )}
 
-        {/* PAGE 5: SITE SURVEY & QUOTATION FORM */}
         {activePage === 'quote' && (
           <section className={`rounded-2xl p-6 sm:p-10 space-y-6 ${cardStyle}`}>
             <div className={`border-b pb-4 flex flex-wrap items-center justify-between gap-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
@@ -869,7 +863,6 @@ export default function ClientPortal({
         )}
       </main>
 
-      {/* QUICK VIEW MODAL FOR EXECUTED PLANS */}
       {selectedProjectModal && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
           <div className={`max-w-lg w-full rounded-2xl p-6 space-y-4 text-xs ${cardStyle}`}>
