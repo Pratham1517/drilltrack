@@ -1,9 +1,8 @@
 ﻿import React, { useState } from 'react';
 import {
   Lock, ArrowRight, Sun, Moon, KeyRound, CheckCircle2,
-  ArrowLeft, ShieldCheck, Building2
+  ArrowLeft, ShieldCheck, Building2, HardHat
 } from 'lucide-react';
-
 export const COMPANIES = [
   {
     code: 'NTC',
@@ -36,7 +35,6 @@ export const COMPANIES = [
     tagline: 'Heavy Rig & Field Tube Well Operations',
   },
 ];
-
 export function BrandLogo({ size = 'md' }) {
   const dim =
     size === 'sm'
@@ -44,7 +42,6 @@ export function BrandLogo({ size = 'md' }) {
       : size === 'lg'
       ? 'w-14 h-14 rounded-2xl p-1.5'
       : 'w-11 h-11 rounded-xl p-1.5';
-
   return (
     <div className={`${dim} bg-[#121214] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-lg`}>
       <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
@@ -78,7 +75,6 @@ export function BrandLogo({ size = 'md' }) {
     </div>
   );
 }
-
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
   const dim =
     size === 'sm'
@@ -86,7 +82,6 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
       : size === 'lg'
       ? 'w-12 h-12 rounded-2xl'
       : 'w-10 h-10 rounded-xl';
-
   if (code === 'NTC') {
     return (
       <div className={`${dim} bg-[#141417] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-sm`}>
@@ -97,7 +92,6 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
       </div>
     );
   }
-
   if (code === 'STC') {
     return (
       <div className={`${dim} bg-[#0F1E1A] border border-emerald-500/50 flex items-center justify-center shrink-0 shadow-sm`}>
@@ -113,7 +107,6 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
       </div>
     );
   }
-
   return (
     <div className={`${dim} bg-[#18181B] border border-zinc-500/50 flex items-center justify-center shrink-0 shadow-sm`}>
       <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
@@ -129,36 +122,44 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
     </div>
   );
 }
-
 export default function LoginGate({
   onLoginSuccess,
   onBackToClientPortal,
   isDark,
   toggleTheme,
   savedPin,
+  staffPin = '2222',
   setSavedPin,
 }) {
   const [selectedCorp, setSelectedCorp] = useState('NTC');
+  const [roleMode, setRoleMode] = useState('OWNER');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [showReset, setShowReset] = useState(false);
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [resetSuccess, setResetSuccess] = useState('');
-
   const activeCompanyObj = COMPANIES.find((c) => c.code === selectedCorp) || COMPANIES[0];
-
   const handleUnlock = (e) => {
     e.preventDefault();
-    if (pin === savedPin) {
-      setError('');
-      onLoginSuccess(selectedCorp);
+    if (roleMode === 'OWNER') {
+      if (pin === savedPin) {
+        setError('');
+        onLoginSuccess(selectedCorp, 'OWNER');
+      } else {
+        setError('Invalid Owner PIN. Restricted to Pratham Patel.');
+        setPin('');
+      }
     } else {
-      setError('Invalid Master PIN. Access restricted to Pratham Patel.');
-      setPin('');
+      if (pin === staffPin || pin === savedPin) {
+        setError('');
+        onLoginSuccess(selectedCorp, 'SUPERVISOR');
+      } else {
+        setError('Invalid Site Supervisor PIN (Default: 2222).');
+        setPin('');
+      }
     }
   };
-
   const handleChangePin = (e) => {
     e.preventDefault();
     if (!/^\d{4}$/.test(newPin)) {
@@ -179,7 +180,6 @@ export default function LoginGate({
       setResetSuccess('');
     }, 1200);
   };
-
   const pageSurface = isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900';
   const glassCard = isDark
     ? 'bg-[#131418]/95 border-zinc-800 shadow-2xl'
@@ -187,7 +187,6 @@ export default function LoginGate({
   const inputSurface = isDark
     ? 'bg-[#09090B] border-zinc-800 text-white focus:border-[#C59B27]'
     : 'bg-[#F5F2EC] border-stone-300 text-zinc-900 focus:border-zinc-900';
-
   return (
     <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-8 transition-colors duration-200 ${pageSurface}`}>
       <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
@@ -202,7 +201,6 @@ export default function LoginGate({
         ) : (
           <div />
         )}
-
         <button
           onClick={toggleTheme}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition ${glassCard}`}
@@ -211,7 +209,6 @@ export default function LoginGate({
           <span>{isDark ? 'Daylight Stone' : 'Obsidian Dark'}</span>
         </button>
       </div>
-
       <div className="max-w-5xl w-full mx-auto my-auto py-8 space-y-8">
         <div className="text-center space-y-3">
           <div className={`inline-flex items-center space-x-3 px-4 py-2 rounded-xl border ${glassCard}`}>
@@ -224,10 +221,9 @@ export default function LoginGate({
             Choose Division Workspace
           </h1>
           <p className={`text-xs sm:text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-            Select your operating company below to open its dedicated dashboard, billing &amp; ledger
+            Select your operating company &amp; role below to open dedicated ERP or Site Supervisor console
           </p>
         </div>
-
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {COMPANIES.map((c) => {
             const active = selectedCorp === c.code;
@@ -248,7 +244,6 @@ export default function LoginGate({
                     {c.code}
                   </span>
                 </div>
-
                 <div className="space-y-1">
                   <p className="font-mono-num text-[11px] font-extrabold text-[#B88E28]">{c.code}</p>
                   <h2 className="font-display font-extrabold text-base leading-snug">
@@ -256,7 +251,6 @@ export default function LoginGate({
                   </h2>
                   <p className={`text-xs pt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{c.tagline}</p>
                 </div>
-
                 <div className="pt-2 border-t border-zinc-500/20 flex items-center justify-between text-[11px] font-mono-num">
                   <span className={isDark ? 'text-zinc-400' : 'text-zinc-600'}>{c.hasGst ? `GST: ${c.gst}` : c.badge}</span>
                   {active && (
@@ -269,37 +263,70 @@ export default function LoginGate({
             );
           })}
         </div>
-
         <div className={`max-w-md mx-auto rounded-2xl border p-6 sm:p-7 space-y-5 ${glassCard}`}>
+          {/* ROLE SELECTOR: OWNER VS SITE SUPERVISOR */}
+          <div className={`grid grid-cols-2 gap-1.5 p-1.5 rounded-xl border ${inputSurface}`}>
+            <button
+              type="button"
+              onClick={() => {
+                setRoleMode('OWNER');
+                setError('');
+              }}
+              className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                roleMode === 'OWNER'
+                  ? 'bg-[#121214] text-[#F5DC8B] border border-[#C59B27]/50 shadow-sm'
+                  : 'text-zinc-400'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Owner Full ERP</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRoleMode('SUPERVISOR');
+                setError('');
+              }}
+              className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                roleMode === 'SUPERVISOR'
+                  ? 'bg-[#121214] text-[#F5DC8B] border border-[#C59B27]/50 shadow-sm'
+                  : 'text-zinc-400'
+              }`}
+            >
+              <HardHat className="w-3.5 h-3.5" />
+              <span>Site Supervisor</span>
+            </button>
+          </div>
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2.5">
+            <div className="flex items-center space-x-2">
               <Building2 className="w-4 h-4 text-[#B88E28]" />
               <span className="text-xs font-bold">
-                Entering: <strong className="text-[#B88E28]">{activeCompanyObj.shortName}</strong>
+                Division: <strong className="text-[#B88E28]">{activeCompanyObj.shortName}</strong>
               </span>
             </div>
-            <span className="text-[10px] font-mono-num font-bold text-zinc-400 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Pratham Patel
+            <span className="text-[10px] font-mono-num text-zinc-400">
+              {roleMode === 'OWNER' ? 'Full Access' : 'Stock & Challan Only'}
             </span>
           </div>
-
           {!showReset ? (
             <form onSubmit={handleUnlock} className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                    4-Digit Master PIN
+                    {roleMode === 'OWNER' ? '4-Digit Owner Master PIN' : '4-Digit Supervisor PIN (2222)'}
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowReset(true);
-                      setError('');
-                    }}
-                    className="text-[11px] font-semibold text-[#B88E28] hover:underline flex items-center gap-1"
-                  >
-                    <KeyRound className="w-3 h-3" /> Change PIN
-                  </button>
+                  {roleMode === 'OWNER' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowReset(true);
+                        setError('');
+                      }}
+                      className="text-[11px] font-semibold text-[#B88E28] hover:underline flex items-center gap-1"
+                    >
+                      <KeyRound className="w-3 h-3" /> Change PIN
+                    </button>
+                  )}
                 </div>
                 <input
                   type="password"
@@ -312,15 +339,17 @@ export default function LoginGate({
                   className={`w-full border rounded-xl px-4 py-3.5 text-center text-2xl tracking-[0.65em] font-mono-num focus:outline-none ${inputSurface}`}
                 />
               </div>
-
               {error && <p className="text-xs font-semibold text-rose-500 text-center">{error}</p>}
-
               <button
                 type="submit"
                 className="w-full py-4 rounded-xl font-extrabold text-sm flex items-center justify-center space-x-2 transition shadow-md bg-[#121214] hover:bg-zinc-800 text-[#F5DC8B] border border-[#C59B27]/50"
               >
                 <Lock className="w-4 h-4" />
-                <span>Launch {activeCompanyObj.shortName} Workspace</span>
+                <span>
+                  {roleMode === 'OWNER'
+                    ? `Launch ${activeCompanyObj.shortName} ERP`
+                    : `Open ${activeCompanyObj.shortName} Site Console`}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -370,7 +399,6 @@ export default function LoginGate({
           )}
         </div>
       </div>
-
       <p className="text-center text-[11px] text-zinc-500">
         DRILLTRACK • Sole Authority: Pratham Patel
       </p>
