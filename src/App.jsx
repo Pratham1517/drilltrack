@@ -5,7 +5,7 @@ import {
   Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
   Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt,
   Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity,
-  Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck
+  Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList
 } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
@@ -22,6 +22,7 @@ const DEFAULT_BANK_DETAILS = {
     upiId: '8141618229.1@hdfc',
     phone: '+91 81416 18229',
     address: '18, Gopal Baug Society, Nilkanth Mahadev Road, Nr. Madhuvrund, Ghatlodia, Ahmedabad, Gujarat - 380061',
+    signatory: 'Pratham Patel',
   },
   STC: {
     accountName: 'SAHJANAND TUBEWELL COMPANY',
@@ -30,8 +31,9 @@ const DEFAULT_BANK_DETAILS = {
     accountNo: '50200097056080',
     ifsc: 'HDFC0007445',
     upiId: '6353045610@hdfc',
-    phone: '+91 63530 45610',
-    address: 'Ghatlodia, Ahmedabad, Gujarat - 380061',
+    phone: '+91 63530 45610 / 92272 00334',
+    address: '18, Gopal Baug Society, Near Madhuvrund Society, Ghatlodiya, Ahmedabad - 380061',
+    signatory: 'NAGARBHAI PATEL',
   },
   GTC: {
     accountName: 'GOPINATH TUBEWELL COMPANY',
@@ -40,12 +42,14 @@ const DEFAULT_BANK_DETAILS = {
     accountNo: '10287619495',
     ifsc: 'IDFB0040335',
     upiId: 'gopinathtubewellcomp@idfcbank',
-    phone: '+91 81416 18229',
-    address: 'Ghatlodia, Ahmedabad, Gujarat - 380061',
+    phone: '+91 63530 45610 / 92272 00334',
+    address: '18, Gopal Baug Society, Near Madhuvrund Society, Ghatlodiya, Ahmedabad - 380061',
+    signatory: 'CHIRAGKUMAR PATEL',
   },
 };
 
 const INITIAL_DOCS = [
+  // NARNARAYAN TUBEWELL COMPANY (NTC) - 6 REAL INVOICES
   {
     id: 1710000006,
     corp: 'NTC',
@@ -54,6 +58,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/006',
     chopdaPage: 'Page 06',
     partyName: 'EXCEL LIFE SPACE REDEVELOPMENT LLP',
+    partyGst: '24AAKFE3072G2ZL',
+    poNo: '',
     location: '1001, Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
     phone: '',
     scope: '200 Ft • 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
@@ -83,6 +89,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/005',
     chopdaPage: 'Page 05',
     partyName: 'SHREE HARI STONE',
+    partyGst: '24AEBFS9297L1ZB',
+    poNo: '',
     location: 'Pundra, Prantij, Sabarkantha',
     phone: '',
     scope: '10HP KSB Pump Motor Rewinding & Labour',
@@ -109,6 +117,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/004',
     chopdaPage: 'Page 04',
     partyName: 'PARMESHWAR ENGINEERING',
+    partyGst: '24ABOPP7056L1Z1',
+    poNo: '',
     location: 'Pragatinagar, Naranpura, Ahmedabad',
     phone: '',
     scope: 'Gravel Packing Labour',
@@ -134,6 +144,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/003',
     chopdaPage: 'Page 03',
     partyName: 'SIDDHI LAND SPACE - SANTORINI WHITE',
+    partyGst: '24AFBFS4091M1ZP',
+    poNo: '',
     location: 'Opp. Star Bazar, Satellite, Ahmedabad',
     phone: '',
     scope: '880 Ft • 8" x 6.35mm JINDAL Pipe (44 Nos)',
@@ -160,6 +172,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/002',
     chopdaPage: 'Page 02',
     partyName: 'SIDDHI LAND SPACE LLP - SANTORINI SKY',
+    partyGst: '24AFNFS1652J1ZQ',
+    poNo: '',
     location: 'Jodhpur Char Rasta, Satellite, Ahmedabad',
     phone: '',
     scope: '15 HP 20 Stage KSB Submersible Pump Set & 2" Column Pipe',
@@ -190,6 +204,8 @@ const INITIAL_DOCS = [
     refNo: '2026-27/001',
     chopdaPage: 'Page 01',
     partyName: 'SHREE SIDDHESHWARI BUILDCON',
+    partyGst: '24AFJFS6241K1ZP',
+    poNo: '',
     location: 'Saundarya Nihar - 2, Ghatlodiya, Ahmedabad',
     phone: '',
     scope: '880 Ft x 2 Nos New Borewell Labour (With Material)',
@@ -207,6 +223,35 @@ const INITIAL_DOCS = [
     ],
     date: '2026-04-08',
   },
+
+  // SAHJANAND TUBEWELL COMPANY (STC) - ALL 6 REAL INVOICES
+  {
+    id: 1720000007,
+    corp: 'STC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'STC/007',
+    chopdaPage: 'Page 07',
+    partyName: 'SIDDHSHILA CO.OP.HO.SOCIETY (JODHPUR)',
+    partyGst: '',
+    poNo: '',
+    location: 'Jodhpur, Ahmedabad',
+    phone: '',
+    scope: '810 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    footage: 810,
+    rate: 618,
+    totalAmount: 576580,
+    receivedAmount: 576580,
+    payments: [{ id: 707, amount: 576580, mode: 'Settled / Paid', refNo: 'STC/007', bankName: 'HDFC', date: '2026-06-08' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" MS New Tubewell Drilling on Labour Basis, Depth: 810 Ft', unit: 'FT', qty: 810, rate: 618 },
+    ],
+    date: '2026-06-08',
+  },
   {
     id: 1720000006,
     corp: 'STC',
@@ -215,6 +260,8 @@ const INITIAL_DOCS = [
     refNo: 'STC/006',
     chopdaPage: 'Page 06',
     partyName: 'ODHAV ESTATE INFRASTRUCTURE DEVELOPMENT LTD',
+    partyGst: '',
+    poNo: '',
     location: 'Odhav, Ahmedabad',
     phone: '',
     scope: '1010 Ft • 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
@@ -222,7 +269,7 @@ const INITIAL_DOCS = [
     rate: 1338,
     totalAmount: 1390380,
     receivedAmount: 1390380,
-    payments: [{ id: 701, amount: 1390380, mode: 'Settled / Paid', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
+    payments: [{ id: 706, amount: 1390380, mode: 'Settled / Paid', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -233,19 +280,198 @@ const INITIAL_DOCS = [
     ],
     date: '2026-04-18',
   },
+  {
+    id: 1720000005,
+    corp: 'STC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'STC/005',
+    chopdaPage: 'Page 05',
+    partyName: 'SHREE SIDDHESHWARI BUILDCON (2 BOR)',
+    partyGst: '',
+    poNo: '',
+    location: 'Ghatlodiya, Ahmedabad',
+    phone: '',
+    scope: '590 Ft (295ft x 2 Bor) • 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
+    footage: 590,
+    rate: 675,
+    totalAmount: 644650,
+    receivedAmount: 644650,
+    payments: [{ id: 705, amount: 644650, mode: 'Settled / Paid', refNo: 'STC/005', bankName: 'HDFC', date: '2026-04-24' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" cement fiber ISI pipe brand 15 Class, Pipe accessories galvanize joint heavy clamp, sankus upper plate, Drilling labour charge', unit: 'Feet', qty: 590, rate: 675 },
+      { id: 2, desc: 'Clay ball (2 Metador)', unit: 'Job', qty: 2, rate: 7500 },
+      { id: 3, desc: 'Airline with compressor, bore cleaning job', unit: 'Job', qty: 2, rate: 25000 },
+      { id: 4, desc: 'Kapchi Packing, Clay Ball, Clay Packing Labour', unit: 'Job', qty: 2, rate: 15000 },
+      { id: 5, desc: 'Mud lifting', unit: 'Tanker', qty: 20, rate: 1500 },
+      { id: 6, desc: 'Kapchi 20mm', unit: 'Ton', qty: 30, rate: 1000 },
+      { id: 7, desc: 'Gravel', unit: 'Ton', qty: 9, rate: 2200 },
+      { id: 8, desc: 'Recharge Screen set 8/16" 1mtr length in LCG', unit: 'Set', qty: 2, rate: 27000 },
+      { id: 9, desc: 'Water Tanker', unit: 'Tanker', qty: 22, rate: 800 },
+    ],
+    date: '2026-04-24',
+  },
+  {
+    id: 1720000004,
+    corp: 'STC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'STC/004',
+    chopdaPage: 'Page 04',
+    partyName: 'SIDDHI LAND SPACE LLP (OGNAJ)',
+    partyGst: '',
+    poNo: '',
+    location: 'Ognaj, Ahmedabad',
+    phone: '',
+    scope: '860 Ft • 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
+    footage: 860,
+    rate: 350,
+    totalAmount: 424200,
+    receivedAmount: 424200,
+    payments: [{ id: 704, amount: 424200, mode: 'Settled / Paid', refNo: 'STC/004', bankName: 'HDFC', date: '2026-02-27' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" ni pipe mate 18" no hole kari pipe utari apvani majuri', unit: 'Feet', qty: 860, rate: 350 },
+      { id: 2, desc: 'Special 8mm Gravel', unit: 'Ton', qty: 22, rate: 2100 },
+      { id: 3, desc: 'Clay Ball (2 Metador)', unit: 'Job', qty: 2, rate: 7500 },
+      { id: 4, desc: 'Pipe welding labour', unit: 'Job', qty: 1, rate: 10000 },
+      { id: 5, desc: 'Gravel, clay ball, mati packing Labour', unit: 'Job', qty: 1, rate: 12000 },
+      { id: 6, desc: 'Air compressor heavy 1200/300 CFM', unit: 'Hour', qty: 2, rate: 15000 },
+      { id: 7, desc: '3" ni Topline utarvani majuri', unit: 'Job', qty: 1, rate: 10000 },
+    ],
+    date: '2026-02-27',
+  },
+  {
+    id: 1720000003,
+    corp: 'STC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'STC/003',
+    chopdaPage: 'Page 03',
+    partyName: 'SANTORINI GREENS, OGNAJ',
+    partyGst: '',
+    poNo: '',
+    location: 'Ognaj, Ahmedabad',
+    phone: '',
+    scope: '3" Topline Compressor Flushing & Pump Motor Re-installation',
+    footage: 0,
+    rate: 20000,
+    totalAmount: 46000,
+    receivedAmount: 46000,
+    payments: [{ id: 703, amount: 46000, mode: 'Settled / Paid', refNo: 'STC/003', bankName: 'HDFC', date: '2026-01-09' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: 'Tamara juna bore ma 3" ni topline utari compressor mari apvani majuri (2 Kalak)', unit: 'Hour', qty: 2, rate: 20000 },
+      { id: 2, desc: 'Tamara juna bore mathi motor pump kadhi-utari api chalu kari apvani majuri', unit: 'Job', qty: 1, rate: 6000 },
+    ],
+    date: '2026-01-09',
+  },
+  {
+    id: 1720000002,
+    corp: 'STC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'STC/002',
+    chopdaPage: 'Page 02',
+    partyName: 'UNITED VENTURES, SOUTH BOPAL',
+    partyGst: '',
+    poNo: '',
+    location: 'South Bopal, Ahmedabad',
+    phone: '',
+    scope: '910 Ft • 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
+    footage: 910,
+    rate: 421,
+    totalAmount: 383110,
+    receivedAmount: 383110,
+    payments: [{ id: 702, amount: 383110, mode: 'Settled / Paid', refNo: 'STC/002', bankName: 'HDFC', date: '2026-01-09' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" ni pipe mate jaruri 18" no hole kari pipe utari, kapchi packing kari clay ball nakhi, mati packing kari, break washing kari complete kari apvani majuri', unit: 'Feet', qty: 910, rate: 421 },
+    ],
+    date: '2026-01-09',
+  },
+
+  // GOPINATH TUBEWELL COMPANY (GTC) - BOTH REAL INVOICES (G1 & G2)
+  {
+    id: 1730000001,
+    corp: 'GTC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'GTC/001',
+    chopdaPage: 'Page 01',
+    partyName: 'SANTORINI WHITE (OGNAJ)',
+    partyGst: '',
+    poNo: '',
+    location: 'Ognaj, Ahmedabad',
+    phone: '',
+    scope: '890 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    footage: 890,
+    rate: 552,
+    totalAmount: 491280,
+    receivedAmount: 491280,
+    payments: [{ id: 801, amount: 491280, mode: 'Settled / Paid', refNo: 'GTC/001', bankName: 'IDFC FIRST', date: '2026-06-25' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" MS New Tubewell Drilling on Labour Basis, Depth: 890 Ft (Only Labour Bill)', unit: 'FT', qty: 890, rate: 552 },
+    ],
+    date: '2026-06-25',
+  },
+  {
+    id: 1730000002,
+    corp: 'GTC',
+    type: 'Invoice',
+    stage: 'PAID IN FULL',
+    refNo: 'GTC/002',
+    chopdaPage: 'Page 02',
+    partyName: 'SIDDHI LAND SPACE LLP (OGNAJ)',
+    partyGst: '',
+    poNo: '',
+    location: 'Ognaj, Ahmedabad',
+    phone: '',
+    scope: '880 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    footage: 880,
+    rate: 482,
+    totalAmount: 424160,
+    receivedAmount: 424160,
+    payments: [{ id: 802, amount: 424160, mode: 'Settled / Paid', refNo: 'GTC/002', bankName: 'IDFC FIRST', date: '2026-08-01' }],
+    materialCost: 0,
+    rigCost: 0,
+    labourCost: 0,
+    withGst: false,
+    boqItems: [
+      { id: 1, desc: '8" MS New Tubewell Drilling on Labour Basis, Depth: 880 Ft (Only Labour Bill)', unit: 'FT', qty: 880, rate: 482 },
+    ],
+    date: '2026-08-01',
+  },
 ];
 
 const INITIAL_RIGS = [
   { id: 'rig-1', name: 'Heavy Rotary Rig Unit-01', type: 'Rotary + DTH (1500 FT)', site: 'Bodakdev, S.G. Highway', status: 'DRILLING LIVE', operator: 'Field Team A' },
-  { id: 'rig-2', name: 'High-Pressure Compressor Unit-02', type: '350 PSI Air Compressor', site: 'Ghatlodia Yard', status: 'STANDBY', operator: 'Field Team B' },
-  { id: 'rig-3', name: 'Support Pipe & Gravel Carrier', type: 'Heavy Logistics Truck', site: 'Ahmedabad Depot', status: 'ACTIVE', operator: 'Logistics' },
+  { id: 'rig-2', name: 'High-Pressure Compressor Unit-02', type: '1200/300 CFM Air Compressor', site: 'Ognaj Site', status: 'ACTIVE', operator: 'Field Team B' },
+  { id: 'rig-3', name: 'Support Pipe & Gravel Carrier', type: 'Heavy Logistics Truck', site: 'Ghatlodia Depot', status: 'STANDBY', operator: 'Logistics' },
 ];
 
 const INITIAL_STOCK = [
   { id: 'stk-1', item: '8" UPVC Heavy ISI Casing Pipe', unit: 'FT', qty: 1200, minAlert: 300 },
   { id: 'stk-2', item: '8" Cement Fiber ISI Class 20 Pipe', unit: 'FT', qty: 800, minAlert: 250 },
   { id: 'stk-3', item: '8" x 6.35mm JINDAL MS Steel Pipe', unit: 'FT', qty: 450, minAlert: 150 },
-  { id: 'stk-4', item: 'Washed Pea Gravel (Filter Media)', unit: 'TON', qty: 35, minAlert: 10 },
+  { id: 'stk-4', item: 'Washed Pea Gravel / Kapchi (Filter)', unit: 'TON', qty: 35, minAlert: 10 },
 ];
 
 const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
@@ -277,16 +503,9 @@ export default function App() {
       return {
         ...DEFAULT_BANK_DETAILS,
         ...parsed,
-        NTC: {
-          ...DEFAULT_BANK_DETAILS.NTC,
-          ...(parsed.NTC || {}),
-          address: parsed.NTC?.address || DEFAULT_BANK_DETAILS.NTC.address,
-        },
-        STC: {
-          ...DEFAULT_BANK_DETAILS.STC,
-          ...(parsed.STC || {}),
-          upiId: parsed.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId,
-        },
+        NTC: { ...DEFAULT_BANK_DETAILS.NTC, ...(parsed.NTC || {}) },
+        STC: { ...DEFAULT_BANK_DETAILS.STC, ...(parsed.STC || {}), upiId: parsed.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId },
+        GTC: { ...DEFAULT_BANK_DETAILS.GTC, ...(parsed.GTC || {}) },
       };
     } catch {
       return DEFAULT_BANK_DETAILS;
@@ -351,11 +570,12 @@ export default function App() {
           stock: parsed.stock || INITIAL_STOCK,
           leads: parsed.leads || [],
           vendors: parsed.vendors || [],
+          challans: parsed.challans || [],
         };
       }
-      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [] };
+      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [], challans: [] };
     } catch {
-      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [] };
+      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [], challans: [] };
     }
   });
 
@@ -373,6 +593,7 @@ export default function App() {
             stock: Array.isArray(data.stock) && data.stock.length > 0 ? data.stock : INITIAL_STOCK,
             leads: Array.isArray(data.leads) ? data.leads : [],
             vendors: Array.isArray(data.vendors) ? data.vendors : [],
+            challans: Array.isArray(data.challans) ? data.challans : [],
           };
           setStore(nextStore);
           localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
@@ -393,16 +614,9 @@ export default function App() {
             const mergedBanks = {
               ...DEFAULT_BANK_DETAILS,
               ...data.bankProfiles,
-              NTC: {
-                ...DEFAULT_BANK_DETAILS.NTC,
-                ...(data.bankProfiles.NTC || {}),
-                address: data.bankProfiles.NTC?.address || DEFAULT_BANK_DETAILS.NTC.address,
-              },
-              STC: {
-                ...DEFAULT_BANK_DETAILS.STC,
-                ...(data.bankProfiles.STC || {}),
-                upiId: data.bankProfiles.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId,
-              },
+              NTC: { ...DEFAULT_BANK_DETAILS.NTC, ...(data.bankProfiles.NTC || {}) },
+              STC: { ...DEFAULT_BANK_DETAILS.STC, ...(data.bankProfiles.STC || {}), upiId: data.bankProfiles.STC?.upiId || DEFAULT_BANK_DETAILS.STC.upiId },
+              GTC: { ...DEFAULT_BANK_DETAILS.GTC, ...(data.bankProfiles.GTC || {}) },
             };
             setBankProfiles(mergedBanks);
             localStorage.setItem('dt_bank_profiles_v1', JSON.stringify(mergedBanks));
@@ -415,6 +629,7 @@ export default function App() {
             stock: store.stock,
             leads: store.leads,
             vendors: store.vendors,
+            challans: store.challans,
             maintenanceMode,
             masterPin: savedPin,
             bankProfiles,
@@ -446,6 +661,7 @@ export default function App() {
         stock: nextStore.stock || INITIAL_STOCK,
         leads: nextStore.leads || [],
         vendors: nextStore.vendors || [],
+        challans: nextStore.challans || [],
         maintenanceMode: nextMaint,
         masterPin: nextPin,
         bankProfiles: nextBanks,
@@ -474,9 +690,11 @@ export default function App() {
   const [form, setForm] = useState({
     docType: 'Invoice',
     partyName: '',
+    partyGst: '',
+    poNo: '',
     location: '',
     phone: '',
-    chopdaPage: 'Page 07',
+    chopdaPage: 'Page 08',
     scope: '8" Cement Fiber ISI Class 20 + Flushing',
     footage: '',
     receivedAmount: '',
@@ -520,6 +738,14 @@ export default function App() {
   });
   const [vendorPayAmt, setVendorPayAmt] = useState('');
 
+  const [challanForm, setChallanForm] = useState({
+    siteName: '',
+    vehicleNo: '',
+    stockId: 'stk-1',
+    qtySent: '',
+    remarks: '',
+  });
+
   const [rigEditForm, setRigEditForm] = useState({ id: '', name: '', site: '', status: 'DRILLING LIVE', operator: '' });
   const [stockEditForm, setStockEditForm] = useState({ id: '', item: '', qty: 0, unit: 'FT' });
   const [bankEditForm, setBankEditForm] = useState(DEFAULT_BANK_DETAILS.NTC);
@@ -562,21 +788,20 @@ export default function App() {
   const corpQuotes = corpDocs.filter((d) => d.type === 'Quotation');
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
   const corpVendors = (store.vendors || []).filter((v) => v.corp === corp);
+  const corpChallans = (store.challans || []).filter((c) => c.corp === corp);
   const allLeads = store.leads || [];
   const rigsList = store.rigs || INITIAL_RIGS;
   const stockList = store.stock || INITIAL_STOCK;
 
   const ui = {
     pageBg: isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900',
-    sidebarBg: isDark ? 'bg-[#121318]/95 backdrop-blur-xl border-zinc-800' : 'bg-white/95 backdrop-blur-xl border-zinc-200',
-    cardBg: isDark ? 'bg-[#15171D]/95 backdrop-blur-xl border border-zinc-800 shadow-lg' : 'bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-sm',
-    innerBoxBg: isDark ? 'bg-[#0C0D10] border border-zinc-800' : 'bg-zinc-50 border border-zinc-200/90',
-    primaryBtn: isDark
-      ? 'bg-zinc-100 hover:bg-white text-zinc-950 font-bold shadow-sm'
-      : 'bg-zinc-900 hover:bg-zinc-800 text-white font-bold shadow-sm',
+    sidebarBg: isDark ? 'bg-[#111216] border-zinc-800' : 'bg-white border-stone-300',
+    cardBg: isDark ? 'bg-[#14151A] border border-zinc-800 shadow-xl' : 'bg-white border border-stone-300/90 shadow-md',
+    innerBoxBg: isDark ? 'bg-[#09090B] border border-zinc-800' : 'bg-[#F5F2EC] border border-stone-300/80',
+    primaryBtn: 'bg-[#121214] hover:bg-zinc-800 text-[#F5DC8B] border border-[#C59B27]/50 font-bold shadow-sm',
     softBadge: isDark
       ? 'bg-zinc-800 text-zinc-200 border border-zinc-700'
-      : 'bg-zinc-100 text-zinc-800 border border-zinc-200',
+      : 'bg-[#F5F2EC] text-zinc-800 border border-stone-300',
   };
 
   const getLinkedExpenseTotal = (docId) =>
@@ -693,6 +918,8 @@ export default function App() {
     setForm({
       docType: type,
       partyName: prefill?.clientName || '',
+      partyGst: '',
+      poNo: '',
       location: prefill?.clientSite || '',
       phone: prefill?.clientPhone || '',
       chopdaPage: `Page ${String(corpDocs.length + 1).padStart(2, '0')}`,
@@ -719,6 +946,8 @@ export default function App() {
       setForm({
         docType: docItem.type || 'Invoice',
         partyName: docItem.partyName || '',
+        partyGst: docItem.partyGst || '',
+        poNo: docItem.poNo || '',
         location: docItem.location || '',
         phone: docItem.phone || '',
         chopdaPage: docItem.chopdaPage || 'Page 01',
@@ -740,7 +969,6 @@ export default function App() {
     });
   };
 
-  // ONE-CLICK MARK AS PAID IN FULL
   const handleQuickMarkPaidWithPin = (docItem) => {
     const due = getDocDue(docItem);
     if (due <= 0) return;
@@ -808,6 +1036,8 @@ export default function App() {
                 ...d,
                 type: form.docType,
                 partyName: form.partyName,
+                partyGst: form.partyGst,
+                poNo: form.poNo,
                 location: form.location,
                 phone: form.phone,
                 chopdaPage: form.chopdaPage,
@@ -833,9 +1063,11 @@ export default function App() {
         id: Date.now(),
         corp,
         type: form.docType,
-        refNo: `2026-27/${nextNum}`,
+        refNo: `${corp}/${nextNum}`,
         date: nowDate,
         partyName: form.partyName,
+        partyGst: form.partyGst,
+        poNo: form.poNo,
         location: form.location,
         phone: form.phone,
         chopdaPage: form.chopdaPage,
@@ -1004,6 +1236,74 @@ export default function App() {
     setModal(null);
   };
 
+  // MATERIAL DELIVERY CHALLAN + AUTO STOCK DEDUCTION
+  const handleCreateChallan = (e) => {
+    e.preventDefault();
+    const stk = stockList.find((s) => s.id === challanForm.stockId) || stockList[0];
+    const qtyNum = Number(challanForm.qtySent || 0);
+    if (qtyNum <= 0) return;
+
+    const newChallan = {
+      id: Date.now(),
+      corp,
+      challanNo: `DC-${String((store.challans || []).length + 1).padStart(3, '0')}`,
+      siteName: challanForm.siteName,
+      vehicleNo: challanForm.vehicleNo || 'Tempo / Truck',
+      itemName: stk.item,
+      unit: stk.unit,
+      qtySent: qtyNum,
+      remarks: challanForm.remarks,
+      date: todayIso,
+    };
+
+    const nextStock = stockList.map((s) =>
+      s.id === stk.id ? { ...s, qty: Math.max(0, Number(s.qty || 0) - qtyNum) } : s
+    );
+
+    syncStoreToCloud({
+      ...store,
+      stock: nextStock,
+      challans: [newChallan, ...(store.challans || [])],
+    });
+    setChallanForm({ siteName: '', vehicleNo: '', stockId: 'stk-1', qtySent: '', remarks: '' });
+    setModal(null);
+  };
+
+  const shareChallanWhatsApp = (ch) => {
+    const msg = `*MATERIAL DELIVERY CHALLAN — ${currentComp.name}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  };
+
+  // CA GSTR-1 CSV / EXCEL EXPORT
+  const downloadGstr1Csv = () => {
+    const gstInvoices = corpInvoices.filter((d) => currentComp.hasGst && d.withGst !== false);
+    const headers = ['Invoice No', 'Date', 'Party Name', 'Party GSTIN', 'Site Location', 'Taxable Value', 'CGST (9%)', 'SGST (9%)', 'Grand Total'];
+    const rows = gstInvoices.map((inv) => {
+      const grand = Number(inv.totalAmount || 0);
+      const taxable = Math.round(grand / 1.18);
+      const halfTax = Math.round((grand - taxable) / 2);
+      return [
+        inv.refNo,
+        inv.date,
+        `"${(inv.partyName || '').replace(/"/g, '""')}"`,
+        inv.partyGst || 'URP',
+        `"${(inv.location || '').replace(/"/g, '""')}"`,
+        taxable,
+        halfTax,
+        halfTax,
+        grand,
+      ].join(',');
+    });
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `${corp}_GSTR1_CA_Statement_${todayIso}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleSaveRigUpdate = (e) => {
     e.preventDefault();
     const updatedRigs = rigsList.map((r) => (r.id === rigEditForm.id ? { ...r, ...rigEditForm } : r));
@@ -1098,6 +1398,7 @@ export default function App() {
             stock: parsed.stock || INITIAL_STOCK,
             leads: parsed.leads || [],
             vendors: parsed.vendors || [],
+            challans: parsed.challans || [],
           };
           const nextBanks = parsed.bankProfiles ? { ...bankProfiles, ...parsed.bankProfiles } : bankProfiles;
           setBankProfiles(nextBanks);
@@ -1215,6 +1516,9 @@ export default function App() {
                   </span>
                   <span className="text-[10px] font-mono-num shrink-0">{docItem.date}</span>
                 </div>
+                {docItem.partyGst && (
+                  <p className="text-[10px] font-mono-num text-[#B88E28] mt-1">Party GSTIN: {docItem.partyGst}</p>
+                )}
               </div>
 
               <div className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${ui.innerBoxBg}`}>
@@ -1233,7 +1537,7 @@ export default function App() {
                 </div>
                 <div className="w-full h-1.5 bg-zinc-500/15 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${isPaid ? 'bg-emerald-500' : 'bg-zinc-600'}`}
+                    className={`h-full rounded-full transition-all ${isPaid ? 'bg-emerald-500' : 'bg-[#C59B27]'}`}
                     style={{ width: `${paidRatio}%` }}
                   />
                 </div>
@@ -1260,7 +1564,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+              <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
                 <div>
                   <p className="text-sm font-extrabold font-mono-num">
                     ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
@@ -1381,7 +1685,7 @@ export default function App() {
               <div className="flex items-center space-x-3 min-w-0 pr-2">
                 <CompanyLogo code={corp} size="sm" />
                 <div className="min-w-0">
-                  <p className="font-mono-num font-extrabold text-xs text-zinc-400">{corp}</p>
+                  <p className="font-mono-num font-extrabold text-xs text-[#B88E28]">{corp}</p>
                   <p className="font-display font-bold text-xs leading-tight mt-0.5 truncate">
                     {currentComp.name}
                   </p>
@@ -1406,13 +1710,13 @@ export default function App() {
                         setSwitcherOpen(false);
                       }}
                       className={`w-full text-left p-2.5 rounded-xl transition flex items-center justify-between ${
-                        active ? (isDark ? 'bg-zinc-800' : 'bg-zinc-100') : 'hover:bg-zinc-500/10'
+                        active ? (isDark ? 'bg-zinc-800' : 'bg-[#F5F2EC]') : 'hover:bg-zinc-500/10'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
                         <CompanyLogo code={c.code} size="sm" />
                         <div className="min-w-0">
-                          <p className="font-mono-num text-[10px] font-extrabold text-zinc-400">{c.code}</p>
+                          <p className="font-mono-num text-[10px] font-extrabold text-[#B88E28]">{c.code}</p>
                           <p className="text-xs font-bold leading-tight truncate">{c.name}</p>
                           <p className="text-[10px] font-mono-num text-zinc-400 truncate">
                             {c.hasGst ? `GST: ${c.gst}` : c.badge}
@@ -1441,7 +1745,7 @@ export default function App() {
                       ? ui.primaryBtn
                       : isDark
                       ? 'text-zinc-400 hover:bg-zinc-800/60 hover:text-white'
-                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                      : 'text-zinc-600 hover:bg-[#F5F2EC] hover:text-zinc-900'
                   }`}
                 >
                   <span className="flex items-center space-x-2.5">
@@ -1450,7 +1754,7 @@ export default function App() {
                   </span>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-mono-num font-bold ${
-                      active ? 'bg-black/20 text-current' : 'bg-zinc-500/15 text-zinc-400'
+                      active ? 'bg-white/15 text-[#F5DC8B]' : 'bg-zinc-500/15 text-zinc-400'
                     }`}
                   >
                     {item.count}
@@ -1470,20 +1774,22 @@ export default function App() {
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
-              <span className="font-mono-num font-bold text-rose-500">₹{groupTotalDue.toLocaleString('en-IN')}</span>
+              <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                ₹{groupTotalDue.toLocaleString('en-IN')}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className={`pt-4 border-t space-y-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+        <div className={`pt-4 border-t space-y-2 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
           <div className={`px-3 py-2.5 rounded-xl flex items-center justify-between ${ui.innerBoxBg}`}>
             <div className="flex items-center space-x-2.5">
-              <Award className="w-4 h-4 shrink-0 text-zinc-400" />
+              <Award className="w-4 h-4 shrink-0 text-[#B88E28]" />
               <div>
                 <p className="text-[9px] font-mono-num font-bold uppercase tracking-wider text-zinc-400">
-                  SOLE AUTHORITY
+                  AUTHORITY ({corp})
                 </p>
-                <p className="font-display font-bold text-xs">Pratham Patel</p>
+                <p className="font-display font-bold text-xs">{currentBank.signatory || 'Pratham Patel'}</p>
               </div>
             </div>
             <button
@@ -1521,7 +1827,7 @@ export default function App() {
               onClick={() => fileRef.current?.click()}
               className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition ${ui.innerBoxBg}`}
             >
-              <Upload className="w-3.5 h-3.5 text-zinc-400" />
+              <Upload className="w-3.5 h-3.5 text-[#B88E28]" />
               <span>Restore</span>
             </button>
             <input ref={fileRef} type="file" accept=".json" onChange={importBackup} className="hidden" />
@@ -1572,7 +1878,7 @@ export default function App() {
                 className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
                   maintenanceMode
                     ? 'bg-rose-600 text-white'
-                    : 'bg-emerald-600/15 text-emerald-500 border border-emerald-600/30'
+                    : 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border border-emerald-600/30'
                 }`}
               >
                 <Wrench className="w-3.5 h-3.5" />
@@ -1584,7 +1890,7 @@ export default function App() {
                 className={`p-2 rounded-xl transition ${ui.innerBoxBg}`}
                 title="Switch Light / Dark"
               >
-                {isDark ? <Sun className="w-4 h-4 text-zinc-200" /> : <Moon className="w-4 h-4 text-zinc-700" />}
+                {isDark ? <Sun className="w-4 h-4 text-[#E5C158]" /> : <Moon className="w-4 h-4 text-zinc-800" />}
               </button>
 
               <button
@@ -1614,7 +1920,7 @@ export default function App() {
                     <div className="flex items-center space-x-3.5">
                       <CompanyLogo code={corp} size="lg" />
                       <div>
-                        <span className="font-mono-num text-xs font-extrabold text-zinc-400">{corp}</span>
+                        <span className="font-mono-num text-xs font-extrabold text-[#B88E28]">{corp}</span>
                         <div className="flex items-center flex-wrap gap-2">
                           <h1 className="font-display font-bold text-lg sm:text-xl tracking-tight">
                             {currentComp.name}
@@ -1632,7 +1938,7 @@ export default function App() {
                         <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
                         <span>{todayIso}</span>
                       </span>
-                      <span className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 font-mono-num font-bold border border-emerald-500/20">
+                      <span className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono-num font-bold border border-emerald-500/20">
                         <Activity className="w-3.5 h-3.5" />
                         <span>Recovery: {collectionPercent}%</span>
                       </span>
@@ -1713,14 +2019,14 @@ export default function App() {
                   <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
                     <div className="flex items-center justify-between">
                       <h3 className="font-display font-bold text-sm">Pending Collections (ઉઘરાણી બાકી)</h3>
-                      <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-zinc-400 hover:underline">
-                        Open All Bills &rarr;
+                      <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
+                        Open All Bills ({corpInvoices.length}) &rarr;
                       </button>
                     </div>
 
                     <div className={`rounded-2xl p-4 space-y-3 ${ui.innerBoxBg}`}>
                       {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
-                        <p className="text-xs text-emerald-500 font-semibold">All bills settled in full — No pending dues.</p>
+                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full — No pending dues.</p>
                       ) : (
                         corpDocs
                           .filter((d) => getDocDue(d) > 0)
@@ -1759,7 +2065,7 @@ export default function App() {
                         </p>
                         <button
                           onClick={openBankEditorWithPin}
-                          className="text-[10px] font-bold flex items-center gap-1 text-zinc-400 hover:text-zinc-200"
+                          className="text-[10px] font-bold flex items-center gap-1 text-[#B88E28] hover:underline"
                         >
                           <Edit3 className="w-3 h-3" /> Edit
                         </button>
@@ -1772,13 +2078,25 @@ export default function App() {
                       )}
                     </div>
 
-                    <button
-                      onClick={() => setModal('Reports')}
-                      className={`w-full py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 transition ${ui.primaryBtn}`}
-                    >
-                      <BarChart3 className="w-4 h-4" />
-                      <span>Financial &amp; CA Statement</span>
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setModal('Reports')}
+                        className={`flex-1 py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 transition ${ui.primaryBtn}`}
+                      >
+                        <BarChart3 className="w-4 h-4" />
+                        <span>CA &amp; Financial Statement</span>
+                      </button>
+                      {currentComp.hasGst && (
+                        <button
+                          onClick={downloadGstr1Csv}
+                          title="Export GSTR-1 CSV for CA"
+                          className={`px-4 py-3 rounded-2xl text-xs font-bold flex items-center space-x-1.5 ${ui.innerBoxBg}`}
+                        >
+                          <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                          <span>GSTR-1 CSV</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1787,17 +2105,28 @@ export default function App() {
             {/* PAGE 2: OFFICIAL BILLS */}
             {activeNav === 'bills' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display font-bold text-lg">Official Bills — {currentComp.name}</h2>
                     <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
                   </div>
-                  <button
-                    onClick={() => openCreateModal('Invoice')}
-                    className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
-                  >
-                    <Plus className="w-3.5 h-3.5" /> New Bill
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {currentComp.hasGst && (
+                      <button
+                        onClick={downloadGstr1Csv}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.innerBoxBg}`}
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Download GSTR-1 Excel</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => openCreateModal('Invoice')}
+                      className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" /> New Bill
+                    </button>
+                  </div>
                 </div>
                 {renderDocCardsGrid(corpInvoices, 'No official bills created for this division yet.')}
               </div>
@@ -2035,7 +2364,7 @@ export default function App() {
               </div>
             )}
 
-            {/* PAGE 7: RIGS & STOCK */}
+            {/* PAGE 7: RIGS, STOCK & DELIVERY CHALLAN */}
             {activeNav === 'rigs' && (
               <div className="space-y-6">
                 <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
@@ -2090,8 +2419,22 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* GODOWN STOCK + MATERIAL DELIVERY CHALLAN */}
                 <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
-                  <h3 className="font-display font-bold text-lg">Godown Pipe &amp; Gravel Stock</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display font-bold text-lg">Godown Pipe &amp; Gravel Stock</h3>
+                      <p className="text-xs text-zinc-400">Issue Delivery Challan to auto-deduct dispatched material from yard stock</p>
+                    </div>
+                    <button
+                      onClick={() => setModal('DeliveryChallan')}
+                      className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
+                    >
+                      <ClipboardList className="w-3.5 h-3.5" />
+                      <span>New Delivery Challan</span>
+                    </button>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {stockList.map((stk) => {
                       const isLow = Number(stk.qty) <= Number(stk.minAlert || 0);
@@ -2126,8 +2469,36 @@ export default function App() {
                       );
                     })}
                   </div>
+
+                  {corpChallans.length > 0 && (
+                    <div className="pt-3 border-t border-zinc-500/20 space-y-2">
+                      <p className="text-[11px] font-mono-num font-bold uppercase text-zinc-400">
+                        Recent Site Delivery Challans ({corpChallans.length})
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {corpChallans.map((ch) => (
+                          <div key={ch.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs ${ui.innerBoxBg}`}>
+                            <div>
+                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> • <strong>{ch.siteName}</strong>
+                              <p className="text-zinc-400 text-[11px] mt-0.5">
+                                {ch.itemName} — <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => shareChallanWhatsApp(ch)}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600/15 text-emerald-500 font-bold flex items-center gap-1 shrink-0"
+                            >
+                              <Send className="w-3 h-3" />
+                              <span>WhatsApp</span>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
+                {/* SITE EXPENSES */}
                 <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h3 className="font-display font-bold text-lg">Site Material &amp; Labour Expenses</h3>
@@ -2181,7 +2552,7 @@ export default function App() {
 
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
           <span className="font-mono-num">DRILLTRACK • {currentComp.name}</span>
-          <span>Sole Authority: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>Pratham Patel</strong></span>
+          <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
         </footer>
       </div>
 
@@ -2292,7 +2663,7 @@ export default function App() {
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address || 'Ghatlodia, Ahmedabad - 380061'} • Contact: {currentBank.phone || '+91 81416 18229'}</p>
+                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} • Contact: {currentBank.phone}</p>
                       {currentComp.hasGst && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
                           GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
@@ -2306,6 +2677,7 @@ export default function App() {
                       </span>
                       <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
                       <p className="text-xs text-zinc-500">Dated: {studioDoc.date}</p>
+                      {studioDoc.poNo && <p className="text-xs font-mono text-zinc-600">P.O. No: {studioDoc.poNo}</p>}
                     </div>
                   </div>
 
@@ -2314,6 +2686,9 @@ export default function App() {
                       <p className="text-[10px] font-extrabold text-zinc-400 uppercase">BUYER (BILL TO)</p>
                       <p className="font-black text-sm text-zinc-900 mt-1 uppercase">{studioDoc.partyName}</p>
                       <p className="text-zinc-600 mt-0.5">Site: {studioDoc.location}</p>
+                      {studioDoc.partyGst && (
+                        <p className="font-mono font-bold text-zinc-800 mt-1">Party GSTIN: {studioDoc.partyGst}</p>
+                      )}
                     </div>
                     <div className="sm:text-right">
                       <p className="text-[10px] font-extrabold text-zinc-400 uppercase">SPECIFICATIONS</p>
@@ -2426,7 +2801,7 @@ export default function App() {
                   <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Receiver&apos;s Signature &amp; Stamp</div>
                     <div className="text-right">
-                      <p className="font-black text-zinc-900">For, {currentComp.name}</p>
+                      <p className="font-black text-zinc-900">For, {currentBank.signatory || currentComp.name}</p>
                       <p className="text-zinc-600 mt-5 font-bold">Authorised Signatory</p>
                     </div>
                   </div>
@@ -2516,8 +2891,8 @@ export default function App() {
                   <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Tested via High-Pressure Air Compressor</div>
                     <div className="text-right">
-                      <p className="font-black">For, {currentComp.name}</p>
-                      <p className="font-bold text-zinc-600 mt-4">Pratham Patel (Engineer &amp; Authority)</p>
+                      <p className="font-black">For, {currentBank.signatory || currentComp.name}</p>
+                      <p className="font-bold text-zinc-600 mt-4">Authorized Engineer &amp; Signatory</p>
                     </div>
                   </div>
                 </div>
@@ -2527,11 +2902,11 @@ export default function App() {
         </div>
       )}
 
-      {/* CREATE & EDIT BOQ MODAL */}
+      {/* CREATE & EDIT BOQ MODAL (WITH CLIENT GSTIN & P.O. NO.) */}
       {(modal === 'Quotation' || modal === 'Invoice' || modal === 'EditDoc') && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
           <div className={`rounded-3xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'EditDoc'
                   ? `Edit ${form.docType} — ${form.partyName || 'Entry'}`
@@ -2544,7 +2919,7 @@ export default function App() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveDoc} className="space-y-4">
+            <form onSubmit={handleSaveDoc} className="space-y-3.5">
               {modal === 'EditDoc' && (
                 <div className={`flex items-center justify-between p-2.5 rounded-xl ${ui.innerBoxBg}`}>
                   <span className="font-semibold text-zinc-400">Document Type:</span>
@@ -2564,8 +2939,13 @@ export default function App() {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input required placeholder="Client / Party Name" value={form.partyName} onChange={(e) => setForm({ ...form, partyName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
-                <input required placeholder="Site Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
+                <input required placeholder="Client / Party Name *" value={form.partyName} onChange={(e) => setForm({ ...form, partyName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
+                <input required placeholder="Site Location *" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input placeholder="Party GSTIN (Optional, e.g. 24AAKFE...)" value={form.partyGst} onChange={(e) => setForm({ ...form, partyGst: e.target.value.toUpperCase() })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                <input placeholder="P.O. No / Reference (Optional)" value={form.poNo} onChange={(e) => setForm({ ...form, poNo: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
@@ -2642,8 +3022,9 @@ export default function App() {
       {modal && !['Quotation', 'Invoice', 'EditDoc'].includes(modal) && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden">
           <div className={`rounded-3xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl my-auto ${ui.cardBg}`}>
-            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+            <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
+                {modal === 'DeliveryChallan' && `Issue Material Delivery Challan`}
                 {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
                 {modal === 'EditRig' && `Update Rig Deployment`}
@@ -2660,6 +3041,30 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {modal === 'DeliveryChallan' && (
+              <form onSubmit={handleCreateChallan} className="space-y-3">
+                <p className="text-zinc-400">ગોડાઉનમાંથી સાઇટ પર માલ મોકલતા જ સ્ટોકમાંથી ઓટોમેટિક માઇનસ થઈ જશે.</p>
+                <input required placeholder="Destination Site / Party Name *" value={challanForm.siteName} onChange={(e) => setChallanForm({ ...challanForm, siteName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Select Material from Yard Stock</label>
+                  <select value={challanForm.stockId} onChange={(e) => setChallanForm({ ...challanForm, stockId: e.target.value })} className={`w-full p-3 rounded-xl font-semibold ${ui.innerBoxBg}`}>
+                    {stockList.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.item} (Available: {s.qty} {s.unit})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input required type="number" placeholder="Quantity Sent *" value={challanForm.qtySent} onChange={(e) => setChallanForm({ ...challanForm, qtySent: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                  <input placeholder="Vehicle / Tempo No" value={challanForm.vehicleNo} onChange={(e) => setChallanForm({ ...challanForm, vehicleNo: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                </div>
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  Issue Challan &amp; Deduct Stock
+                </button>
+              </form>
+            )}
 
             {modal === 'AddVendor' && (
               <form onSubmit={handleSaveVendorEntry} className="space-y-3">
@@ -2897,14 +3302,20 @@ export default function App() {
                 <div className={`p-4 rounded-2xl space-y-2 font-mono-num ${ui.innerBoxBg}`}>
                   <p className="font-sans"><strong>Company:</strong> {currentComp.name}</p>
                   {currentComp.hasGst && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
+                  <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
                   <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
                   <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
                   <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
-                  <p><strong>Total Site Expenses:</strong> ₹{totalExpensesAll.toLocaleString('en-IN')}</p>
                   <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
+                {currentComp.hasGst && (
+                  <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
+                    <FileSpreadsheet className="w-4 h-4" />
+                    <span>Download GSTR-1 CSV (Excel for CA)</span>
+                  </button>
+                )}
                 <button onClick={exportBackup} className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">
-                  Download Statement (JSON)
+                  Download Full Backup (JSON)
                 </button>
               </div>
             )}
@@ -2957,4 +3368,3 @@ export default function App() {
     </div>
   );
 }
-
