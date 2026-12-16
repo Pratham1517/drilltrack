@@ -1,3 +1,4 @@
+import './theme.css';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
