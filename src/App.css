@@ -182,3 +182,6 @@
     border-right-color: var(--border);
   }
 }
+
+/* DRILLTRACK_NUM_FIX */
+.tabular-nums, table td, table th { font-variant-numeric: tabular-nums; font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; }

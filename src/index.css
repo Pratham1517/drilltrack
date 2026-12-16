@@ -46,3 +46,6 @@
   html { font-size: 14px; }
   body { background: #ffffff !important; color: #000000 !important; }
 }
+
+/* DRILLTRACK_NUM_FIX */
+.tabular-nums, table td, table th { font-variant-numeric: tabular-nums; font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; }
