@@ -1546,6 +1546,15 @@ export default function App() {
   const renderDocCardsGrid = (itemsList, emptyLabel) => {
     const filtered = filterBySearch(itemsList);
     if (filtered.length === 0) {
+  const getDocPaid = (doc) => {
+    if (!doc) return 0;
+    if (typeof doc.paidAmount === 'number') return doc.paidAmount;
+    if (Array.isArray(doc.payments)) {
+      return doc.payments.reduce((sum, p) => sum + Number(p?.amount || 0), 0);
+    }
+    return Number(doc.paid || 0);
+  };
+
       return (
         <div className={`rounded-3xl p-10 text-center text-xs text-zinc-400 ${ui.cardBg}`}>
           {emptyLabel}
