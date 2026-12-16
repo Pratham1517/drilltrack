@@ -1,12 +1,5 @@
 ﻿import React, { useState, useEffect, useRef } from 'react';
-import {
-  Lock, CheckCircle2, FileText, Users,
-  Wrench, Search, Plus, Download, Upload, Trash2,
-  Send, MapPin, X, BarChart3, ChevronDown, FileCheck2,
-  Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt,
-  Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity,
-  Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList
-} from 'lucide-react';
+import { Lock, CheckCircle2, FileText, Users, Wrench, Search, Plus, Download, Upload, Trash2, Send, MapPin, X, BarChart3, ChevronDown, FileCheck2, Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity, Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList } from "lucide-react";
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
