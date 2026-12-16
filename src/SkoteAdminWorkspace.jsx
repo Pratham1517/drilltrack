@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { buildAllReports, REPORT_CATEGORIES } from '../data/reportsRegistry';
+import { buildAllReports, REPORT_CATEGORIES } from './reportsRegistry';
 import {
   SkoteBarChart,
   SkoteCheckbox,
