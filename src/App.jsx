@@ -5,6 +5,16 @@ import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
 
+function getDocPaid(doc) {
+  if (!doc) return 0;
+  if (typeof doc.paidAmount === 'number') return doc.paidAmount;
+  if (Array.isArray(doc.payments)) {
+    return doc.payments.reduce((sum, p) => sum + Number(p?.amount || 0), 0);
+  }
+  return Number(doc.paid || 0);
+}
+
+
 const DEFAULT_BANK_DETAILS = {
   NTC: {
     accountName: 'NARNARAYAN TUBEWELL COMPANY',
