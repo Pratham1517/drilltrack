@@ -200,6 +200,10 @@ export default function ClientPortal({
 }) {
   const [activePage, setActivePage] = useState('home');
   const [selectedZone, setSelectedZone] = useState('GIDC');
+  const [estZone, setEstZone] = useState('Ognaj / SG Highway / Bopal');
+  const [estDepth, setEstDepth] = useState(850);
+  const [estPipe, setEstPipe] = useState('8" Jindal MS');
+  const [activeStrataLayer, setActiveStrataLayer] = useState('Aquifer & Gravel');
   const [selectedProjectModal, setSelectedProjectModal] = useState(null);
   const [showVisitingCard, setShowVisitingCard] = useState(false);
   const [leadSentBanner, setLeadSentBanner] = useState(false);
@@ -339,6 +343,7 @@ export default function ClientPortal({
   const portalNav = [
     { id: 'home', label: 'HOME', icon: Home },
     { id: 'services', label: 'SERVICES', icon: Cpu },
+    { id: 'estimator', label: 'COST ESTIMATOR', icon: Gauge },
     { id: 'projects', label: 'EXECUTED PLANS', icon: FolderKanban },
     { id: 'ai', label: 'AI ENGINEER', icon: Bot },
     { id: 'quote', label: 'GET QUOTE', icon: FileQuestion },
@@ -549,8 +554,117 @@ export default function ClientPortal({
                 </div>
               ))}
             </div>
+            <div className={`rounded-2xl p-6 sm:p-8 space-y-5 ${cardStyle}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-mono-num font-bold text-[#B88E28] uppercase">SUBSURFACE ARCHITECTURE</span>
+                  <h2 className="font-display text-xl font-extrabold mt-0.5">Borewell Cross-Section &amp; Capability Brochure</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold ${ctaBtn}`}
+                >
+                  Download / Print Brochure
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                {[
+                  { name: 'Sanitary Seal', info: 'Top clay/cement seal prevents surface contamination & seepage.' },
+                  { name: 'Blank Casing', info: 'Heavy Jindal MS, ISI Class-20 Cement Fiber or UPVC pipe.' },
+                  { name: 'Aquifer & Gravel', info: 'Slotted strainer + washed pea gravel / kapchi for clean sand-free yield.' },
+                  { name: 'Air Flushing', info: '1200/300 CFM compressor development & submersible pump lowering.' },
+                ].map((ly) => (
+                  <button
+                    key={ly.name}
+                    type="button"
+                    onClick={() => setActiveStrataLayer(ly.name)}
+                    className={`p-3.5 rounded-xl text-left font-bold transition ${activeStrataLayer === ly.name ? ctaBtn : subtleBox}`}
+                  >
+                    {ly.name}
+                  </button>
+                ))}
+              </div>
+              <div className={`p-4 rounded-xl text-xs ${subtleBox}`}>
+                <p className="font-bold text-sm">{activeStrataLayer}</p>
+                <p className="text-zinc-400 mt-1">
+                  {activeStrataLayer === 'Sanitary Seal' && 'Top clay/cement seal prevents surface contamination & seepage.'}
+                  {activeStrataLayer === 'Blank Casing' && 'Heavy Jindal MS, ISI Class-20 Cement Fiber or UPVC pipe.'}
+                  {activeStrataLayer === 'Aquifer & Gravel' && 'Slotted strainer + washed pea gravel / kapchi for clean sand-free yield.'}
+                  {activeStrataLayer === 'Air Flushing' && '1200/300 CFM compressor development & submersible pump lowering.'}
+                </p>
+              </div>
+            </div>
           </section>
         )}
+        {/* NEW PAGE: INSTANT COST ESTIMATOR */}
+        {activePage === 'estimator' && (() => {
+          const pipeMult = estPipe.includes('Jindal') ? 1150 : estPipe.includes('Cement') ? 980 : 860;
+          const zoneMult = estZone.includes('GIDC') ? 1.12 : estZone.includes('Outstation') ? 1.08 : 1.0;
+          const baseEst = Math.round(Number(estDepth || 800) * pipeMult * zoneMult);
+          const lowEst = Math.round((baseEst * 0.92) / 1000) * 1000;
+          const highEst = Math.round((baseEst * 1.08) / 1000) * 1000;
+          const recHp = Number(estDepth) >= 850 ? '15 HP (18?20 Stage)' : Number(estDepth) >= 650 ? '10 HP (14 Stage)' : '7.5 HP (10 Stage)';
+          return (
+            <section className={`rounded-2xl p-6 sm:p-10 space-y-6 max-w-4xl mx-auto ${cardStyle}`}>
+              <div>
+                <span className="text-[10px] font-mono-num font-bold text-[#B88E28] uppercase">INSTANT BUDGET TOOL</span>
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">DRILLTRACK Borewell Cost Estimator</h1>
+                <p className="text-xs text-zinc-400 mt-0.5">Approximate indicative range ? final quote depends on exact strata, tankers &amp; site inspection.</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <label className="font-semibold text-zinc-400 block mb-1.5">Zone / Area</label>
+                  <select value={estZone} onChange={(e) => setEstZone(e.target.value)} className={`w-full p-3 rounded-xl font-semibold ${subtleBox}`}>
+                    <option value="Ognaj / SG Highway / Bopal">Ognaj / SG Highway / Bopal</option>
+                    <option value="Industrial GIDC (Odhav / Naroda / Vatva)">Industrial GIDC (Odhav / Naroda / Vatva)</option>
+                    <option value="Ghatlodiya / Satellite / Bodakdev">Ghatlodiya / Satellite / Bodakdev</option>
+                    <option value="Outstation / Farm (Sanand / Bavla)">Outstation / Farm (Sanand / Bavla)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-400 block mb-1.5">Target Depth: <strong className="font-mono-num">{estDepth} FT</strong></label>
+                  <input type="range" min={300} max={1200} step={25} value={estDepth} onChange={(e) => setEstDepth(Number(e.target.value))} className="w-full mt-2 accent-[#C59B27]" />
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-400 block mb-1.5">Casing Pipe Type</label>
+                  <select value={estPipe} onChange={(e) => setEstPipe(e.target.value)} className={`w-full p-3 rounded-xl font-semibold ${subtleBox}`}>
+                    <option value='8" Jindal MS'>8&quot; x 6.35mm Jindal MS Steel</option>
+                    <option value='8" Cement Fiber'>8&quot; Cement Fiber ISI Class 20</option>
+                    <option value='8" UPVC Heavy'>8&quot; Heavy ISI UPVC Pipe</option>
+                  </select>
+                </div>
+              </div>
+              <div className={`p-5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 ${subtleBox}`}>
+                <div>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">INDICATIVE RANGE</span>
+                  <p className="font-mono-num text-2xl font-extrabold mt-1">
+                    ?{lowEst.toLocaleString('en-IN')} ? ?{highEst.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SUGGESTED PUMP SET</span>
+                  <p className="font-mono-num text-lg font-extrabold text-emerald-500 mt-1">{recHp}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setInquiry((prev) => ({
+                    ...prev,
+                    clientSite: estZone,
+                    pipeType: estPipe,
+                    notes: `Estimated ~?${lowEst.toLocaleString('en-IN')}??${highEst.toLocaleString('en-IN')} for ${estDepth} FT (${recHp})`,
+                  }));
+                  navigateTo('quote');
+                }}
+                className={`w-full py-3.5 rounded-xl text-xs ${ctaBtn}`}
+              >
+                Proceed to Get Exact Quotation &rarr;
+              </button>
+            </section>
+          );
+        })()}
         {/* PAGE 3: EXECUTED PLANS CATALOG GRID (DRILLTRACK ONLY) */}
         {activePage === 'projects' && (
           <section className="space-y-6">

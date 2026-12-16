@@ -573,7 +573,7 @@ export default function App() {
           challans: parsed.challans || [],
         };
       }
-      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [], challans: [] };
+      return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [], challans: [], purchases: [] };
     } catch {
       return { docs: INITIAL_DOCS, expenses: [], rigs: INITIAL_RIGS, stock: INITIAL_STOCK, leads: [], vendors: [], challans: [] };
     }
@@ -594,6 +594,7 @@ export default function App() {
             leads: Array.isArray(data.leads) ? data.leads : [],
             vendors: Array.isArray(data.vendors) ? data.vendors : [],
             challans: Array.isArray(data.challans) ? data.challans : [],
+            purchases: Array.isArray(data.purchases) ? data.purchases : [],
           };
           setStore(nextStore);
           localStorage.setItem('drilltrack_titanium_v3', JSON.stringify(nextStore));
@@ -662,6 +663,7 @@ export default function App() {
         leads: nextStore.leads || [],
         vendors: nextStore.vendors || [],
         challans: nextStore.challans || [],
+      purchases: nextStore.purchases || [],
         maintenanceMode: nextMaint,
         masterPin: nextPin,
         bankProfiles: nextBanks,
@@ -737,6 +739,19 @@ export default function App() {
     date: todayIso,
   });
   const [vendorPayAmt, setVendorPayAmt] = useState('');
+  const [editingPurchaseId, setEditingPurchaseId] = useState(null);
+  const [purchaseForm, setPurchaseForm] = useState({
+    category: 'Pipe',
+    itemName: '',
+    supplierName: '',
+    qty: '',
+    unit: 'FT',
+    rate: '',
+    amount: '',
+    stockId: '',
+    date: todayIso,
+    notes: '',
+  });
 
   const [challanForm, setChallanForm] = useState({
     siteName: '',
@@ -787,6 +802,75 @@ export default function App() {
   const corpInvoices = corpDocs.filter((d) => d.type === 'Invoice');
   const corpQuotes = corpDocs.filter((d) => d.type === 'Quotation');
   const corpExpenses = store.expenses.filter((e) => e.corp === corp);
+  
+  const corpPurchases = (store.purchases || []).filter((p) => p.corp === corp);
+  const handleSavePurchase = (e) => {
+    e.preventDefault();
+    const qtyNum = Number(purchaseForm.qty || 0);
+    const rateNum = Number(purchaseForm.rate || 0);
+    const computedAmt = Number(purchaseForm.amount) > 0 ? Number(purchaseForm.amount) : qtyNum * rateNum;
+    if (computedAmt <= 0) return;
+    const existingItem = editingPurchaseId
+      ? (store.purchases || []).find((p) => p.id === editingPurchaseId)
+      : null;
+    let nextStock = [...stockList];
+    if (purchaseForm.stockId && qtyNum > 0) {
+      const prevLinkedQty =
+        existingItem && existingItem.stockId === purchaseForm.stockId ? Number(existingItem.qty || 0) : 0;
+      const diffQty = qtyNum - prevLinkedQty;
+      nextStock = nextStock.map((s) =>
+        s.id === purchaseForm.stockId ? { ...s, qty: Math.max(0, Number(s.qty || 0) + diffQty) } : s
+      );
+    }
+    const record = {
+      id: editingPurchaseId || Date.now(),
+      corp,
+      category: purchaseForm.category,
+      itemName: purchaseForm.itemName,
+      supplierName: purchaseForm.supplierName || 'Direct Purchase',
+      qty: qtyNum,
+      unit: purchaseForm.unit || 'NOS',
+      rate: rateNum,
+      amount: computedAmt,
+      stockId: purchaseForm.stockId || '',
+      date: purchaseForm.date || todayIso,
+      notes: purchaseForm.notes || '',
+    };
+    const nextPurchases = editingPurchaseId
+      ? (store.purchases || []).map((p) => (p.id === editingPurchaseId ? record : p))
+      : [record, ...(store.purchases || [])];
+    syncStoreToCloud({ ...store, purchases: nextPurchases, stock: nextStock });
+    setEditingPurchaseId(null);
+    setPurchaseForm({
+      category: 'Pipe',
+      itemName: '',
+      supplierName: '',
+      qty: '',
+      unit: 'FT',
+      rate: '',
+      amount: '',
+      stockId: '',
+      date: todayIso,
+      notes: '',
+    });
+    setModal(null);
+  };
+  const handleDeletePurchaseWithPin = (purItem) => {
+    requireMasterPin(`Delete Purchase: ${purItem.itemName}`, () => {
+      let nextStock = [...stockList];
+      if (purItem.stockId && Number(purItem.qty || 0) > 0) {
+        nextStock = nextStock.map((s) =>
+          s.id === purItem.stockId ? { ...s, qty: Math.max(0, Number(s.qty || 0) - Number(purItem.qty || 0)) } : s
+        );
+      }
+      syncStoreToCloud({
+        ...store,
+        purchases: (store.purchases || []).filter((p) => p.id !== purItem.id),
+        stock: nextStock,
+      });
+    });
+  };
+
   const corpVendors = (store.vendors || []).filter((v) => v.corp === corp);
   const corpChallans = (store.challans || []).filter((c) => c.corp === corp);
   const allLeads = store.leads || [];
@@ -1462,6 +1546,7 @@ export default function App() {
     { id: 'leads', label: 'Leads & AI', icon: Inbox, count: allLeads.length },
     { id: 'parties', label: 'Party Ledger', icon: Users, count: partySummaries.length },
     { id: 'vendors', label: 'Vendors', icon: Building2, count: corpVendors.length },
+    { id: 'purchases', label: 'Purchases', icon: ClipboardList, count: corpPurchases.length },
     { id: 'rigs', label: 'Rigs & Stock', icon: Truck, count: rigsList.length },
   ];
 
@@ -2364,6 +2449,120 @@ export default function App() {
               </div>
             )}
 
+            
+            {/* PAGE: PURCHASES (PIPE, MOTOR, GRAVEL & MATERIAL) */}
+            {activeNav === 'purchases' && (
+              <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display font-bold text-lg">Material Purchases ? Pipe, Motor &amp; Gravel</h3>
+                    <p className="text-xs text-zinc-400">
+                      Track purchased pipes, submersible motors, gravel, and site items ({currentComp.name})
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setEditingPurchaseId(null);
+                      setPurchaseForm({
+                        category: 'Pipe',
+                        itemName: '',
+                        supplierName: '',
+                        qty: '',
+                        unit: 'FT',
+                        rate: '',
+                        amount: '',
+                        stockId: '',
+                        date: todayIso,
+                        notes: '',
+                      });
+                      setModal('Purchase');
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Purchase</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  {['Pipe', 'Motor', 'Gravel'].map((cat) => {
+                    const catTotal = corpPurchases
+                      .filter((p) => p.category === cat)
+                      .reduce((s, p) => s + Number(p.amount || 0), 0);
+                    return (
+                      <div key={cat} className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                        <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">
+                          {cat.toUpperCase()} PURCHASES
+                        </span>
+                        <p className="font-mono-num text-lg font-extrabold mt-1">
+                          ?{catTotal.toLocaleString('en-IN')}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {corpPurchases.length === 0 ? (
+                  <p className="text-xs text-zinc-400 py-6 text-center">
+                    No Pipe, Motor, or Gravel purchases recorded yet. Click &quot;Add Purchase&quot; to add one.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {corpPurchases.map((pur) => (
+                      <div key={pur.id} className={`p-4 rounded-2xl space-y-2 text-xs ${ui.innerBoxBg}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className={`text-[10px] font-mono-num font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
+                                {pur.category}
+                              </span>
+                              <h4 className="font-bold text-sm">{pur.itemName}</h4>
+                            </div>
+                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">
+                              Supplier: {pur.supplierName} ? {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} ? {pur.date}
+                            </p>
+                            {pur.notes && <p className="text-zinc-400 text-[11px] mt-0.5">{pur.notes}</p>}
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-mono-num font-extrabold text-sm">
+                              ?{Number(pur.amount || 0).toLocaleString('en-IN')}
+                            </span>
+                            <button
+                              onClick={() =>
+                                requireMasterPin(`Edit Purchase: ${pur.itemName}`, () => {
+                                  setEditingPurchaseId(pur.id);
+                                  setPurchaseForm({
+                                    category: pur.category || 'Pipe',
+                                    itemName: pur.itemName || '',
+                                    supplierName: pur.supplierName || '',
+                                    qty: pur.qty || '',
+                                    unit: pur.unit || 'FT',
+                                    rate: pur.rate || '',
+                                    amount: pur.amount || '',
+                                    stockId: pur.stockId || '',
+                                    date: pur.date || todayIso,
+                                    notes: pur.notes || '',
+                                  });
+                                  setModal('Purchase');
+                                })
+                              }
+                              className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeletePurchaseWithPin(pur)}
+                              className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* PAGE 7: RIGS, STOCK & DELIVERY CHALLAN */}
             {activeNav === 'rigs' && (
               <div className="space-y-6">
@@ -3074,6 +3273,120 @@ export default function App() {
                 </div>
                 <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
                   Issue Challan &amp; Deduct Stock
+                </button>
+              </form>
+            )}
+
+            
+            {modal === 'Purchase' && (
+              <form onSubmit={handleSavePurchase} className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Category</label>
+                    <select
+                      value={purchaseForm.category}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, category: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-semibold ${ui.innerBoxBg}`}
+                    >
+                      <option value="Pipe">Pipe</option>
+                      <option value="Motor">Motor / Pump</option>
+                      <option value="Gravel">Gravel / Kapchi</option>
+                      <option value="Other Material">Other Material</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Purchase Date</label>
+                    <input
+                      type="date"
+                      value={purchaseForm.date}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, date: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                    />
+                  </div>
+                </div>
+                <input
+                  required
+                  placeholder="Item Name (e.g. 8&quot; Jindal MS Pipe / 15HP KSB Motor / 8mm Gravel)"
+                  value={purchaseForm.itemName}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, itemName: e.target.value })}
+                  className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`}
+                />
+                <input
+                  placeholder="Supplier / Dealer Name (Optional)"
+                  value={purchaseForm.supplierName}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, supplierName: e.target.value })}
+                  className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`}
+                />
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Qty</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Qty"
+                      value={purchaseForm.qty}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, qty: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Unit</label>
+                    <input
+                      placeholder="FT / NOS / TON"
+                      value={purchaseForm.unit}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, unit: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Rate (?)</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Rate"
+                      value={purchaseForm.rate}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, rate: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Total Amount (?) *</label>
+                    <input
+                      required
+                      type="number"
+                      step="any"
+                      placeholder={String((Number(purchaseForm.qty || 0) * Number(purchaseForm.rate || 0)) || 'Total ?')}
+                      value={purchaseForm.amount}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, amount: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Add to Yard Stock (Optional)</label>
+                    <select
+                      value={purchaseForm.stockId}
+                      onChange={(e) => setPurchaseForm({ ...purchaseForm, stockId: e.target.value })}
+                      className={`w-full p-2.5 rounded-xl font-semibold ${ui.innerBoxBg}`}
+                    >
+                      <option value="">-- Don&apos;t Link Stock --</option>
+                      {stockList.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.item} ({s.qty} {s.unit})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <input
+                  placeholder="Notes / Bill No (Optional)"
+                  value={purchaseForm.notes}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, notes: e.target.value })}
+                  className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`}
+                />
+                <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
+                  {editingPurchaseId ? 'Update & Sync Purchase' : 'Save & Sync Purchase'}
                 </button>
               </form>
             )}
