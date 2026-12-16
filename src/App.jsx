@@ -1999,6 +1999,34 @@ export default function App() {
           <main className="p-4 sm:p-6 space-y-6">
             {/* PAGE 1: OVERVIEW */}
             {activeNav === 'overview' && (
+              <div className="space-y-4">
+
+              <div className={`rounded-3xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${ui.cardBg}`}>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1">
+                    ?{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SITE &amp; RIG EXPENSES</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1 text-amber-500">
+                    ?{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
+                    ?{(
+                      corpInvoices.reduce((s, d) => s + getDocPaid(d), 0) -
+                      corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0) -
+                      (store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0)
+                    ).toLocaleString('en-IN')}
+                  </p>
+                </div>
+              </div>
+
+            {activeNav === 'overview' && (
               <div className="space-y-6">
                 <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
                   <div className="flex flex-wrap items-center justify-between gap-4">

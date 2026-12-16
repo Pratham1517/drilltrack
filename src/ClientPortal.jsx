@@ -554,6 +554,44 @@ export default function ClientPortal({
                 </div>
               ))}
             </div>
+            
+            <div className={`rounded-2xl p-6 sm:p-8 space-y-4 ${cardStyle}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-mono-num font-bold text-emerald-500 uppercase">OLD BOREWELL &amp; RECHARGE</span>
+                  <h2 className="font-display text-xl font-extrabold mt-0.5">Compressor Flushing &amp; Rainwater Borewell Revival</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInquiry((prev) => ({
+                      ...prev,
+                      projectType: 'Flushing / Borewell Revival',
+                      notes: 'Requesting inspection for old borewell flushing / rainwater recharge.',
+                    }));
+                    navigateTo('quote');
+                  }}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold ${ctaBtn}`}
+                >
+                  Request Revival Visit &rarr;
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className={`p-4 rounded-xl ${subtleBox}`}>
+                  <p className="font-bold text-sm">Heavy Air Compressor Flushing</p>
+                  <p className="text-zinc-400 mt-1">
+                    Clears silt, fine sand, and choked slots in existing borewells to restore water flow and clean discharge.
+                  </p>
+                </div>
+                <div className={`p-4 rounded-xl ${subtleBox}`}>
+                  <p className="font-bold text-sm">Filtered Borewell Recharge</p>
+                  <p className="text-zinc-400 mt-1">
+                    Channeling clean filtered rainwater into deep aquifers helps stabilize groundwater levels during dry months.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className={`rounded-2xl p-6 sm:p-8 space-y-5 ${cardStyle}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
