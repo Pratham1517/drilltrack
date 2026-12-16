@@ -1998,9 +1998,8 @@ export default function App() {
 
           <main className="p-4 sm:p-6 space-y-6">
             {/* PAGE 1: OVERVIEW */}
-            {activeNav === 'overview' && (
-              <div className="space-y-4">
 
+              {activeNav === 'overview' && (
               <div className={`rounded-3xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${ui.cardBg}`}>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
@@ -2025,6 +2024,7 @@ export default function App() {
                   </p>
                 </div>
               </div>
+            )}
 
             {activeNav === 'overview' && (
               <div className="space-y-6">
