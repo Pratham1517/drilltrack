@@ -1050,8 +1050,8 @@ export default function ClientPortal({
       >
         <div className="flex items-center space-x-2">
           <span className="font-display font-bold">DRILLTRACK</span>
-          <span>•</span>
-          <span>18, Gopal Baug Society, Ghatlodiya, Ahmedabad - 380061</span>
+          <span>?</span>
+          <span>Ghatlodiya, Ahmedabad - 380061</span>
         </div>
         <div className="flex items-center space-x-1.5">
           <span>Sole Authority:</span>
