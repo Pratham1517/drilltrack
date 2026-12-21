@@ -1,4 +1,3 @@
-import { SameLoginView, SameClientView, SameUserView } from './ThreePagesSame';
 ﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
@@ -483,40 +482,6 @@ const INITIAL_STOCK = [
 ];
 
 const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
-
-/* DT_UNIFIED_3_PAGES_START */
-// Unified view switcher helper for Login, Client, and User ERP
-const dtRenderSamePage = ({ mode, onMode, corp, onAuth, stats, legacyLogin, legacyClient, legacyUser }) => {
-  if (mode === 'login') {
-    return (
-      <div className="dt-same-page">
-        <SameLoginView
-          onTab={onMode}
-          onAuth={(code) => {
-            onAuth?.(code);
-            onMode?.('user');
-          }}
-        />
-        {legacyLogin ? <div className="dt-same-wrap">{legacyLogin}</div> : null}
-      </div>
-    );
-  }
-  if (mode === 'client') {
-    return (
-      <div className="dt-same-page">
-        <SameClientView onTab={onMode} stats={stats} />
-        {legacyClient ? <div className="dt-same-wrap">{legacyClient}</div> : null}
-      </div>
-    );
-  }
-  return (
-    <div className="dt-same-page">
-      <SameUserView onTab={onMode} stats={stats} />
-      {legacyUser ? <div className="dt-same-wrap">{legacyUser}</div> : null}
-    </div>
-  );
-};
-/* DT_UNIFIED_3_PAGES_END */
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'light');
