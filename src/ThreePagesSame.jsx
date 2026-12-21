@@ -1,6 +1,7 @@
 import React from 'react';
 import './dt-same-3.css';
-import { COMPANIES } from './companies';
+import { COMPANIES as RAW_COMPANIES } from './LoginGate';
+const COMPANIES = Array.isArray(RAW_COMPANIES) ? RAW_COMPANIES : Object.values(RAW_COMPANIES || {});
 import { formatINR } from './formatMoney';
 function BaseLayout({ title, activeTab, onTab, children }) {
   return (
