@@ -8,13 +8,21 @@ export default function SkoteLoginCard({ onAuthenticated, defaultDivision = 'NTC
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!passcode.trim()) {
-      setError('Please enter admin passcode or unlock DRILLTRACK ERP.');
+      setError('Please enter admin access key to unlock DRILLTRACK ERP.');
       return;
     }
     setError('');
+    try {
+      sessionStorage.setItem('dt_skote_auth', '1');
+      sessionStorage.setItem('dt_skote_division', division);
+      if (rememberMe) {
+        localStorage.setItem('dt_skote_division', division);
+      }
+    } catch {}
     if (onAuthenticated) {
-      onAuthenticated({ division, rememberMe });
+      onAuthenticated({ division, rememberMe, passcode: passcode.trim() });
     }
+    window.dispatchEvent(new Event('dt-skote-auth-change'));
   };
   return (
     <div className="min-h-screen flex items-center justify-center p-4">

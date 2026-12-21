@@ -1,5 +1,6 @@
 ﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
+// auth sync handled via SkoteLoginCard
 // import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
 import React, { useState, useEffect, useRef } from 'react';
 import { Lock, CheckCircle2, FileText, Users, Wrench, Search, Plus, Download, Upload, Trash2, Send, MapPin, X, BarChart3, ChevronDown, FileCheck2, Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity, Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList } from "lucide-react";
@@ -790,8 +791,17 @@ export default function App() {
       <SkoteLoginCard
         defaultDivision={(typeof activeCompany !== 'undefined' && activeCompany) || 'NTC'}
         onAuthenticated={({ division, rememberMe }) => {
-          if (division && typeof setActiveCompany === 'function') setActiveCompany(division);
-          if (rememberMe) sessionStorage.setItem('dt_skote_auth', '1');
+          const corpCode = division || 'NTC';
+          try {
+            if (rememberMe) sessionStorage.setItem('dt_skote_auth', '1');
+            sessionStorage.setItem('dt_skote_division', corpCode);
+          } catch {}
+          if (typeof setAuthenticatedCorp === 'function') {
+            setAuthenticatedCorp(corpCode);
+          }
+          if (typeof setShowAdminGate === 'function') {
+            setShowAdminGate(false);
+          }
         }}
       />
     );  }
