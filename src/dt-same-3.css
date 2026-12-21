@@ -1,21 +1,21 @@
 :root {
-  --dt-bg: #eef2f6;
-  --dt-card: #ffffff;
-  --dt-card-2: #f8fafc;
-  --dt-ink: #0f172a;
-  --dt-muted: #64748b;
-  --dt-line: #cbd5e1;
-  --dt-brand: #0f172a;
-  --dt-accent: #2563eb;
+  --dt-bg: #0f172a;
+  --dt-panel: #111827;
+  --dt-card: #182234;
+  --dt-line: #2b3a55;
+  --dt-ink: #f8fafc;
+  --dt-muted: #94a3b8;
+  --dt-accent: #3b82f6;
   --dt-radius: 14px;
 }
 .dt-same-page,
-[data-dt-shell="client"],
-[data-dt-shell="login"],
-[data-dt-shell="erp"] {
+.dt-same-page * {
+  box-sizing: border-box;
+}
+.dt-same-page {
   min-height: 100vh;
-  background: var(--dt-bg) !important;
-  color: var(--dt-ink) !important;
+  background: var(--dt-bg);
+  color: var(--dt-ink);
   font-family: Inter, system-ui, -apple-system, sans-serif;
 }
 .dt-same-wrap {
@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--dt-card);
+  background: var(--dt-panel);
   border: 1px solid var(--dt-line);
   border-radius: var(--dt-radius);
   padding: 14px 18px;
@@ -44,20 +44,24 @@
   border: 1px solid var(--dt-line);
   border-radius: var(--dt-radius);
   padding: 18px;
+  color: var(--dt-ink);
 }
 .dt-same-btn {
   height: 38px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid var(--dt-line);
   border-radius: 10px;
-  background: var(--dt-brand);
-  color: #ffffff;
+  background: var(--dt-panel);
+  color: var(--dt-ink);
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
 }
-.dt-same-btn:hover {
+.dt-same-btn:hover,
+.dt-same-btn.is-active {
   background: var(--dt-accent);
+  border-color: var(--dt-accent);
+  color: #ffffff;
 }
 .dt-same-num {
   font-variant-numeric: tabular-nums;
