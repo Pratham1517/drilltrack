@@ -1,0 +1,38 @@
+:root {
+  --dt-bg: #eef2f7;
+  --dt-surface: #ffffff;
+  --dt-surface-2: #f8fafc;
+  --dt-ink: #0f172a;
+  --dt-muted: #475569;
+  --dt-border: #cbd5e1;
+  --dt-navy: #111827;
+  --dt-accent: #2563eb;
+  --dt-accent-soft: #eff6ff;
+  --dt-ok: #059669;
+  --dt-radius: 14px;
+  --dt-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+}
+html, body {
+  background: var(--dt-bg) !important;
+  color: var(--dt-ink) !important;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+.dt-glass,
+.dt-card,
+[class*="rounded-2xl"],
+[class*="rounded-xl"] {
+  border-color: var(--dt-border);
+}
+.tabular-nums,
+[class*="font-mono"] {
+  font-variant-numeric: tabular-nums;
+}
+/* Normalize primary action surfaces across Client, Login, and Admin */
+.dt-btn-primary {
+  background: var(--dt-navy) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+.dt-btn-primary:hover {
+  background: var(--dt-accent) !important;
+}

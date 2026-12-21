@@ -642,7 +642,7 @@ export default function ClientPortal({
           const baseEst = Math.round(Number(estDepth || 800) * pipeMult * zoneMult);
           const lowEst = Math.round((baseEst * 0.92) / 1000) * 1000;
           const highEst = Math.round((baseEst * 1.08) / 1000) * 1000;
-          const recHp = Number(estDepth) >= 850 ? '15 HP (18?20 Stage)' : Number(estDepth) >= 650 ? '10 HP (14 Stage)' : '7.5 HP (10 Stage)';
+          const recHp = Number(estDepth) >= 850 ? '15 HP (18–20 Stage)' : Number(estDepth) >= 650 ? '10 HP (14 Stage)' : '7.5 HP (10 Stage)';
           return (
             <section className={`rounded-2xl p-6 sm:p-10 space-y-6 max-w-4xl mx-auto ${cardStyle}`}>
               <div>
