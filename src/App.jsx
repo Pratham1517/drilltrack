@@ -776,13 +776,13 @@ export default function App() {
 
   if (!authenticatedCorp && !showAdminGate) {
     return (
-      <ClientPortal
+      <div className="dt-client-studio-wrap min-h-screen p-3 sm:p-6"><div className="max-w-[1440px] mx-auto dt-glass overflow-hidden"><ClientPortal
         isDark={isDark}
         toggleTheme={toggleTheme}
         maintenanceMode={maintenanceMode}
         onOpenAdminLogin={() => setShowAdminGate(true)}
         onNewLeadSubmit={handleNewLeadFromPortal}
-      />
+      /></div></div>
     );
   }
 
