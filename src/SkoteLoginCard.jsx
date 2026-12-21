@@ -64,13 +64,13 @@ export default function SkoteLoginCard({ onAuthenticated, defaultDivision = 'NTC
           {error ? <p className="text-xs font-bold text-[#f03e3e]">{error}</p> : null}
           <div className="flex items-center justify-between pt-1">
             <SkoteCheckbox checked={rememberMe} onChange={setRememberMe} label="Remember session" />
-            <span className="text-[11px] text-slate-400 font-semibold">Odhav ? Ahmedabad</span>
+            <span className="text-[11px] text-slate-400 font-semibold">Odhav · Ahmedabad</span>
           </div>
           <button
             type="submit"
             className="w-full py-2.5 rounded-xl bg-[#151b2b] hover:bg-[#556ee6] text-white text-xs font-extrabold tracking-wide shadow transition-colors cursor-pointer"
           >
-            Log In to Executive Studio ?
+            Log In to Executive Studio →
           </button>
         </form>
       </div>
