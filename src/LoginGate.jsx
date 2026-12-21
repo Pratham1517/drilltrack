@@ -1,25 +1,27 @@
 import React from 'react';
 import SkoteLoginCard from './SkoteLoginCard';
-export const COMPANIES = {
-  NTC: {
+export const COMPANIES = [
+  {
     code: 'NTC',
     name: 'Narnarayan Tubewell Company',
     shortName: 'Narnarayan',
+    badge: 'GST ? NTC',
     gstin: '24IDMPP4157E1ZA',
     hasGst: true,
     city: 'Ahmedabad',
     bank: 'HDFC Bank',
   },
-  STC: {
+  {
     code: 'STC',
     name: 'Sahjanand Tubewell Company',
     shortName: 'Sahjanand',
+    badge: 'Odhav ? STC',
     gstin: '',
     hasGst: false,
     city: 'Odhav, Ahmedabad',
     bank: 'HDFC Bank',
   },
-};
+];
 export function BrandLogo() {
   return <span className="font-black tracking-wide text-sm">DRILLTRACK</span>;
 }

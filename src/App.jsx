@@ -1795,7 +1795,7 @@ export default function App() {
                     {(currentComp?.name || "Narnarayan Tubewell Company")}
                   </p>
                   <p className="text-[10px] font-mono-num text-zinc-400 truncate mt-0.5">
-                    {Boolean(currentComp?.hasGst) ? currentComp.gst : currentComp.badge}
+                    {Boolean(currentComp?.hasGst) ? currentComp.gst : (currentComp?.badge || "ERP")}
                   </p>
                 </div>
               </div>
@@ -2059,7 +2059,7 @@ export default function App() {
                             {(currentComp?.name || "Narnarayan Tubewell Company")}
                           </h1>
                           <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded-md ${ui.softBadge}`}>
-                            {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
+                            {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || "ERP")}
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 mt-0.5">{currentComp.tagline}</p>
