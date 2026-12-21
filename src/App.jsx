@@ -1,4 +1,3 @@
-import './dt-same-3.css';
 ﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
@@ -777,7 +776,7 @@ export default function App() {
 
   if (!authenticatedCorp && !showAdminGate) {
     return (
-      <div className="dt-same-page dt-client-studio-wrap min-h-screen p-3 sm:p-6"><div className="max-w-[1440px] mx-auto dt-glass overflow-hidden"><ClientPortal
+      <div className="dt-client-studio-wrap min-h-screen p-3 sm:p-6"><div className="max-w-[1440px] mx-auto dt-glass overflow-hidden"><ClientPortal
         isDark={isDark}
         toggleTheme={toggleTheme}
         maintenanceMode={maintenanceMode}
