@@ -1,3 +1,4 @@
+import './dt-same-3.css';
 import './theme.css';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { StrictMode } from 'react'
