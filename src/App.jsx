@@ -1766,7 +1766,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen flex overflow-x-hidden transition-colors duration-200 pb-16 lg:pb-0 ${ui.pageBg}`}>
+    <div className={`dt-same-page min-h-screen flex overflow-x-hidden transition-colors duration-200 pb-16 lg:pb-0 ${ui.pageBg}`}>
       {/* SINGLE CLEAN SIDEBAR */}
       <aside className={`hidden lg:flex w-72 border-r flex-col justify-between p-4 shrink-0 print:hidden ${ui.sidebarBg}`}>
         <div className="space-y-5">
