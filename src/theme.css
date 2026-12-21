@@ -1,121 +1,104 @@
 :root {
-  --skote-sidebar-bg: #2a3042;
-  --skote-sidebar-hover: #32394e;
-  --skote-canvas: #f8f8fb;
-  --skote-card-bg: #ffffff;
-  --skote-primary: #556ee6;
-  --skote-primary-hover: #485ec4;
-  --skote-primary-soft: rgba(85, 110, 230, 0.12);
-  --skote-success: #34c38f;
-  --skote-success-soft: rgba(52, 195, 143, 0.14);
-  --skote-warning: #f1b44c;
-  --skote-warning-soft: rgba(241, 180, 76, 0.16);
-  --skote-danger: #f46a6a;
-  --skote-danger-soft: rgba(244, 106, 106, 0.14);
-  --skote-text-main: #495057;
-  --skote-text-muted: #74788d;
-  --skote-border: #eff2f7;
+  --dt-rail: #151b2b;
+  --dt-rail-2: #232b42;
+  --dt-bg: #f4f6fb;
+  --dt-surface: rgba(255, 255, 255, 0.92);
+  --dt-ink: #182032;
+  --dt-muted: #64708a;
+  --dt-line: #e4e9f2;
+  --dt-indigo: #556ee6;
+  --dt-indigo-2: #3b5bdb;
+  --dt-emerald: #12b886;
+  --dt-amber: #f59f00;
+  --dt-rose: #f03e3e;
 }
 
 body {
-  background-color: var(--skote-canvas);
-  color: var(--skote-text-main);
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(900px 420px at 85% -5%, rgba(85, 110, 230, 0.14), transparent 60%),
+    radial-gradient(700px 380px at 15% 0%, rgba(18, 184, 134, 0.08), transparent 55%),
+    var(--dt-bg);
+  color: var(--dt-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .num-tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.skote-card {
-  background: var(--skote-card-bg);
-  border: 1px solid var(--skote-border);
-  border-radius: 0.5rem;
-  box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+.dt-glass {
+  background: var(--dt-surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--dt-line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px -12px rgba(20, 27, 45, 0.09);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease;
 }
 
-.skote-card-hover:hover {
+.dt-lift:hover {
   transform: translateY(-3px);
-  box-shadow: 0 1rem 2rem rgba(18, 38, 63, 0.07);
+  border-color: rgba(85, 110, 230, 0.35);
+  box-shadow: 0 18px 36px -14px rgba(85, 110, 230, 0.18);
+}
+
+@keyframes dtDrawerIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.dt-drawer-in {
+  animation: dtDrawerIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dtPopIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dt-pop-in {
+  animation: dtPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .submenu-collapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease-out;
+  transition: grid-template-rows 0.24s ease-out;
 }
-.submenu-collapse.open {
-  grid-template-rows: 1fr;
-}
-.submenu-inner {
-  overflow: hidden;
-}
-
-@keyframes skoteFadeScale {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.animate-skote-modal {
-  animation: skoteFadeScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+.submenu-collapse.open { grid-template-rows: 1fr; }
+.submenu-inner { overflow: hidden; }
 
 .skote-toggle {
   position: relative;
   display: inline-flex;
-  width: 40px;
-  height: 22px;
-  border-radius: 9999px;
-  background-color: #ced4da;
-  transition: background-color 0.2s ease;
+  width: 42px;
+  height: 23px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
   cursor: pointer;
 }
-.skote-toggle[data-checked="true"] {
-  background-color: var(--skote-primary);
-}
+.skote-toggle[data-checked="true"] { background: var(--dt-indigo); }
 .skote-toggle-thumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.skote-toggle[data-checked="true"] .skote-toggle-thumb {
-  transform: translateX(18px);
-}
+.skote-toggle[data-checked="true"] .skote-toggle-thumb { transform: translateX(19px); }
 
-.skote-checkbox,
-.skote-radio {
-  accent-color: var(--skote-primary);
+.skote-checkbox, .skote-radio {
+  accent-color: var(--dt-indigo);
   width: 16px;
   height: 16px;
   cursor: pointer;
 }
 
-.badge-soft-success {
-  background-color: var(--skote-success-soft);
-  color: #1f9d70;
-}
-.badge-soft-warning {
-  background-color: var(--skote-warning-soft);
-  color: #b87d14;
-}
-.badge-soft-danger {
-  background-color: var(--skote-danger-soft);
-  color: #d64545;
-}
-.badge-soft-primary {
-  background-color: var(--skote-primary-soft);
-  color: var(--skote-primary);
-}
+.badge-soft-success { background: rgba(18, 184, 134, 0.14); color: #0ca678; }
+.badge-soft-warning { background: rgba(245, 159, 0, 0.16); color: #c77d00; }
+.badge-soft-danger  { background: rgba(240, 62, 62, 0.14); color: #d92d20; }
+.badge-soft-primary { background: rgba(85, 110, 230, 0.14); color: #4258c9; }

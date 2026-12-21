@@ -1,4 +1,6 @@
 ﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
+import SkoteLoginCard from './SkoteLoginCard';
+// import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
 import React, { useState, useEffect, useRef } from 'react';
 import { Lock, CheckCircle2, FileText, Users, Wrench, Search, Plus, Download, Upload, Trash2, Send, MapPin, X, BarChart3, ChevronDown, FileCheck2, Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity, Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList } from "lucide-react";
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
@@ -785,19 +787,14 @@ export default function App() {
 
   if (!authenticatedCorp && showAdminGate) {
     return (
-      <LoginGate
-        isDark={isDark}
-        toggleTheme={toggleTheme}
-        savedPin={savedPin}
-        setSavedPin={handleUpdateMasterPin}
-        onBackToClientPortal={() => setShowAdminGate(false)}
-        onLoginSuccess={(corpCode) => {
-          setAuthenticatedCorp(corpCode);
-          setShowAdminGate(false);
+      <SkoteLoginCard
+        defaultDivision={activeCompany || 'NTC'}
+        onAuthenticated={({ division, rememberMe }) => {
+          if (division && typeof setActiveCompany === 'function') setActiveCompany(division);
+          if (rememberMe) sessionStorage.setItem('dt_skote_auth', '1');
         }}
       />
-    );
-  }
+    );  }
 
   const corp = authenticatedCorp;
   const currentComp = COMPANIES.find((c) => c.code === corp) || COMPANIES[0];
