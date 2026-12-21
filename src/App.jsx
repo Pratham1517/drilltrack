@@ -807,7 +807,7 @@ export default function App() {
     );  }
 
   const corp = authenticatedCorp;
-  const currentComp = COMPANIES.find((c) => c.code === corp) || COMPANIES[0];
+  const currentComp = (Array.isArray(COMPANIES) ? COMPANIES : []).find((c) => c.code === corp) || COMPANIES[0];
   const currentBank = bankProfiles[corp] || DEFAULT_BANK_DETAILS[corp];
   const corpDocs = store.docs.filter((d) => d.corp === corp);
   const corpInvoices = corpDocs.filter((d) => d.type === 'Invoice');
@@ -1244,14 +1244,14 @@ export default function App() {
         }),
       };
       syncStoreToCloud(nextStore);
-      const refreshedDoc = nextStore.docs.find((d) => d.id === docItem.id);
+      const refreshedDoc = (Array.isArray(nextStore?.docs) ? nextStore.docs : []).find((d) => d.id === docItem.id);
       setSelectedDoc(refreshedDoc || null);
     });
   };
 
   const handleSaveExpense = (e) => {
     e.preventDefault();
-    const linkedDoc = corpDocs.find((d) => String(d.id) === String(expForm.docId));
+    const linkedDoc = (Array.isArray(corpDocs) ? corpDocs : []).find((d) => String(d.id) === String(expForm.docId));
     const siteLabel = linkedDoc ? `${linkedDoc.partyName} (${linkedDoc.location})` : expForm.site || 'General Site';
 
     let nextStore;
@@ -1334,7 +1334,7 @@ export default function App() {
   // MATERIAL DELIVERY CHALLAN + AUTO STOCK DEDUCTION
   const handleCreateChallan = (e) => {
     e.preventDefault();
-    const stk = stockList.find((s) => s.id === challanForm.stockId) || stockList[0];
+    const stk = (Array.isArray(stockList) ? stockList : []).find((s) => s.id === challanForm.stockId) || stockList[0];
     const qtyNum = Number(challanForm.qtySent || 0);
     if (qtyNum <= 0) return;
 
