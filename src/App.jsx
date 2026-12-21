@@ -1006,7 +1006,7 @@ export default function App() {
 
   const boqSubTotal = boqItems.reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0);
   const boqGrandTotal =
-    currentComp.hasGst && form.withGst ? Math.round(boqSubTotal * 1.18) : Math.round(boqSubTotal);
+    Boolean(currentComp?.hasGst) && form.withGst ? Math.round(boqSubTotal * 1.18) : Math.round(boqSubTotal);
 
   const openCreateModal = (type, prefill = null) => {
     setEditingDocId(null);
@@ -1025,7 +1025,7 @@ export default function App() {
       rigCost: '',
       labourCost: '',
       stage: type === 'Quotation' ? 'QUOTATION SENT' : '01. ADVANCE LOCKED (30%)',
-      withGst: currentComp.hasGst,
+      withGst: Boolean(currentComp?.hasGst),
     });
     setBoqItems([
       { id: 1, desc: '10" / 8" Borewell Drilling Charges', unit: 'FT', qty: 500, rate: 0 },
@@ -1053,7 +1053,7 @@ export default function App() {
         rigCost: docItem.rigCost || '',
         labourCost: docItem.labourCost || '',
         stage: docItem.stage === 'PAID IN FULL' ? '04. FINAL BILLING DUE' : (docItem.stage || '01. ADVANCE LOCKED (30%)'),
-        withGst: docItem.withGst !== undefined ? docItem.withGst : currentComp.hasGst,
+        withGst: docItem.withGst !== undefined ? docItem.withGst : Boolean(currentComp?.hasGst),
       });
       setBoqItems(
         docItem.boqItems && docItem.boqItems.length > 0
@@ -1365,13 +1365,13 @@ export default function App() {
   };
 
   const shareChallanWhatsApp = (ch) => {
-    const msg = `*MATERIAL DELIVERY CHALLAN — ${currentComp.name}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
+    const msg = `*MATERIAL DELIVERY CHALLAN — ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
   // CA GSTR-1 CSV / EXCEL EXPORT
   const downloadGstr1Csv = () => {
-    const gstInvoices = corpInvoices.filter((d) => currentComp.hasGst && d.withGst !== false);
+    const gstInvoices = corpInvoices.filter((d) => Boolean(currentComp?.hasGst) && d.withGst !== false);
     const headers = ['Invoice No', 'Date', 'Party Name', 'Party GSTIN', 'Site Location', 'Taxable Value', 'CGST (9%)', 'SGST (9%)', 'Grand Total'];
     const rows = gstInvoices.map((inv) => {
       const grand = Number(inv.totalAmount || 0);
@@ -1465,7 +1465,7 @@ export default function App() {
   const sendWhatsAppReminder = (docItem) => {
     const due = getDocDue(docItem);
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*Payment Reminder — ${currentComp.name}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ₹${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ₹${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ₹${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
+    const msg = `*Payment Reminder — ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ₹${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ₹${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ₹${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1514,7 +1514,7 @@ export default function App() {
       ? [{ id: 1, desc: studioDoc.scope || 'Tube Well Drilling & Casing Installation', unit: 'FT', qty: Number(studioDoc.footage || 0), rate: Number(studioDoc.rate || 0) }]
       : [];
   const studioSubTotal = studioItems.reduce((sum, it) => sum + Number(it.qty || 0) * Number(it.rate || 0), 0);
-  const studioApplyGst = currentComp.hasGst && studioDoc?.withGst !== false;
+  const studioApplyGst = Boolean(currentComp?.hasGst) && studioDoc?.withGst !== false;
   const studioCgst = studioApplyGst ? Math.round(studioSubTotal * 0.09) : 0;
   const studioSgst = studioApplyGst ? Math.round(studioSubTotal * 0.09) : 0;
   const studioGrandTotal = studioSubTotal + studioCgst + studioSgst;
@@ -1539,13 +1539,13 @@ export default function App() {
     const gstText = studioApplyGst ? `%0AGSTIN: ${currentComp.gst} (18% GST Incl.)` : '';
     const bankText = `%0A*Bank:* ${currentBank.bankName} | A/c: ${currentBank.accountNo} | IFSC: ${currentBank.ifsc}`;
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*${currentComp.name}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ₹${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ₹${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ₹${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
+    const msg = `*${(currentComp?.name || "Narnarayan Tubewell Company")}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ₹${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ₹${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ₹${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
   const shareBankDetailsWhatsApp = () => {
     const upiLine = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const gstLine = currentComp.hasGst ? `%0A*GSTIN:* ${currentComp.gst}` : '';
+    const gstLine = Boolean(currentComp?.hasGst) ? `%0A*GSTIN:* ${currentComp.gst}` : '';
     const msg = `*${currentBank.accountName}*${gstLine}%0A*Bank:* ${currentBank.bankName}%0A*A/c No:* ${currentBank.accountNo}%0A*IFSC Code:* ${currentBank.ifsc}%0A*Branch:* ${currentBank.branch}${upiLine}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
@@ -1792,10 +1792,10 @@ export default function App() {
                 <div className="min-w-0">
                   <p className="font-mono-num font-extrabold text-xs text-[#B88E28]">{corp}</p>
                   <p className="font-display font-bold text-xs leading-tight mt-0.5 truncate">
-                    {currentComp.name}
+                    {(currentComp?.name || "Narnarayan Tubewell Company")}
                   </p>
                   <p className="text-[10px] font-mono-num text-zinc-400 truncate mt-0.5">
-                    {currentComp.hasGst ? currentComp.gst : currentComp.badge}
+                    {Boolean(currentComp?.hasGst) ? currentComp.gst : currentComp.badge}
                   </p>
                 </div>
               </div>
@@ -2056,10 +2056,10 @@ export default function App() {
                         <span className="font-mono-num text-xs font-extrabold text-[#B88E28]">{corp}</span>
                         <div className="flex items-center flex-wrap gap-2">
                           <h1 className="font-display font-bold text-lg sm:text-xl tracking-tight">
-                            {currentComp.name}
+                            {(currentComp?.name || "Narnarayan Tubewell Company")}
                           </h1>
                           <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded-md ${ui.softBadge}`}>
-                            {currentComp.hasGst ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
+                            {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : currentComp.badge}
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 mt-0.5">{currentComp.tagline}</p>
@@ -2219,7 +2219,7 @@ export default function App() {
                         <BarChart3 className="w-4 h-4" />
                         <span>CA &amp; Financial Statement</span>
                       </button>
-                      {currentComp.hasGst && (
+                      {Boolean(currentComp?.hasGst) && (
                         <button
                           onClick={downloadGstr1Csv}
                           title="Export GSTR-1 CSV for CA"
@@ -2240,11 +2240,11 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Official Bills — {currentComp.name}</h2>
+                    <h2 className="font-display font-bold text-lg">Official Bills — {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {currentComp.hasGst && (
+                    {Boolean(currentComp?.hasGst) && (
                       <button
                         onClick={downloadGstr1Csv}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.innerBoxBg}`}
@@ -2270,7 +2270,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates — {currentComp.name}</h2>
+                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates — {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Send rate proposals &amp; convert approved quotes into official bills</p>
                   </div>
                   <button
@@ -2505,7 +2505,7 @@ export default function App() {
                   <div>
                     <h3 className="font-display font-bold text-lg">Material Purchases ? Pipe, Motor &amp; Gravel</h3>
                     <p className="text-xs text-zinc-400">
-                      Track purchased pipes, submersible motors, gravel, and site items ({currentComp.name})
+                      Track purchased pipes, submersible motors, gravel, and site items ({(currentComp?.name || "Narnarayan Tubewell Company")})
                     </p>
                   </div>
                   <button
@@ -2798,7 +2798,7 @@ export default function App() {
         </div>
 
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
-          <span className="font-mono-num">DRILLTRACK • {currentComp.name}</span>
+          <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
         </footer>
       </div>
@@ -2906,12 +2906,12 @@ export default function App() {
                       <div className="flex items-center space-x-3">
                         <CompanyLogo code={corp} size="md" />
                         <div>
-                          <h1 className="text-xl font-black tracking-tight text-zinc-900">{currentComp.name}</h1>
+                          <h1 className="text-xl font-black tracking-tight text-zinc-900">{(currentComp?.name || "Narnarayan Tubewell Company")}</h1>
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
                       <p className="text-xs text-zinc-600 mt-2">{currentBank.address} • Contact: {currentBank.phone}</p>
-                      {currentComp.hasGst && (
+                      {Boolean(currentComp?.hasGst) && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
                           GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
                         </p>
@@ -3060,7 +3060,7 @@ export default function App() {
                   <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Receiver&apos;s Signature &amp; Stamp</div>
                     <div className="text-right">
-                      <p className="font-black text-zinc-900">For, {currentBank.signatory || currentComp.name}</p>
+                      <p className="font-black text-zinc-900">For, {currentBank.signatory || (currentComp?.name || "Narnarayan Tubewell Company")}</p>
                       <p className="text-zinc-600 mt-5 font-bold">Authorised Signatory</p>
                     </div>
                   </div>
@@ -3075,7 +3075,7 @@ export default function App() {
                     <div className="flex items-center space-x-3">
                       <CompanyLogo code={corp} size="md" />
                       <div>
-                        <h2 className="text-lg font-black uppercase">{currentComp.name}</h2>
+                        <h2 className="text-lg font-black uppercase">{(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                         <p className="text-[11px] font-bold text-zinc-500">BOREHOLE STRATA LOG &amp; SUBMERSIBLE PUMP CERTIFICATE</p>
                       </div>
                     </div>
@@ -3150,7 +3150,7 @@ export default function App() {
                   <div className="pt-6 flex justify-between items-end text-xs">
                     <div className="text-zinc-400">Tested via High-Pressure Air Compressor</div>
                     <div className="text-right">
-                      <p className="font-black">For, {currentBank.signatory || currentComp.name}</p>
+                      <p className="font-black">For, {currentBank.signatory || (currentComp?.name || "Narnarayan Tubewell Company")}</p>
                       <p className="font-bold text-zinc-600 mt-4">Authorized Engineer &amp; Signatory</p>
                     </div>
                   </div>
@@ -3170,8 +3170,8 @@ export default function App() {
                 {modal === 'EditDoc'
                   ? `Edit ${form.docType} — ${form.partyName || 'Entry'}`
                   : modal === 'Quotation'
-                  ? `New Quotation (${currentComp.name})`
-                  : `New Official Bill (${currentComp.name})`}
+                  ? `New Quotation (${(currentComp?.name || "Narnarayan Tubewell Company")})`
+                  : `New Official Bill (${(currentComp?.name || "Narnarayan Tubewell Company")})`}
               </h3>
               <button onClick={() => setModal(null)} className="text-zinc-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
@@ -3240,13 +3240,13 @@ export default function App() {
                 ))}
 
                 <div className="flex items-center justify-between pt-2 border-t border-zinc-500/20">
-                  {currentComp.hasGst ? (
+                  {Boolean(currentComp?.hasGst) ? (
                     <label className="flex items-center space-x-2">
                       <input type="checkbox" checked={form.withGst} onChange={(e) => setForm({ ...form, withGst: e.target.checked })} />
                       <span>Apply 18% GST ({currentComp.gst})</span>
                     </label>
                   ) : (
-                    <span className="text-zinc-400">Non-GST ({currentComp.name})</span>
+                    <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
                     Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
@@ -3284,14 +3284,14 @@ export default function App() {
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'DeliveryChallan' && `Issue Material Delivery Challan`}
-                {modal === 'BankQR' && `${currentComp.name} — Bank & UPI`}
+                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} — Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
                 {modal === 'EditRig' && `Update Rig Deployment`}
                 {modal === 'EditStock' && `Update Yard Stock`}
                 {modal === 'AddVendor' && `Add Supplier Purchase Bill`}
                 {modal === 'PayVendor' && `Pay Supplier — ${selectedVendor?.vendorName}`}
                 {modal === 'PinSettings' && 'Master PIN Security Settings'}
-                {modal === 'Reports' && (currentComp.hasGst ? `CA Summary (${currentComp.gst})` : `Summary (${currentComp.name})`)}
+                {modal === 'Reports' && (Boolean(currentComp?.hasGst) ? `CA Summary (${currentComp.gst})` : `Summary (${(currentComp?.name || "Narnarayan Tubewell Company")})`)}
                 {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
                 {modal === 'Payment' && `Record Partial Payment`}
                 {modal === 'Ledger' && `Payment Ledger — ${selectedDoc?.partyName}`}
@@ -3673,15 +3673,15 @@ export default function App() {
             {modal === 'Reports' && (
               <div className="space-y-3">
                 <div className={`p-4 rounded-2xl space-y-2 font-mono-num ${ui.innerBoxBg}`}>
-                  <p className="font-sans"><strong>Company:</strong> {currentComp.name}</p>
-                  {currentComp.hasGst && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
+                  <p className="font-sans"><strong>Company:</strong> {(currentComp?.name || "Narnarayan Tubewell Company")}</p>
+                  {Boolean(currentComp?.hasGst) && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
                   <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
                   <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
                   <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
                   <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
-                {currentComp.hasGst && (
+                {Boolean(currentComp?.hasGst) && (
                   <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
                     <FileSpreadsheet className="w-4 h-4" />
                     <span>Download GSTR-1 CSV (Excel for CA)</span>
