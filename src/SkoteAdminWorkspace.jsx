@@ -67,8 +67,12 @@ export default function SkoteAdminWorkspace({
   const [showGstOverlay, setShowGstOverlay] = useState(true);
   const [alertMode, setAlertMode] = useState('instant');
 
+  const safeBills = Array.isArray(bills) ? bills : [];
+  const safeQuotations = Array.isArray(quotations) ? quotations : [];
+  const safePurchases = Array.isArray(purchases) ? purchases : [];
+  const safeExpenses = Array.isArray(expenses) ? expenses : [];
   const allReports = useMemo(
-    () => buildAllReports({ bills, quotations, purchases, expenses, companyCode: activeCompany }),
+    () => buildAllReports({ bills: safeBills, quotations: safeQuotations, purchases: safePurchases, expenses: safeExpenses, companyCode: activeCompany }),
     [bills, quotations, purchases, expenses, activeCompany]
   );
 
