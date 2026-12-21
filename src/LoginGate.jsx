@@ -43,7 +43,7 @@ export function BrandLogo({ size = 'md' }) {
       ? 'w-14 h-14 rounded-2xl p-1.5'
       : 'w-11 h-11 rounded-xl p-1.5';
   return (
-    <div className={`${dim} bg-[#121214] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-lg`}>
+    <div data-dt-shell="login" className={`${dim} bg-[#121214] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-lg`}>
       <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
         <defs>
           <linearGradient id="dtRoyalGold" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">

@@ -139,7 +139,7 @@ export default function SkoteAdminWorkspace({
     );
 
   return (
-    <div className="min-h-screen flex">
+    <div data-dt-shell="erp" className="min-h-screen flex">
       <aside className={`${railCompact ? 'w-20' : 'w-64'} shrink-0 bg-[#151b2b] text-slate-300 transition-all duration-200 hidden md:flex flex-col justify-between`}>
         <div>
           <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">

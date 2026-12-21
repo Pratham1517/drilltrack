@@ -25,7 +25,7 @@ export default function SkoteLoginCard({ onAuthenticated, defaultDivision = 'NTC
     window.dispatchEvent(new Event('dt-skote-auth-change'));
   };
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div data-dt-shell="login" className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md dt-glass dt-lift overflow-hidden dt-pop-in">
         <div className="bg-gradient-to-r from-[#151b2b] to-[#26314f] px-6 py-5 flex items-center justify-between text-white">
           <div>
