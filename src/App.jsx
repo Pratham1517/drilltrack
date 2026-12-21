@@ -788,7 +788,7 @@ export default function App() {
   if (!authenticatedCorp && showAdminGate) {
     return (
       <SkoteLoginCard
-        defaultDivision={activeCompany || 'NTC'}
+        defaultDivision={(typeof activeCompany !== 'undefined' && activeCompany) || 'NTC'}
         onAuthenticated={({ division, rememberMe }) => {
           if (division && typeof setActiveCompany === 'function') setActiveCompany(division);
           if (rememberMe) sessionStorage.setItem('dt_skote_auth', '1');
