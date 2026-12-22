@@ -91,7 +91,6 @@ export default async function handler(req, res) {
       }
       lastStatus = response.status;
       lastError = data?.error?.message || lastError;
-      // 503 (busy) or 404 (unavailable) hoy to next model try karo
       if (response.status !== 503 && response.status !== 404) {
         break;
       }
