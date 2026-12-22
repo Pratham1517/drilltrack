@@ -469,7 +469,7 @@ export default function ClientPortal({
 <div className="flex flex-wrap gap-3 pt-2">
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Sahjanand Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Sahjanand Quote PDF</button>
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Narnarayan Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Narnarayan Quote PDF</button>
-  <button type="button" onClick={dtExportLeadsCsv} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Export Leads CSV</button>
+  <button type="button" onClick={dtExportLeadsCsv} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Export Leads CSV</button>  <button type="button" onClick={() => { dtClearLeadsLocal(); alert('Local leads cleared.'); }} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Clear Local Leads</button>
 </div>
 
   const portalNav = [
@@ -773,7 +773,7 @@ export default function ClientPortal({
                 type="tel"
                 value={aiClientPhone}
                 onChange={(e) => setAiClientPhone(e.target.value)}
-                placeholder="Optional Mobile No."
+                placeholder="Optional Mobile No."                <span className="text-[11px] opacity-75 font-mono-num">Remaining today: {dtRemainingDailyUsage()}/{DT_DAILY_LIMIT}</span>
                 className={`px-3.5 py-2 rounded-lg text-xs font-mono-num focus:outline-none ${subtleBox}`}
               />
             </div>
