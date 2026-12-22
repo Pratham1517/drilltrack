@@ -215,6 +215,21 @@ function generateIntelligentAnswer(rawQuestion) {
   return `${blocks.join('\n\n')}\n\n${footerNote}`;
 }
 
+function dtRemainingDailyUsage() {
+  return Math.max(0, DT_DAILY_LIMIT - dtReadDailyUsage());
+}
+function dtReadLeadsLocal() {
+  try {
+    return JSON.parse(localStorage.getItem('dt_leads_v1') || '[]');
+  } catch {
+    return [];
+  }
+}
+function dtClearLeadsLocal() {
+  try {
+    localStorage.removeItem('dt_leads_v1');
+  } catch {}
+}
 function dtSaveLeadLocal(lead) {
   try {
     const list = JSON.parse(localStorage.getItem('dt_leads_v1') || '[]');
@@ -236,6 +251,14 @@ function dtExportLeadsCsv() {
     a.click();
     URL.revokeObjectURL(url);
   } catch {}
+}
+function dtEscapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 function dtPrintQuotation(inquiry, firmName = 'Sahjanand Tubewell Company') {
   const w = window.open('', '_blank', 'width=860,height=900');
