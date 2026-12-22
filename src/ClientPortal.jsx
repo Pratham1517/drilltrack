@@ -215,6 +215,28 @@ function generateIntelligentAnswer(rawQuestion) {
   return `${blocks.join('\n\n')}\n\n${footerNote}`;
 }
 
+function dtSaveLeadLocal(lead) {
+  try {
+    const list = JSON.parse(localStorage.getItem('dt_leads_v1') || '[]');
+    list.unshift({ ...lead, savedAt: new Date().toISOString() });
+    localStorage.setItem('dt_leads_v1', JSON.stringify(list.slice(0, 200)));
+  } catch {}
+}
+function dtExportLeadsCsv() {
+  try {
+    const list = JSON.parse(localStorage.getItem('dt_leads_v1') || '[]');
+    const headers = ['savedAt','clientName','clientPhone','clientSite','projectType','pipeType','billingType','notes'];
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [headers.join(','), ...list.map((r) => headers.map((h) => esc(r[h])).join(','))];
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `drilltrack-leads-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {}
+}
 function dtPrintQuotation(inquiry, firmName = 'Sahjanand Tubewell Company') {
   const w = window.open('', '_blank', 'width=860,height=900');
   if (!w) return;
