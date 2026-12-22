@@ -1,3 +1,23 @@
+const DT_DAILY_LIMIT = 25;
+function dtReadDailyUsage() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const raw = JSON.parse(localStorage.getItem('dt_ai_daily_usage') || '{}');
+    return raw.date === today ? Number(raw.count || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+function dtBumpDailyUsage() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const next = dtReadDailyUsage() + 1;
+    localStorage.setItem('dt_ai_daily_usage', JSON.stringify({ date: today, count: next }));
+    return next;
+  } catch {
+    return 0;
+  }
+}
 import React, { useState } from 'react';
 import {
   Lock, CheckCircle2, Send, Sun, Moon,
@@ -197,7 +217,7 @@ function generateIntelligentAnswer(rawQuestion) {
 
 async function askGeminiEngineer(question, phone) {
   try {
-    const res = await fetch('/api/gemini', {
+    const res = dtBumpDailyUsage(); await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, phone, context: 'DRILLTRACK Ahmedabad Borewell' }),
