@@ -102,3 +102,16 @@ body[data-theme="dark"] #root {
 .dt-portal-dark section {
   background-color: #09090b !important;
 }
+html.dark,
+html.dark body,
+html.dark #root,
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+body.dark,
+body[data-theme="dark"],
+.dt-portal-dark,
+.dt-portal-dark > div {
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+}
