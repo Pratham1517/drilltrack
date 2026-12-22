@@ -2,7 +2,7 @@ const RATE_WINDOW_MS = 60 * 1000;
 const MAX_PER_MINUTE = 6;
 const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_PER_DAY = 25;
-const MAX_CHARS = 600;
+const MAX_CHARS = 1200;
 const ipBuckets = globalThis.__dtGeminiBuckets || new Map();
 globalThis.__dtGeminiBuckets = ipBuckets;
 function getClientIp(req) {
@@ -50,7 +50,9 @@ export default async function handler(req, res) {
     if (finalPrompt.length > MAX_CHARS) {
       return res.status(400).json({ error: `Prompt too long (max ${MAX_CHARS} characters).` });
     }
-    const headerContext = [context, phone ? `Client Phone: ${phone}` : ''].filter(Boolean).join(' | ');
+    const systemInstruction =
+      'You are DrillTrack AI Engineer for borewell, tubewell, deep-aquifer drilling, casing, submersible pumps, compressor flushing, geology, and estimation in Ahmedabad & Gujarat. Answer ANY open-ended question in this field accurately and practically—never restrict replies to preset buttons or sample questions. Reply in the same language as the user (Gujarati or English).';
+    const meta = [context, phone ? `Client Phone: ${phone}` : ''].filter(Boolean).join(' | ');
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     const response = await fetch(url, {
       method: 'POST',
@@ -59,12 +61,17 @@ export default async function handler(req, res) {
         'x-goog-api-key': apiKey,
       },
       body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
         contents: [
           {
             role: 'user',
-            parts: [{ text: headerContext ? `${headerContext}\n\n${finalPrompt}` : finalPrompt }],
+            parts: [{ text: meta ? `${meta}\n\n${finalPrompt}` : finalPrompt }],
           },
         ],
+        generationConfig: {
+          temperature: 0.5,
+          maxOutputTokens: 1200,
+        },
       }),
     });
     const data = await response.json();
