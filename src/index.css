@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 @layer base {
@@ -49,25 +49,19 @@
 
 /* DRILLTRACK_NUM_FIX */
 .tabular-nums, table td, table th { font-variant-numeric: tabular-nums; font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; }
-body,
-#root,
-.dt-portal-dark,
-.dt-portal-light {
-  background-attachment: fixed;
-}
-html.dark body,
 .dt-portal-dark {
-  background-color: #09090b;
+  background-color: #09090b !important;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  background-attachment: fixed !important;
 }
-html:not(.dark) body,
 .dt-portal-light {
-  background-color: #f5f2ec;
+  background-color: #f5f2ec !important;
   background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(24, 24, 27, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.08) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  background-attachment: fixed !important;
 }
