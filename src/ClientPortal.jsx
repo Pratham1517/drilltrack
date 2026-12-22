@@ -258,7 +258,10 @@ export default function ClientPortal({
 
   if (maintenanceMode) {
     return (
-      <div data-dt-shell="client" className={`min-h-screen flex flex-col justify-between p-6 ${pageSurface}`}>
+     <div
+  data-dt-shell="client"
+  className={isDark ? 'min-h-screen bg-[#09090B] text-zinc-100' : 'min-h-screen bg-[#F5F2EC] text-zinc-900'}
+>
         <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
           <div className="flex items-center space-x-3">
             <BrandLogo size="md" />
