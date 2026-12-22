@@ -75,4 +75,9 @@
 }
 .dt-portal-dark [class*="border-stone-"] {
   border-color: #27272a !important;
+}.dt-portal-light .bg-\[\#111114\],
+.dt-portal-light [class*="bg-[#09090B]"] {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border-color: #d6d3d1 !important;
 }
