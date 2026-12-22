@@ -773,7 +773,7 @@ export default function ClientPortal({
                 type="tel"
                 value={aiClientPhone}
                 onChange={(e) => setAiClientPhone(e.target.value)}
-                placeholder="Optional Mobile No."                <span className="text-[11px] opacity-75 font-mono-num">Remaining today: {dtRemainingDailyUsage()}/{DT_DAILY_LIMIT}</span>
+                placeholder="Optional Mobile No."
                 className={`px-3.5 py-2 rounded-lg text-xs font-mono-num focus:outline-none ${subtleBox}`}
               />
             </div>
