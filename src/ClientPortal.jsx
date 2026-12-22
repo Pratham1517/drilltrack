@@ -446,6 +446,7 @@ export default function ClientPortal({
 <div className="flex flex-wrap gap-3 pt-2">
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Sahjanand Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Sahjanand Quote PDF</button>
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Narnarayan Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Narnarayan Quote PDF</button>
+  <button type="button" onClick={dtExportLeadsCsv} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Export Leads CSV</button>
 </div>
 
   const portalNav = [
