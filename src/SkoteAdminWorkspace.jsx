@@ -67,13 +67,21 @@ export default function SkoteAdminWorkspace({
   const [showGstOverlay, setShowGstOverlay] = useState(true);
   const [alertMode, setAlertMode] = useState('instant');
 
-  const safeBills = Array.isArray(bills) ? bills : [];
-  const safeQuotations = Array.isArray(quotations) ? quotations : [];
-  const safePurchases = Array.isArray(purchases) ? purchases : [];
-  const safeExpenses = Array.isArray(expenses) ? expenses : [];
+  const safeBills = useMemo(() => (Array.isArray(bills) ? bills : []), [bills]);
+  const safeQuotations = useMemo(() => (Array.isArray(quotations) ? quotations : []), [quotations]);
+  const safePurchases = useMemo(() => (Array.isArray(purchases) ? purchases : []), [purchases]);
+  const safeExpenses = useMemo(() => (Array.isArray(expenses) ? expenses : []), [expenses]);
+
   const allReports = useMemo(
-    () => buildAllReports({ bills: safeBills, quotations: safeQuotations, purchases: safePurchases, expenses: safeExpenses, companyCode: activeCompany }),
-    [bills, quotations, purchases, expenses, activeCompany]
+    () =>
+      buildAllReports({
+        bills: safeBills,
+        quotations: safeQuotations,
+        purchases: safePurchases,
+        expenses: safeExpenses,
+        companyCode: activeCompany,
+      }),
+    [safeBills, safeQuotations, safePurchases, safeExpenses, activeCompany]
   );
 
   const filteredReports = useMemo(() => {
@@ -90,8 +98,8 @@ export default function SkoteAdminWorkspace({
   }, [allReports, category, search]);
 
   const rows = useMemo(() => {
-    if (bills.length) {
-      return bills.map((b, i) => ({
+    if (safeBills.length) {
+      return safeBills.map((b, i) => ({
         id: b.id || `B-${i}`,
         code: `#DT${2545 - i}`,
         party: b.partyName || b.clientName || 'Odhav Estate Infrastructure Dev. Ltd',
@@ -110,7 +118,7 @@ export default function SkoteAdminWorkspace({
       { id: '5', code: '#DT2541', party: 'Changodar Agro Cold Storage', date: '04 Dec 2026', total: 645000, status: 'Paid', method: 'HDFC RTGS', footage: 760 },
       { id: '6', code: '#DT2540', party: 'Sarkhej Commercial Plaza', date: '01 Dec 2026', total: 274000, status: 'Pending', method: 'NEFT', footage: 450 },
     ];
-  }, [bills]);
+  }, [safeBills]);
 
   const columns = [
     { key: 'code', label: 'Invoice', numeric: true },
@@ -202,7 +210,11 @@ export default function SkoteAdminWorkspace({
         {!railCompact ? (
           <div className="m-3 p-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] space-y-1">
             <div className="text-white font-bold">
-              {activeCompany === 'STC' ? 'Sahjanand Tubewell Co.' : 'Narnarayan Tubewell Co.'}
+              {activeCompany === 'STC'
+                ? 'Sahjanand Tubewell Co.'
+                : activeCompany === 'GTC'
+                ? 'Gopinath Tubewell Co.'
+                : 'Narnarayan Tubewell Co.'}
             </div>
             <div className="text-slate-400 num-tabular">GSTIN: 24IDMPP4157E1ZA</div>
             <div className="text-emerald-400 font-semibold">HDFC ••••6101 Synced</div>
@@ -230,6 +242,7 @@ export default function SkoteAdminWorkspace({
             >
               <option value="NTC">NTC · Narnarayan</option>
               <option value="STC">STC · Sahjanand</option>
+              <option value="GTC">GTC · Gopinath</option>
             </select>
             <button
               type="button"
@@ -460,3 +473,4 @@ export default function SkoteAdminWorkspace({
     </div>
   );
 }
+

@@ -1,0 +1,76 @@
+:root {
+  --dt-bg: #f4f6f9;
+  --dt-surface: #ffffff;
+  --dt-surface-2: #eef2f6;
+  --dt-ink: #0f172a;
+  --dt-muted: #64748b;
+  --dt-line: #dbe2ea;
+  --dt-brand: #121214;
+  --dt-accent: #c59b27;
+  --dt-accent-soft: #f5dc8b;
+  --dt-radius: 16px;
+}
+
+.dt-same-page {
+  min-height: 100vh;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+[data-dt-shell="client"],
+[data-dt-shell="login"],
+[data-dt-shell="erp"] {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.dt-same-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.dt-same-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.dt-same-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dt-same-card {
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 18px;
+}
+
+.dt-same-btn {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(197, 155, 39, 0.45);
+  border-radius: 10px;
+  background: var(--dt-brand);
+  color: var(--dt-accent-soft);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dt-same-btn:hover {
+  background: #222328;
+}
+
+.dt-same-num {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,14 +1,16 @@
-import './dt-same-3.css';
-import './theme.css';
+import React, { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import ErrorBoundary from './ErrorBoundary.jsx';
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
+import './index.css';
+import './theme.css';
 import './dt-theme.css';
-import App from './App.jsx'
+import './dt-same-3.css';
+import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ErrorBoundary><App /></ErrorBoundary>
-  </StrictMode>,
-)
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </StrictMode>
+);

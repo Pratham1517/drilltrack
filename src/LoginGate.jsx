@@ -1,8 +1,9 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Lock, ArrowRight, Sun, Moon, KeyRound, CheckCircle2,
   ArrowLeft, ShieldCheck, Building2, HardHat
 } from 'lucide-react';
+
 export const COMPANIES = [
   {
     code: 'NTC',
@@ -35,6 +36,7 @@ export const COMPANIES = [
     tagline: 'Heavy Rig & Field Tube Well Operations',
   },
 ];
+
 export function BrandLogo({ size = 'md' }) {
   const dim =
     size === 'sm'
@@ -43,7 +45,7 @@ export function BrandLogo({ size = 'md' }) {
       ? 'w-14 h-14 rounded-2xl p-1.5'
       : 'w-11 h-11 rounded-xl p-1.5';
   return (
-    <div data-dt-shell="login" className={`${dim} bg-[#121214] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-lg`}>
+    <div className={`${dim} bg-[#121214] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-lg`}>
       <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
         <defs>
           <linearGradient id="dtRoyalGold" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
@@ -75,6 +77,7 @@ export function BrandLogo({ size = 'md' }) {
     </div>
   );
 }
+
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
   const dim =
     size === 'sm'
@@ -122,6 +125,7 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
     </div>
   );
 }
+
 export default function LoginGate({
   onLoginSuccess,
   onBackToClientPortal,
@@ -140,6 +144,7 @@ export default function LoginGate({
   const [confirmPin, setConfirmPin] = useState('');
   const [resetSuccess, setResetSuccess] = useState('');
   const activeCompanyObj = COMPANIES.find((c) => c.code === selectedCorp) || COMPANIES[0];
+
   const handleUnlock = (e) => {
     e.preventDefault();
     if (roleMode === 'OWNER') {
@@ -160,6 +165,7 @@ export default function LoginGate({
       }
     }
   };
+
   const handleChangePin = (e) => {
     e.preventDefault();
     if (!/^\d{4}$/.test(newPin)) {
@@ -180,6 +186,7 @@ export default function LoginGate({
       setResetSuccess('');
     }, 1200);
   };
+
   const pageSurface = isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900';
   const glassCard = isDark
     ? 'bg-[#131418]/95 border-zinc-800 shadow-2xl'
@@ -187,6 +194,7 @@ export default function LoginGate({
   const inputSurface = isDark
     ? 'bg-[#09090B] border-zinc-800 text-white focus:border-[#C59B27]'
     : 'bg-[#F5F2EC] border-stone-300 text-zinc-900 focus:border-zinc-900';
+
   return (
     <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-8 transition-colors duration-200 ${pageSurface}`}>
       <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
@@ -209,6 +217,7 @@ export default function LoginGate({
           <span>{isDark ? 'Daylight Stone' : 'Obsidian Dark'}</span>
         </button>
       </div>
+
       <div className="max-w-5xl w-full mx-auto my-auto py-8 space-y-8">
         <div className="text-center space-y-3">
           <div className={`inline-flex items-center space-x-3 px-4 py-2 rounded-xl border ${glassCard}`}>
@@ -224,6 +233,7 @@ export default function LoginGate({
             Select your operating company &amp; role below to open dedicated ERP or Site Supervisor console
           </p>
         </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {COMPANIES.map((c) => {
             const active = selectedCorp === c.code;
@@ -263,8 +273,8 @@ export default function LoginGate({
             );
           })}
         </div>
+
         <div className={`max-w-md mx-auto rounded-2xl border p-6 sm:p-7 space-y-5 ${glassCard}`}>
-          {/* ROLE SELECTOR: OWNER VS SITE SUPERVISOR */}
           <div className={`grid grid-cols-2 gap-1.5 p-1.5 rounded-xl border ${inputSurface}`}>
             <button
               type="button"
@@ -297,6 +307,7 @@ export default function LoginGate({
               <span>Site Supervisor</span>
             </button>
           </div>
+
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Building2 className="w-4 h-4 text-[#B88E28]" />
@@ -308,6 +319,7 @@ export default function LoginGate({
               {roleMode === 'OWNER' ? 'Full Access' : 'Stock & Challan Only'}
             </span>
           </div>
+
           {!showReset ? (
             <form onSubmit={handleUnlock} className="space-y-4">
               <div>
@@ -399,6 +411,7 @@ export default function LoginGate({
           )}
         </div>
       </div>
+
       <p className="text-center text-[11px] text-zinc-500">
         DRILLTRACK • Sole Authority: Pratham Patel
       </p>
