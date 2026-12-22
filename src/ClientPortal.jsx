@@ -215,6 +215,42 @@ function generateIntelligentAnswer(rawQuestion) {
   return `${blocks.join('\n\n')}\n\n${footerNote}`;
 }
 
+function dtPrintQuotation(inquiry, firmName = 'Sahjanand Tubewell Company') {
+  const w = window.open('', '_blank', 'width=860,height=900');
+  if (!w) return;
+  const dateStr = new Date().toLocaleDateString('en-IN');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Quotation - ${firmName}</title>
+    <style>
+      body{font-family:Arial,sans-serif;margin:32px;color:#111}
+      .hdr{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:12px}
+      h1{margin:0;font-size:20px}
+      table{width:100%;border-collapse:collapse;margin-top:20px}
+      th,td{border:1px solid #ccc;padding:10px;text-align:left;font-size:13px}
+      th{background:#f5f5f5}
+      .ftr{margin-top:28px;font-size:12px;color:#444;display:flex;justify-content:space-between}
+      @media print{.noprint{display:none}}
+    </style></head><body>
+    <div class="hdr">
+      <div><h1>${firmName}</h1><div>Deep-Aquifer Drilling &amp; Tubewell Engineering</div><div>18, Gopal Baug Society, Ghatlodia, Ahmedabad | +91 81416 18229</div></div>
+      <div><strong>Date:</strong> ${dateStr}<br><strong>Billing:</strong> ${inquiry.billingType || 'GST / Standard'}</div>
+    </div>
+    <table>
+      <tr><th>Client / Company</th><td>${inquiry.clientName || '-'}</td></tr>
+      <tr><th>Mobile Number</th><td>${inquiry.clientPhone || '-'}</td></tr>
+      <tr><th>Site Location</th><td>${inquiry.clientSite || '-'}</td></tr>
+      <tr><th>Project Category</th><td>${inquiry.projectType || '-'}</td></tr>
+      <tr><th>Pipe Preference</th><td>${inquiry.pipeType || '-'}</td></tr>
+      <tr><th>Site Notes</th><td>${inquiry.notes || 'Rate subject to site strata & depth survey.'}</td></tr>
+    </table>
+    <div class="ftr">
+      <div>Prepared via DRILLTRACK Portal</div>
+      <div>Authorized Signatory (${firmName})</div>
+    </div>
+    <div class="noprint" style="margin-top:20px"><button onclick="window.print()">Print / Save PDF</button></div>
+    </body></html>`;
+  w.document.write(html);
+  w.document.close();
+}
 async function askGeminiEngineer(question, phone) {
   try {
     const res = dtBumpDailyUsage(); await fetch('/api/gemini', {
@@ -385,6 +421,10 @@ export default function ClientPortal({
     const msg = `*New Borewell Site Survey & Rate Inquiry — DRILLTRACK*%0A*Client / Company:* ${inquiry.clientName}%0A*Contact No:* ${inquiry.clientPhone}%0A*Site Location:* ${inquiry.clientSite}%0A*Project Category:* ${inquiry.projectType}%0A*Pipe Preference:* ${inquiry.pipeType}%0A*Billing Preference:* ${inquiry.billingType}%0A*Site Notes:* ${inquiry.notes || 'Please share exact per-feet rate for this area.'}`;
     window.open(`https://wa.me/918141618229?text=${msg}`, '_blank');
   };
+<div className="flex flex-wrap gap-3 pt-2">
+  <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Sahjanand Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Sahjanand Quote PDF</button>
+  <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Narnarayan Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Narnarayan Quote PDF</button>
+</div>
 
   const portalNav = [
     { id: 'home', label: 'HOME', icon: Home },
