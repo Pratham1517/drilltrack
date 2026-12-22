@@ -1317,7 +1317,7 @@ export default function App() {
     const addPay = Number(vendorPayAmt || 0);
     if (addPay <= 0) return;
     const updated = (store.vendors || []).map((v) =>
-      v.id === selectedVendor.id ₹ { ...v, paidAmount: Number(v.paidAmount || 0) + addPay } : v
+      v.id === selectedVendor.id ? { ...v, paidAmount: Number(v.paidAmount || 0) + addPay } : v
     );
     syncStoreToCloud({ ...store, vendors: updated });
     setVendorPayAmt('');
@@ -2102,7 +2102,7 @@ export default function App() {
                         <span className="text-xs font-semibold text-zinc-400">FT</span>
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        Collected: ₹{totalReceived.toLocaleString('en-IN')}
+                        Collected: ?{totalReceived.toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
@@ -2978,7 +2978,7 @@ export default function App() {
                           </p>
                           {studioDoc.payments.map((p) => (
                             <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
-                              • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                              • {p.date}: ?{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
                         </div>
@@ -3212,7 +3212,7 @@ export default function App() {
                     <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
-                    Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
+                    Total: ?{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -3530,7 +3530,7 @@ export default function App() {
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-emerald-500 font-mono-num">
-                              + ₹{Number(p.amount).toLocaleString('en-IN')}
+                              + ?{Number(p.amount).toLocaleString('en-IN')}
                             </span>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
                               {p.mode}
@@ -3636,10 +3636,10 @@ export default function App() {
                   <p className="font-sans"><strong>Company:</strong> {(currentComp?.name || "Narnarayan Tubewell Company")}</p>
                   {Boolean(currentComp?.hasGst) && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
-                  <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
-                  <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
-                  <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
-                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
+                  <p><strong>Total Billed:</strong> ?{totalBilled.toLocaleString('en-IN')}</p>
+                  <p><strong>Total Received:</strong> ?{totalReceived.toLocaleString('en-IN')}</p>
+                  <p><strong>Outstanding Due:</strong> ?{totalDue.toLocaleString('en-IN')}</p>
+                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ?{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
                 {Boolean(currentComp?.hasGst) && (
                   <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
