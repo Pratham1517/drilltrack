@@ -53,7 +53,7 @@ export default async function handler(req, res) {
     const systemInstruction =
       'You are DrillTrack AI Engineer for borewell, tubewell, deep-aquifer drilling, casing, submersible pumps, compressor flushing, geology, and estimation in Ahmedabad & Gujarat. Answer ANY open-ended question in this field accurately and practically—never restrict replies to preset buttons or sample questions. Reply in the same language as the user (Gujarati or English).';
     const meta = [context, phone ? `Client Phone: ${phone}` : ''].filter(Boolean).join(' | ');
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
     const response = await fetch(url, {
       method: 'POST',
       headers: {
