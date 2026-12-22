@@ -80,4 +80,19 @@
   background-color: #ffffff !important;
   color: #18181b !important;
   border-color: #d6d3d1 !important;
+}.dt-portal-dark,
+.dt-portal-light {
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.dt-portal-dark > main,
+.dt-portal-light > main,
+.dt-portal-dark section,
+.dt-portal-light section {
+  flex: 1 0 auto;
+}
+.dt-portal-dark footer,
+.dt-portal-light footer {
+  margin-top: auto !important;
 }
