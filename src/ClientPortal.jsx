@@ -202,11 +202,13 @@ async function askGeminiEngineer(question, phone) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, phone, context: 'DRILLTRACK Ahmedabad Borewell' }),
     });
-    if (!res.ok) throw new Error('API_FAIL');
-    const data = await res.json();
-    return data?.reply || data?.text || generateIntelligentAnswer(question);
-  } catch {
-    return generateIntelligentAnswer(question);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return `AI Error (${res.status}): ${data?.error || 'Gemini request failed'}`;
+    }
+    return data?.reply || data?.text || 'No response received from Gemini.';
+  } catch (err) {
+    return `AI Network Error: ${err?.message || 'Unable to reach /api/gemini'}`;
   }
 }
 
