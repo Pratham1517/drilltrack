@@ -478,7 +478,7 @@ const INITIAL_STOCK = [
 const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'dark');
   const isDark = theme === 'dark';
 
   const toggleTheme = () => {
