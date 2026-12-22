@@ -477,7 +477,65 @@ const INITIAL_STOCK = [
 
 const CLOUD_STATE_REF = doc(db, 'drilltrack_erp', 'master_state');
 
-export default function App() {
+export default function DtOverviewCharts({ billed = 0, collected = 0, expenses = 0, footage = 0, groupTotal = 0 }) {
+  const b = Math.max(0, Number(billed) || 0);
+  const col = Math.max(0, Number(collected) || 0);
+  const exp = Math.max(0, Number(expenses) || 0);
+  const grp = Math.max(b, Number(groupTotal) || b, 1);
+  const recPct = b > 0 ? Math.min(100, Math.round((col / b) * 100)) : 0;
+  const expPct = b > 0 ? Math.min(100, Math.round((exp / b) * 100)) : 0;
+  const sharePct = Math.min(100, Math.round((b / grp) * 100));
+  const avgPerFt = footage > 0 ? Math.round(b / footage) : 0;
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 my-4">
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
+          <span>Billed vs Collected vs Expense</span>
+          <span className="font-mono text-emerald-700">{recPct}% rec</span>
+        </div>
+        <svg viewBox="0 0 300 56" className="w-full h-14">
+          <rect x="0" y="6" width="300" height="12" rx="6" fill="#f4f4f5" />
+          <rect x="0" y="6" width={Math.max(6, (recPct / 100) * 300)} height="12" rx="6" fill="#10b981" />
+          <rect x="0" y="28" width="300" height="10" rx="5" fill="#f4f4f5" />
+          <rect x="0" y="28" width={Math.max(4, (expPct / 100) * 300)} height="10" rx="5" fill="#f59e0b" />
+          <text x="0" y="53" fontSize="10" fill="#52525b">Collected: {recPct}% · Expense: {expPct}%</text>
+        </svg>
+      </div>
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
+          <span>Group Turnover Share</span>
+          <span className="font-mono text-zinc-900">{sharePct}%</span>
+        </div>
+        <svg viewBox="0 0 300 56" className="w-full h-14">
+          <rect x="0" y="10" width="300" height="14" rx="7" fill="#e4e4e7" />
+          <rect x="0" y="10" width={Math.max(8, (sharePct / 100) * 300)} height="14" rx="7" fill="#0f172a" />
+          <text x="0" y="44" fontSize="10" fill="#52525b">Division vs Group Total</text>
+        </svg>
+      </div>
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
+          <span>Drilling Efficiency</span>
+          <span className="font-mono text-blue-700">{Number(footage || 0).toLocaleString('en-IN')} FT</span>
+        </div>
+        <svg viewBox="0 0 300 56" className="w-full h-14">
+          {[18, 34, 26, 44, 38, 50, 42].map((h, idx) => (
+            <rect
+              key={idx}
+              x={idx * 42}
+              y={54 - h}
+              width="26"
+              height={h}
+              rx="4"
+              fill={idx === 5 ? '#2563eb' : '#cbd5e1'}
+            />
+          ))}
+        </svg>
+        <div className="text-[11px] text-zinc-500 font-mono">Avg Realization: ₹{avgPerFt.toLocaleString('en-IN')}/ft</div>
+      </div>
+    </div>
+  );
+}
+function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('dt_ui_theme') || 'light');
   const isDark = theme === 'dark';
 
