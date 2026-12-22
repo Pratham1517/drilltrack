@@ -1855,7 +1855,7 @@ export default function App() {
             </p>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Billed</span>
-              <span className="font-mono-num font-bold">?{groupTotalBilled.toLocaleString('en-IN')}</span>
+              <span className="font-mono-num font-bold">₹{groupTotalBilled.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
@@ -2113,7 +2113,7 @@ export default function App() {
                     </span>
                     <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
                       <span>
-                        Billed: <strong>?{todayBilled.toLocaleString('en-IN')}</strong>
+                        Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-emerald-500">
                         Collected: <strong>+?{todayCollected.toLocaleString('en-IN')}</strong>
@@ -2368,11 +2368,11 @@ export default function App() {
                       <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Billed</span>
-                          <span className="font-mono-num font-bold text-sm">?{p.totalBilled.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Paid</span>
-                          <span className="font-mono-num font-bold text-sm text-emerald-500">?{p.totalPaid.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
@@ -2448,11 +2448,11 @@ export default function App() {
                           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-500/15 font-mono-num">
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Purchase Bill</span>
-                              <strong>?{Number(v.billAmount).toLocaleString('en-IN')}</strong>
+                              <strong>₹{Number(v.billAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Paid</span>
-                              <strong className="text-emerald-500">?{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
+                              <strong className="text-emerald-500">₹{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Payable Due</span>
@@ -2988,31 +2988,31 @@ export default function App() {
                     <div className="sm:col-span-5 bg-zinc-50 p-4 rounded-lg border border-zinc-200 space-y-2 text-xs">
                       <div className="flex justify-between">
                         <span className="text-zinc-500">Taxable Value</span>
-                        <span className="font-mono font-bold">? {studioSubTotal.toLocaleString('en-IN')}</span>
+                        <span className="font-mono font-bold">₹{studioSubTotal.toLocaleString('en-IN')}</span>
                       </div>
                       {studioApplyGst && (
                         <>
                           <div className="flex justify-between text-zinc-600">
                             <span>CGST (9%)</span>
-                            <span className="font-mono">? {studioCgst.toLocaleString('en-IN')}</span>
+                            <span className="font-mono">₹{studioCgst.toLocaleString('en-IN')}</span>
                           </div>
                           <div className="flex justify-between text-zinc-600">
                             <span>SGST (9%)</span>
-                            <span className="font-mono">? {studioSgst.toLocaleString('en-IN')}</span>
+                            <span className="font-mono">₹{studioSgst.toLocaleString('en-IN')}</span>
                           </div>
                         </>
                       )}
                       <div className="flex justify-between pt-2 border-t border-zinc-300 text-sm font-black text-zinc-900">
                         <span>Grand Total</span>
-                        <span className="font-mono">? {studioGrandTotal.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">₹{studioGrandTotal.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-emerald-700 font-bold">
                         <span>Paid</span>
-                        <span className="font-mono">? {studioReceived.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">₹{studioReceived.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-emerald-700 font-extrabold pt-1 border-t border-zinc-200">
                         <span>Balance Due</span>
-                        <span className="font-mono">? {studioDue.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">₹{studioDue.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
                   </div>
@@ -3517,8 +3517,8 @@ export default function App() {
             {modal === 'Ledger' && selectedDoc && (
               <div className="space-y-3">
                 <div className={`p-3 rounded-xl flex justify-between font-mono-num ${ui.innerBoxBg}`}>
-                  <span>Total: <strong>?{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
-                  <span className="text-emerald-500">Paid: <strong>?{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
+                  <span>Total: <strong>₹{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
+                  <span className="text-emerald-500">Paid: <strong>₹{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
                 </div>
 
                 {!Array.isArray(selectedDoc.payments) || selectedDoc.payments.length === 0 ? (
@@ -3557,7 +3557,7 @@ export default function App() {
             {modal === 'Payment' && (
               <form onSubmit={handleRecordPayment} className="space-y-3">
                 <p className="text-zinc-400">
-                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">?{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>

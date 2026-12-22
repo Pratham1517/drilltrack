@@ -82,3 +82,9 @@
   background-color: #09090b;
   color: #f4f4f5;
 }
+html.dark .dt-portal-dark,
+.dt-portal-dark,
+.dt-portal-dark > div:first-child {
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+}
