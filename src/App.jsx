@@ -67,7 +67,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: '1001, Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
     phone: '',
-    scope: '200 Ft � 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
+    scope: '200 Ft • 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
     footage: 200,
     rate: 730,
     totalAmount: 256768,
@@ -153,7 +153,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Opp. Star Bazar, Satellite, Ahmedabad',
     phone: '',
-    scope: '880 Ft � 8" x 6.35mm JINDAL Pipe (44 Nos)',
+    scope: '880 Ft • 8" x 6.35mm JINDAL Pipe (44 Nos)',
     footage: 880,
     rate: 625,
     totalAmount: 696702,
@@ -240,7 +240,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Jodhpur, Ahmedabad',
     phone: '',
-    scope: '810 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '810 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 810,
     rate: 618,
     totalAmount: 576580,
@@ -267,7 +267,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Odhav, Ahmedabad',
     phone: '',
-    scope: '1010 Ft � 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
+    scope: '1010 Ft • 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
     footage: 1010,
     rate: 1338,
     totalAmount: 1390380,
@@ -295,7 +295,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ghatlodiya, Ahmedabad',
     phone: '',
-    scope: '590 Ft (295ft x 2 Bor) � 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
+    scope: '590 Ft (295ft x 2 Bor) • 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
     footage: 590,
     rate: 675,
     totalAmount: 644650,
@@ -330,7 +330,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '860 Ft � 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
+    scope: '860 Ft • 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
     footage: 860,
     rate: 350,
     totalAmount: 424200,
@@ -391,7 +391,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'South Bopal, Ahmedabad',
     phone: '',
-    scope: '910 Ft � 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
+    scope: '910 Ft • 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
     footage: 910,
     rate: 421,
     totalAmount: 383110,
@@ -418,7 +418,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '890 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '890 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 890,
     rate: 552,
     totalAmount: 491280,
@@ -445,7 +445,7 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '880 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '880 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 880,
     rate: 482,
     totalAmount: 424160,
@@ -1073,7 +1073,7 @@ export default function App() {
         ...store,
         docs: store.docs.map((d) =>
           d.id === docItem.id
-            ? {
+            ₹ {
                 ...d,
                 receivedAmount: Number(d.totalAmount),
                 stage: 'PAID IN FULL',
@@ -1120,7 +1120,7 @@ export default function App() {
         ...store,
         docs: store.docs.map((d) =>
           d.id === editingDocId
-            ? {
+            ₹ {
                 ...d,
                 type: form.docType,
                 partyName: form.partyName,
@@ -1317,7 +1317,7 @@ export default function App() {
     const addPay = Number(vendorPayAmt || 0);
     if (addPay <= 0) return;
     const updated = (store.vendors || []).map((v) =>
-      v.id === selectedVendor.id ? { ...v, paidAmount: Number(v.paidAmount || 0) + addPay } : v
+      v.id === selectedVendor.id ₹ { ...v, paidAmount: Number(v.paidAmount || 0) + addPay } : v
     );
     syncStoreToCloud({ ...store, vendors: updated });
     setVendorPayAmt('');
@@ -1357,7 +1357,7 @@ export default function App() {
   };
 
   const shareChallanWhatsApp = (ch) => {
-    const msg = `*MATERIAL DELIVERY CHALLAN � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
+    const msg = `*MATERIAL DELIVERY CHALLAN • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1456,7 +1456,7 @@ export default function App() {
   const sendWhatsAppReminder = (docItem) => {
     const due = getDocDue(docItem);
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*Payment Reminder � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ?${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ?${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ?${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
+    const msg = `*Payment Reminder • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ?${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ?${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ?${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1589,7 +1589,7 @@ export default function App() {
                   {stageBadgeText}
                 </span>
                 <span className="text-[11px] font-mono-num text-zinc-400">
-                  {docItem.refNo} � {docItem.chopdaPage || 'Page 01'}
+                  {docItem.refNo} • {docItem.chopdaPage || 'Page 01'}
                 </span>
               </div>
 
@@ -1635,19 +1635,19 @@ export default function App() {
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Gross Bill</span>
                   <span className="font-mono-num font-bold">
-                    ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
+                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Site Cost</span>
                   <span className="font-mono-num font-bold text-zinc-400">
-                    ?{siteCost.toLocaleString('en-IN')}
+                    ₹{siteCost.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Net Profit</span>
                   <span className="font-mono-num font-bold text-emerald-500">
-                    ?{siteProfit.toLocaleString('en-IN')}
+                    ₹{siteProfit.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -1655,7 +1655,7 @@ export default function App() {
               <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
                 <div>
                   <p className="text-sm font-extrabold font-mono-num">
-                    ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
+                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </p>
                   <p className={`text-[11px] font-bold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
                     {isPaid ? 'Due: ₹0' : `Due: ?${due.toLocaleString('en-IN')}`}
@@ -1860,7 +1860,7 @@ export default function App() {
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
               <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                ?{groupTotalDue.toLocaleString('en-IN')}
+                ₹{groupTotalDue.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
@@ -1932,7 +1932,7 @@ export default function App() {
               >
                 {COMPANIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} � {c.name}
+                    {c.code} • {c.name}
                   </option>
                 ))}
               </select>
@@ -2001,19 +2001,19 @@ export default function App() {
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1">
-                    ?{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
+                    ₹{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SITE &amp; RIG EXPENSES</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-amber-500">
-                    ?{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
+                    ₹{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
-                    ?{(
+                    ₹{(
                       corpInvoices.reduce((s, d) => s + getDocPaid(d), 0) -
                       corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0) -
                       (store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0)
@@ -2061,7 +2061,7 @@ export default function App() {
                         TOTAL BILLED TURNOVER
                       </p>
                       <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5">
-                        ?{totalBilled.toLocaleString('en-IN')}
+                        ₹{totalBilled.toLocaleString('en-IN')}
                       </p>
                       <div className="w-full h-1.5 bg-zinc-500/15 rounded-full mt-2.5 overflow-hidden">
                         <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${collectionPercent}%` }} />
@@ -2073,7 +2073,7 @@ export default function App() {
                         NET POCKET PROFIT
                       </p>
                       <p className="text-xl sm:text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5">
-                        ?{netProfit.toLocaleString('en-IN')}
+                        ₹{netProfit.toLocaleString('en-IN')}
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5 flex items-center gap-1">
                         <TrendingUp className="w-3 h-3 text-emerald-500" />
@@ -2086,7 +2086,7 @@ export default function App() {
                         MARKET RECOVERY DUE
                       </p>
                       <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5 ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                        ?{totalDue.toLocaleString('en-IN')}
+                        ₹{totalDue.toLocaleString('en-IN')}
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
                         {pendingAccountsCount === 0 ? 'All Accounts Settled' : `${pendingAccountsCount} Accounts Pending`}
@@ -2102,7 +2102,7 @@ export default function App() {
                         <span className="text-xs font-semibold text-zinc-400">FT</span>
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        Collected: ?{totalReceived.toLocaleString('en-IN')}
+                        Collected: ₹{totalReceived.toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
@@ -2116,10 +2116,10 @@ export default function App() {
                         Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-emerald-500">
-                        Collected: <strong>+?{todayCollected.toLocaleString('en-IN')}</strong>
+                        Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-rose-500">
-                        Site Expense: <strong>-?{todayExpense.toLocaleString('en-IN')}</strong>
+                        Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
                       </span>
                     </div>
                   </div>
@@ -2136,7 +2136,7 @@ export default function App() {
 
                     <div className={`rounded-2xl p-4 space-y-3 ${ui.innerBoxBg}`}>
                       {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
-                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full � No pending dues.</p>
+                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full • No pending dues.</p>
                       ) : (
                         corpDocs
                           .filter((d) => getDocDue(d) > 0)
@@ -2145,7 +2145,7 @@ export default function App() {
                               <span className="font-semibold truncate">{d.partyName}</span>
                               <div className="flex items-center space-x-2 shrink-0">
                                 <span className="font-mono-num font-bold text-rose-500">
-                                  ?{getDocDue(d).toLocaleString('en-IN')}
+                                  ₹{getDocDue(d).toLocaleString('en-IN')}
                                 </span>
                                 <button
                                   onClick={() => handleQuickMarkPaidWithPin(d)}
@@ -2216,7 +2216,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Official Bills � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <h2 className="font-display font-bold text-lg">Official Bills • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2245,7 +2245,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Send rate proposals &amp; convert approved quotes into official bills</p>
                   </div>
                   <button
@@ -2288,11 +2288,11 @@ export default function App() {
                         </div>
 
                         <p className="text-xs text-zinc-400">
-                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> � Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
+                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> • Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
                         </p>
 
                         <div className={`p-3 rounded-xl text-xs ${ui.innerBoxBg}`}>
-                          <p><strong>Type:</strong> {lead.projectType} � <strong>Pipe:</strong> {lead.pipeType}</p>
+                          <p><strong>Type:</strong> {lead.projectType} • <strong>Pipe:</strong> {lead.pipeType}</p>
                           {lead.notes && <p className="font-medium mt-1">{lead.notes}</p>}
                         </div>
 
@@ -2336,7 +2336,7 @@ export default function App() {
             {activeNav === 'parties' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-lg">Party-Wise 360� Account Ledger ( )</h3>
+                  <h3 className="font-display font-bold text-lg">Party-Wise 360• Account Ledger ( )</h3>
                   <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
                 </div>
 
@@ -2347,7 +2347,7 @@ export default function App() {
                         <div>
                           <h4 className="font-display font-bold text-base uppercase">{p.partyName}</h4>
                           <p className="text-xs text-zinc-400 mt-0.5">
-                            Sites: {Array.from(p.sites).join(' � ')} ({p.docCount} Bills � {p.totalFootage} FT)
+                            Sites: {Array.from(p.sites).join(' • ')} ({p.docCount} Bills • {p.totalFootage} FT)
                           </p>
                         </div>
                         {p.totalDue > 0 ? (
@@ -2377,7 +2377,7 @@ export default function App() {
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
                           <span className={`font-mono-num font-bold text-sm ${p.totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                            ?{p.totalDue.toLocaleString('en-IN')}
+                            ₹{p.totalDue.toLocaleString('en-IN')}
                           </span>
                         </div>
                       </div>
@@ -2413,7 +2413,7 @@ export default function App() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <h4 className="font-bold text-sm uppercase">{v.vendorName}</h4>
-                              <p className="text-zinc-400">{v.itemDesc} � <span className="font-mono-num">{v.date}</span></p>
+                              <p className="text-zinc-400">{v.itemDesc} • <span className="font-mono-num">{v.date}</span></p>
                             </div>
                             <div className="flex items-center gap-2">
                               {vDue > 0 && (
@@ -2457,7 +2457,7 @@ export default function App() {
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Payable Due</span>
                               <strong className={vDue > 0 ? 'text-rose-500' : 'text-emerald-500'}>
-                                ?{vDue.toLocaleString('en-IN')}
+                                ₹{vDue.toLocaleString('en-IN')}
                               </strong>
                             </div>
                           </div>
@@ -2473,7 +2473,7 @@ export default function App() {
               <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Material Purchases � Pipe, Motor &amp; Gravel</h3>
+                    <h3 className="font-display font-bold text-lg">Material Purchases • Pipe, Motor &amp; Gravel</h3>
                     <p className="text-xs text-zinc-400">
                       Track purchased pipes, submersible motors, gravel, and site items ({(currentComp?.name || "Narnarayan Tubewell Company")})
                     </p>
@@ -2512,7 +2512,7 @@ export default function App() {
                           {cat.toUpperCase()} PURCHASES
                         </span>
                         <p className="font-mono-num text-lg font-extrabold mt-1">
-                          ?{catTotal.toLocaleString('en-IN')}
+                          ₹{catTotal.toLocaleString('en-IN')}
                         </p>
                       </div>
                     );
@@ -2535,13 +2535,13 @@ export default function App() {
                               <h4 className="font-bold text-sm">{pur.itemName}</h4>
                             </div>
                             <p className="text-zinc-400 text-[11px] font-mono-num mt-1">
-                              Supplier: {pur.supplierName} � {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} � {pur.date}
+                              Supplier: {pur.supplierName} • {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} • {pur.date}
                             </p>
                             {pur.notes && <p className="text-zinc-400 text-[11px] mt-0.5">{pur.notes}</p>}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span className="font-mono-num font-extrabold text-sm">
-                              ?{Number(pur.amount || 0).toLocaleString('en-IN')}
+                              ₹{Number(pur.amount || 0).toLocaleString('en-IN')}
                             </span>
                             <button
                               onClick={() =>
@@ -2694,9 +2694,9 @@ export default function App() {
                         {corpChallans.map((ch) => (
                           <div key={ch.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs ${ui.innerBoxBg}`}>
                             <div>
-                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> � <strong>{ch.siteName}</strong>
+                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> • <strong>{ch.siteName}</strong>
                               <p className="text-zinc-400 text-[11px] mt-0.5">
-                                {ch.itemName} � <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
+                                {ch.itemName} • <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
                               </p>
                             </div>
                             <button
@@ -2741,11 +2741,11 @@ export default function App() {
                               </span>
                               <p className="font-bold">{item.title}</p>
                             </div>
-                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} � {item.date}</p>
+                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} • {item.date}</p>
                           </div>
                           <div className="flex items-center space-x-2">
                             <span className="font-mono-num font-bold text-rose-500">
-                              ?{Number(item.amount).toLocaleString('en-IN')}
+                              ₹{Number(item.amount).toLocaleString('en-IN')}
                             </span>
                             <button onClick={() => handleEditExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400">
                               <Edit3 className="w-3.5 h-3.5" />
@@ -2765,7 +2765,7 @@ export default function App() {
         </div>
 
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
-          <span className="font-mono-num">DRILLTRACK � {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
+          <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
         </footer>
       </div>
@@ -2874,7 +2874,7 @@ export default function App() {
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} � Contact: {currentBank.phone}</p>
+                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} • Contact: {currentBank.phone}</p>
                       {Boolean(currentComp?.hasGst) && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
                           GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
@@ -2978,7 +2978,7 @@ export default function App() {
                           </p>
                           {studioDoc.payments.map((p) => (
                             <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
-                              � {p.date}: ?{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                              • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
                         </div>
@@ -3078,22 +3078,22 @@ export default function App() {
                     </thead>
                     <tbody className="divide-y divide-zinc-200 font-mono">
                       <tr>
-                        <td className="p-2.5 font-bold">000 � {Math.round(studioDepth * 0.25)} FT</td>
+                        <td className="p-2.5 font-bold">000 • {Math.round(studioDepth * 0.25)} FT</td>
                         <td className="p-2.5 font-sans">Top Alluvial Soil &amp; Yellow Clay</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing + Sanitary Seal</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} � {studioCasingDepth} FT</td>
+                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} • {studioCasingDepth} FT</td>
                         <td className="p-2.5 font-sans">Medium Sand &amp; Silty Clay Layers</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing ({studioDoc.scope})</td>
                       </tr>
                       <tr className="bg-zinc-100">
-                        <td className="p-2.5 font-bold">{studioCasingDepth} � {studioStrainerEnd} FT</td>
+                        <td className="p-2.5 font-bold">{studioCasingDepth} • {studioStrainerEnd} FT</td>
                         <td className="p-2.5 font-sans font-bold">Coarse Sand &amp; Water-Bearing Gravel Aquifer</td>
                         <td className="p-2.5 font-sans font-bold">Precision Slotted Strainer + Pea Gravel Pack</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{studioStrainerEnd} � {studioDepth} FT</td>
+                        <td className="p-2.5 font-bold">{studioStrainerEnd} • {studioDepth} FT</td>
                         <td className="p-2.5 font-sans">Compact Clay / Hard Bottom Strata</td>
                         <td className="p-2.5 font-sans">Bail Plug / Sump Pipe &amp; Air Compressor Developed</td>
                       </tr>
@@ -3131,7 +3131,7 @@ export default function App() {
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'EditDoc'
-                  ? `Edit ${form.docType} � ${form.partyName || 'Entry'}`
+                  ? `Edit ${form.docType} • ${form.partyName || 'Entry'}`
                   : modal === 'Quotation'
                   ? `New Quotation (${(currentComp?.name || "Narnarayan Tubewell Company")})`
                   : `New Official Bill (${(currentComp?.name || "Narnarayan Tubewell Company")})`}
@@ -3212,7 +3212,7 @@ export default function App() {
                     <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
-                    Total: ?{boqGrandTotal.toLocaleString('en-IN')}
+                    Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -3246,17 +3246,17 @@ export default function App() {
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'DeliveryChallan' && 'Issue Material Delivery Challan'}
-                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} � Bank & UPI`}
+                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} • Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
                 {modal === 'EditRig' && 'Update Rig Deployment'}
                 {modal === 'EditStock' && 'Update Yard Stock'}
                 {modal === 'AddVendor' && 'Add Supplier Purchase Bill'}
-                {modal === 'PayVendor' && `Pay Supplier � ${selectedVendor?.vendorName}`}
+                {modal === 'PayVendor' && `Pay Supplier • ${selectedVendor?.vendorName}`}
                 {modal === 'PinSettings' && 'Master PIN Security Settings'}
                 {modal === 'Reports' && (Boolean(currentComp?.hasGst) ? `CA Summary (${currentComp.gst})` : `Summary (${(currentComp?.name || "Narnarayan Tubewell Company")})`)}
                 {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
                 {modal === 'Payment' && 'Record Partial Payment'}
-                {modal === 'Ledger' && `Payment Ledger � ${selectedDoc?.partyName}`}
+                {modal === 'Ledger' && `Payment Ledger • ${selectedDoc?.partyName}`}
               </h3>
               <button onClick={() => setModal(null)} className="text-zinc-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
@@ -3530,14 +3530,14 @@ export default function App() {
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-emerald-500 font-mono-num">
-                              + ?{Number(p.amount).toLocaleString('en-IN')}
+                              + ₹{Number(p.amount).toLocaleString('en-IN')}
                             </span>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
                               {p.mode}
                             </span>
                           </div>
                           <p className="text-[11px] text-zinc-400 font-mono-num">
-                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} � {p.date}
+                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
                           </p>
                         </div>
                         <button
@@ -3557,7 +3557,7 @@ export default function App() {
             {modal === 'Payment' && (
               <form onSubmit={handleRecordPayment} className="space-y-3">
                 <p className="text-zinc-400">
-                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                  Party: <strong>{selectedDoc?.partyName}</strong> • Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -3636,10 +3636,10 @@ export default function App() {
                   <p className="font-sans"><strong>Company:</strong> {(currentComp?.name || "Narnarayan Tubewell Company")}</p>
                   {Boolean(currentComp?.hasGst) && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
-                  <p><strong>Total Billed:</strong> ?{totalBilled.toLocaleString('en-IN')}</p>
-                  <p><strong>Total Received:</strong> ?{totalReceived.toLocaleString('en-IN')}</p>
-                  <p><strong>Outstanding Due:</strong> ?{totalDue.toLocaleString('en-IN')}</p>
-                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ?{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
+                  <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
+                  <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
+                  <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
+                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
                 {Boolean(currentComp?.hasGst) && (
                   <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
