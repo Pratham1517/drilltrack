@@ -373,7 +373,10 @@ export default function ClientPortal({
   ];
 
   return (
-    <div data-dt-shell="client" className={`min-h-screen flex flex-col justify-between transition-colors duration-200 pb-16 md:pb-0 ${pageSurface}`}>
+   <div
+  data-dt-shell="client"
+  className={isDark ? 'dt-portal-dark min-h-screen bg-[#09090B] text-zinc-100' : 'dt-portal-light min-h-screen bg-[#F5F2EC] text-zinc-900'}
+>
       <div className="bg-[#121214] text-[#F5DC8B] text-[10px] font-mono-num tracking-widest uppercase py-2 px-4 text-center border-b border-zinc-800">
         DRILLTRACK ENGINEERING DESK • AHMEDABAD &amp; GUJARAT • CALL: +91 81416 18229
       </div>

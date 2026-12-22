@@ -69,3 +69,16 @@
 .dt-same-num {
   font-variant-numeric: tabular-nums;
 }
+.dt-portal-dark,
+.dt-portal-dark h1,
+.dt-portal-dark h2,
+.dt-portal-dark h3,
+.dt-portal-dark .dt-brand-title {
+  color: #f4f4f5;
+}
+
+.dt-portal-dark header,
+.dt-portal-dark nav {
+  background-color: #09090b;
+  color: #f4f4f5;
+}

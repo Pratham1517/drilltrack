@@ -1,4 +1,4 @@
-﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
+import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
 // import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
@@ -548,7 +548,7 @@ export default function App() {
     if (guardInput === savedPin) {
       if (pinGuard.onVerified) pinGuard.onVerified();
     } else {
-      setGuardError('???? Master PIN! ???? Pratham Patel ?? ? ?????? ?????? ????? ??.');
+      setGuardError(' Master PIN!  Pratham Patel  ?    .');
       setGuardInput('');
     }
   };
@@ -1437,20 +1437,20 @@ export default function App() {
   const handleAdminPinChange = (e) => {
     e.preventDefault();
     if (pinChangeForm.oldPin !== savedPin) {
-      setPinChangeMsg('Current PIN ???? ??!');
+      setPinChangeMsg('Current PIN  !');
       return;
     }
     if (!/^\d{4}$/.test(pinChangeForm.newPin)) {
-      setPinChangeMsg('??? PIN 4 ??????? ???? ????.');
+      setPinChangeMsg(' PIN 4   .');
       return;
     }
     if (pinChangeForm.newPin !== pinChangeForm.confirmPin) {
-      setPinChangeMsg('???? ??? PIN ???? ???.');
+      setPinChangeMsg('  PIN  .');
       return;
     }
     handleUpdateMasterPin(pinChangeForm.newPin);
     setPinChangeForm({ oldPin: '', newPin: '', confirmPin: '' });
-    setPinChangeMsg('Master PIN ??????????? ????? ??? ??? Cloud ??? ??? ?? ???!');
+    setPinChangeMsg('Master PIN     Cloud    !');
   };
 
   const sendWhatsAppReminder = (docItem) => {
@@ -1658,7 +1658,7 @@ export default function App() {
                     ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </p>
                   <p className={`text-[11px] font-bold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isPaid ? 'Due: ?0' : `Due: ?${due.toLocaleString('en-IN')}`}
+                    {isPaid ? 'Due: ₹0' : `Due: ?${due.toLocaleString('en-IN')}`}
                   </p>
                 </div>
 
@@ -2128,7 +2128,7 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display font-bold text-sm">Pending Collections (?????? ????)</h3>
+                      <h3 className="font-display font-bold text-sm">Pending Collections ( )</h3>
                       <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
                         Open All Bills ({corpInvoices.length}) &rarr;
                       </button>
@@ -2336,7 +2336,7 @@ export default function App() {
             {activeNav === 'parties' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-lg">Party-Wise 360� Account Ledger (?????? ???????)</h3>
+                  <h3 className="font-display font-bold text-lg">Party-Wise 360� Account Ledger ( )</h3>
                   <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
                 </div>
 
@@ -2391,7 +2391,7 @@ export default function App() {
               <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger (?????? ???????)</h3>
+                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger ( )</h3>
                     <p className="text-xs text-zinc-400">Track supplier bills &amp; pending vendor payments</p>
                   </div>
                   <button
@@ -3265,7 +3265,7 @@ export default function App() {
 
             {modal === 'DeliveryChallan' && (
               <form onSubmit={handleCreateChallan} className="space-y-3">
-                <p className="text-zinc-400">??????????? ???? ?? ??? ?????? ? ?????????? ???????? ????? ?? ???.</p>
+                <p className="text-zinc-400">     ?     .</p>
                 <input required placeholder="Destination Site / Party Name *" value={challanForm.siteName} onChange={(e) => setChallanForm({ ...challanForm, siteName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
                 <div>
                   <label className="text-[10px] text-zinc-400 block mb-1">Select Material from Yard Stock</label>
@@ -3463,7 +3463,7 @@ export default function App() {
 
             {modal === 'PinSettings' && (
               <form onSubmit={handleAdminPinChange} className="space-y-3">
-                <p className="text-zinc-400">??? PIN ??? ???? ? ?? Firebase Cloud ??? ??? ?? ???.</p>
+                <p className="text-zinc-400"> PIN   ?  Firebase Cloud    .</p>
                 <input type="password" maxLength={4} required placeholder="Current 4-Digit PIN" value={pinChangeForm.oldPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, oldPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="New 4-Digit PIN" value={pinChangeForm.newPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, newPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="Confirm New 4-Digit PIN" value={pinChangeForm.confirmPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, confirmPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
