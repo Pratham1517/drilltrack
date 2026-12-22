@@ -867,12 +867,7 @@ export default function ClientPortal({
                   {msg.sender === 'ai' && (<button type="button" onClick={() => dtCopyText(msg.text)} className="mt-2 block text-[10px] underline opacity-75">Copy Reply</button>)}
                 </div>
               ))}
-              {aiLoading && (
-                <div className="flex items-center space-x-2 text-xs text-zinc-400 p-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Engineer is typing...</span>
-                </div>
-              )}
+              {aiLoading && (<div className="text-xs opacity-75 italic py-1">AI Engineer typing...</div>)}
             </div>
             <form onSubmit={handleAskAi} className="flex gap-2">
               <input
