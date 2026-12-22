@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Lock, CheckCircle2, Send, Sun, Moon,
   PhoneCall, Droplets, Gauge, Wrench,
@@ -260,7 +260,7 @@ export default function ClientPortal({
     return (
      <div
   data-dt-shell="client"
-  className={isDark ? 'min-h-screen bg-[#09090B] text-zinc-100' : 'min-h-screen bg-[#F5F2EC] text-zinc-900'}
+  className={isDark ? 'dt-portal-dark dt-poster-dark min-h-screen bg-[#09090B] text-zinc-100' : 'min-h-screen bg-[#09090B] text-zinc-100'}
 >
         <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
           <div className="flex items-center space-x-3">
@@ -375,14 +375,14 @@ export default function ClientPortal({
   return (
    <div
   data-dt-shell="client"
-  className={isDark ? 'dt-portal-dark min-h-screen bg-[#09090B] text-zinc-100' : 'dt-portal-light min-h-screen bg-[#F5F2EC] text-zinc-900'}
+  className={isDark ? 'dt-portal-dark min-h-screen bg-[#09090B] text-zinc-100' : 'dt-portal-dark min-h-screen bg-[#09090B] text-zinc-100'}
 >
       <div className="bg-[#121214] text-[#F5DC8B] text-[10px] font-mono-num tracking-widest uppercase py-2 px-4 text-center border-b border-zinc-800">
         DRILLTRACK ENGINEERING DESK • AHMEDABAD &amp; GUJARAT • CALL: +91 81416 18229
       </div>
       <header
         className={`sticky top-0 z-30 border-b px-4 sm:px-8 h-16 flex items-center justify-between gap-3 ${
-          isDark ? 'bg-[#09090B]/95 border-zinc-800' : 'bg-white/95 border-stone-300'
+          isDark ? 'bg-[#09090B]/95 border-zinc-800' : 'bg-[#09090B]/95 border-zinc-800'
         } backdrop-blur-md`}
       >
         <button type="button" onClick={() => navigateTo('home')} className="flex items-center space-x-3 text-left">
@@ -907,7 +907,7 @@ export default function ClientPortal({
 
       <nav
         className={`md:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-1 py-1.5 flex items-center justify-around ${
-          isDark ? 'bg-[#09090B]/95 border-zinc-800' : 'bg-white/95 border-stone-300'
+          isDark ? 'bg-[#09090B]/95 border-zinc-800' : 'bg-[#09090B]/95 border-zinc-800'
         }`}
       >
         {portalNav.map((tab) => {
@@ -930,7 +930,7 @@ export default function ClientPortal({
 
       <footer
         className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-          isDark ? 'border-zinc-800 text-zinc-400 bg-[#09090B]' : 'border-stone-300 text-zinc-500 bg-white'
+          isDark ? 'border-zinc-800 text-zinc-400 bg-[#09090B]' : 'border-zinc-800 text-zinc-400 bg-[#09090B]'
         }`}
       >
         <div className="flex items-center space-x-2">
