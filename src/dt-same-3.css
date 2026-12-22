@@ -17,8 +17,6 @@
   overflow-x: hidden;
 }
 
-
-
 .dt-same-wrap {
   max-width: 1280px;
   margin: 0 auto;
@@ -69,7 +67,29 @@
 .dt-same-num {
   font-variant-numeric: tabular-nums;
 }
+
+html.dark,
+html.dark body,
+html.dark #root,
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+body.dark,
+body[data-theme="dark"],
 .dt-portal-dark,
+.dt-portal-dark > div,
+.dt-portal-dark main,
+.dt-portal-dark section {
+  --dt-bg: #09090b;
+  --dt-surface: #14151a;
+  --dt-surface-2: #1c1e24;
+  --dt-ink: #f4f4f5;
+  --dt-muted: #a1a1aa;
+  --dt-line: #27272a;
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+}
+
 .dt-portal-dark h1,
 .dt-portal-dark h2,
 .dt-portal-dark h3,
@@ -81,37 +101,4 @@
 .dt-portal-dark nav {
   background-color: #09090b;
   color: #f4f4f5;
-}
-html.dark .dt-portal-dark,
-.dt-portal-dark,
-.dt-portal-dark > div:first-child {
-  background-color: #09090b !important;
-  color: #f4f4f5 !important;
-}
-html.dark,
-html.dark body,
-html.dark #root,
-body[data-theme="dark"],
-body[data-theme="dark"] #root {
-  background-color: #09090b !important;
-  color: #f4f4f5 !important;
-}
-
-.dt-portal-dark,
-.dt-portal-dark main,
-.dt-portal-dark section {
-  background-color: #09090b !important;
-}
-html.dark,
-html.dark body,
-html.dark #root,
-html[data-theme="dark"],
-html[data-theme="dark"] body,
-html[data-theme="dark"] #root,
-body.dark,
-body[data-theme="dark"],
-.dt-portal-dark,
-.dt-portal-dark > div {
-  background-color: #09090b !important;
-  color: #f4f4f5 !important;
 }
