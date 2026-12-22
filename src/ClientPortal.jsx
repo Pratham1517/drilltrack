@@ -413,7 +413,7 @@ export default function ClientPortal({
           </div>
           <button onClick={onOpenAdminLogin} className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 ${subtleBox}`}>
             <Lock className="w-3.5 h-3.5" />
-            <span>Admin ERP</span>
+            <span>Admin ERP ({dtReadLeadsLocal().length})</span>
           </button>
         </div>
         <div className={`max-w-lg w-full mx-auto rounded-2xl p-8 sm:p-10 text-center space-y-5 my-auto ${cardStyle}`}>
@@ -615,7 +615,7 @@ export default function ClientPortal({
             className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs transition ${ctaBtn}`}
           >
             <Lock className="w-3.5 h-3.5" />
-            <span>Admin</span>
+            <span>Admin ({dtReadLeadsLocal().length})</span>
           </button>
         </div>
       </header>
