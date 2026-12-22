@@ -864,6 +864,7 @@ export default function ClientPortal({
                   }`}
                 >
                   {msg.text}
+                  {msg.sender === 'ai' && (<button type="button" onClick={() => dtCopyText(msg.text)} className="mt-2 block text-[10px] underline opacity-75">Copy Reply</button>)}
                 </div>
               ))}
               {aiLoading && (
