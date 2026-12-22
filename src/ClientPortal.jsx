@@ -1,3 +1,11 @@
+const DT_AI_QUICK_PROMPTS = [
+  'Odhav GIDC 800 ft borewell casing & flushing estimate',
+  'Ghatlodia area water depth & submersible HP guide',
+  '8 inch MS pipe drilling labor & tanker calculation',
+];
+function dtCopyText(txt) {
+  try { navigator.clipboard?.writeText(txt); } catch {}
+}
 const DT_DAILY_LIMIT = 25;
 function dtReadDailyUsage() {
   try {
@@ -252,6 +260,36 @@ function dtExportLeadsCsv() {
     URL.revokeObjectURL(url);
   } catch {}
 }
+function dtCalcEstimate(est) {
+  const feet = Number(est?.feet || 0);
+  const footRate = Number(est?.footRate || 0);
+  const tankers = Number(est?.tankers || 0);
+  const tankerRate = Number(est?.tankerRate || 600);
+  const compHrs = Number(est?.compHrs || 0);
+  const compRate = Number(est?.compRate || 0);
+  const subtotal = Math.round(feet * footRate + tankers * tankerRate + compHrs * compRate);
+  const gst = Math.round(subtotal * 0.18);
+  return { subtotal, gst, total: subtotal + gst };
+}
+function dtUpdateLeadStatus(savedAt, status) {
+  try {
+    const list = dtReadLeadsLocal().map((r) => (r.savedAt === savedAt ? { ...r, status } : r));
+    localStorage.setItem('dt_leads_v1', JSON.stringify(list));
+  } catch {}
+}
+function dtBuildQuoteWaText(inquiry, firmName, est) {
+  const calc = dtCalcEstimate(est);
+  const lines = [
+    `*Quotation — ${firmName}*`,
+    `Client: ${inquiry.clientName || '-'}`,
+    `Phone: ${inquiry.clientPhone || '-'}`,
+    `Site: ${inquiry.clientSite || '-'}`,
+    `Subtotal: Rs. ${calc.subtotal.toLocaleString('en-IN')}`,
+    `GST (18%): Rs. ${calc.gst.toLocaleString('en-IN')}`,
+    `Total: Rs. ${calc.total.toLocaleString('en-IN')}`,
+  ];
+  return encodeURIComponent(lines.join('\n'));
+}
 function dtEscapeHtml(val) {
   return String(val ?? '')
     .replace(/&/g, '&amp;')
@@ -328,6 +366,9 @@ export default function ClientPortal({
   const [aiInput, setAiInput] = useState('');
   const [aiClientPhone, setAiClientPhone] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [dtEst, setDtEst] = useState({ feet: 800, footRate: 1334, tankers: 20, tankerRate: 600, compHrs: 0, compRate: 0 });
+  const [dtLeadSearch, setDtLeadSearch] = useState('');
+  const [dtFirm, setDtFirm] = useState('Sahjanand Tubewell Company');
   const [aiMessages, setAiMessages] = useState([
     {
       sender: 'ai',
@@ -470,6 +511,43 @@ export default function ClientPortal({
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Sahjanand Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Sahjanand Quote PDF</button>
   <button type="button" onClick={() => dtPrintQuotation(inquiry, 'Narnarayan Tubewell Company')} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Print Narnarayan Quote PDF</button>
   <button type="button" onClick={dtExportLeadsCsv} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Export Leads CSV</button>  <button type="button" onClick={() => { dtClearLeadsLocal(); alert('Local leads cleared.'); }} className={`px-4 py-2.5 rounded-lg text-xs font-semibold ${subtleBox}`}>Clear Local Leads</button>
+<div className={`rounded-xl p-4 space-y-3 ${subtleBox}`}>
+  <div className="text-xs font-bold">18% GST Estimate Calculator</div>
+  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+    <input type="number" value={dtEst.feet} onChange={(e) => setDtEst({ ...dtEst, feet: e.target.value })} placeholder="Depth (ft)" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+    <input type="number" value={dtEst.footRate} onChange={(e) => setDtEst({ ...dtEst, footRate: e.target.value })} placeholder="Rate / ft" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+    <input type="number" value={dtEst.tankers} onChange={(e) => setDtEst({ ...dtEst, tankers: e.target.value })} placeholder="Tankers" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+    <input type="number" value={dtEst.tankerRate} onChange={(e) => setDtEst({ ...dtEst, tankerRate: e.target.value })} placeholder="Tanker Rate" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+    <input type="number" value={dtEst.compHrs} onChange={(e) => setDtEst({ ...dtEst, compHrs: e.target.value })} placeholder="Compressor Hrs" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+    <input type="number" value={dtEst.compRate} onChange={(e) => setDtEst({ ...dtEst, compRate: e.target.value })} placeholder="Compressor / hr" className="p-2 rounded-lg bg-transparent border border-zinc-600/40" />
+  </div>
+  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
+    <span>Subtotal: Rs. {dtCalcEstimate(dtEst).subtotal.toLocaleString('en-IN')} | GST 18%: Rs. {dtCalcEstimate(dtEst).gst.toLocaleString('en-IN')} | Total: Rs. {dtCalcEstimate(dtEst).total.toLocaleString('en-IN')}</span>
+    <select value={dtFirm} onChange={(e) => setDtFirm(e.target.value)} className="p-1.5 rounded-lg bg-transparent border border-zinc-600/40">
+      <option value="Sahjanand Tubewell Company">Sahjanand Tubewell Company</option>
+      <option value="Narnarayan Tubewell Company">Narnarayan Tubewell Company</option>
+    </select>
+    <a href={`https://wa.me/918141618229?text=${dtBuildQuoteWaText(inquiry, dtFirm, dtEst)}`} target="_blank" rel="noreferrer" className="underline font-semibold">Share Quote on WhatsApp</a>
+  </div>
+</div>
+<div className={`rounded-xl p-4 space-y-2 ${subtleBox}`}>
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <span className="text-xs font-bold">Saved Local Leads ({dtReadLeadsLocal().length})</span>
+    <input value={dtLeadSearch} onChange={(e) => setDtLeadSearch(e.target.value)} placeholder="Search phone / site" className="px-2.5 py-1 rounded-lg text-xs bg-transparent border border-zinc-600/40" />
+  </div>
+  <div className="space-y-1.5 max-h-48 overflow-auto text-xs">
+    {dtReadLeadsLocal().filter((r) => `${r.clientName || ''} ${r.clientPhone || ''} ${r.clientSite || ''}`.toLowerCase().includes(dtLeadSearch.toLowerCase())).map((r, i) => (
+      <div key={`${r.savedAt || i}`} className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-600/20 pb-1">
+        <span><strong>{r.clientName || 'Lead'}</strong> · {r.clientPhone || '-'} · {r.clientSite || '-'}</span>
+        <select value={r.status || 'New'} onChange={(e) => { dtUpdateLeadStatus(r.savedAt, e.target.value); setDtLeadSearch((s) => s + ''); }} className="p-1 rounded bg-transparent border border-zinc-600/40">
+          <option value="New">New</option>
+          <option value="Quoted">Quoted</option>
+          <option value="Booked">Booked</option>
+        </select>
+      </div>
+    ))}
+  </div>
+</div>
 </div>
 
   const portalNav = [
