@@ -132,7 +132,7 @@ export default function LoginGate({
   isDark,
   toggleTheme,
   savedPin,
-  staffPin = '2222',
+  staffPin = '',
   setSavedPin,
 }) {
   const [selectedCorp, setSelectedCorp] = useState('NTC');
@@ -160,7 +160,7 @@ export default function LoginGate({
         setError('');
         onLoginSuccess(selectedCorp, 'SUPERVISOR');
       } else {
-        setError('Invalid Site Supervisor PIN (Default: 2222).');
+        setError('Invalid Site Supervisor PIN.');
         setPin('');
       }
     }
@@ -325,7 +325,7 @@ export default function LoginGate({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                    {roleMode === 'OWNER' ? '4-Digit Owner Master PIN' : '4-Digit Supervisor PIN (2222)'}
+                    {roleMode === 'OWNER' ? '4-Digit Owner Master PIN' : '4-Digit Supervisor PIN'}
                   </label>
                   {roleMode === 'OWNER' && (
                     <button
