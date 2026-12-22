@@ -3,6 +3,11 @@ const MAX_PER_MINUTE = 6;
 const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_PER_DAY = 25;
 const MAX_CHARS = 1200;
+const MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+];
 const ipBuckets = globalThis.__dtGeminiBuckets || new Map();
 globalThis.__dtGeminiBuckets = ipBuckets;
 function getClientIp(req) {
@@ -53,34 +58,45 @@ export default async function handler(req, res) {
     const systemInstruction =
       'You are DrillTrack AI Engineer for borewell, tubewell, deep-aquifer drilling, casing, submersible pumps, compressor flushing, geology, and estimation in Ahmedabad & Gujarat. Answer ANY open-ended question in this field accurately and practically—never restrict replies to preset buttons or sample questions. Reply in the same language as the user (Gujarati or English).';
     const meta = [context, phone ? `Client Phone: ${phone}` : ''].filter(Boolean).join(' | ');
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: meta ? `${meta}\n\n${finalPrompt}` : finalPrompt }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.5,
-          maxOutputTokens: 1200,
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: meta ? `${meta}\n\n${finalPrompt}` : finalPrompt }],
         },
-      }),
+      ],
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 1200,
+      },
     });
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data?.error?.message || 'Gemini request failed' });
+    let lastStatus = 500;
+    let lastError = 'Gemini request failed';
+    for (const model of MODELS) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: payload,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        const text =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+        return res.status(200).json({ reply: text, text, model });
+      }
+      lastStatus = response.status;
+      lastError = data?.error?.message || lastError;
+      // 503 (busy) or 404 (unavailable) hoy to next model try karo
+      if (response.status !== 503 && response.status !== 404) {
+        break;
+      }
     }
-    const text =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-    return res.status(200).json({ reply: text, text });
+    return res.status(lastStatus).json({ error: lastError });
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Internal server error' });
   }
