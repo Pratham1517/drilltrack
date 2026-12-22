@@ -7,10 +7,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY is not configured in Vercel env' });
   }
   try {
-    const { prompt, context = '' } = req.body || {};
-    if (!prompt) {
+    const { prompt, question, phone = '', context = '' } = req.body || {};
+    const finalPrompt = (prompt || question || '').toString().trim();
+    if (!finalPrompt) {
       return res.status(400).json({ error: 'Prompt is required' });
     }
+    const headerContext = [context, phone ? `Client Phone: ${phone}` : ''].filter(Boolean).join(' | ');
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     const response = await fetch(url, {
       method: 'POST',
@@ -22,7 +24,7 @@ export default async function handler(req, res) {
         contents: [
           {
             role: 'user',
-            parts: [{ text: context ? context + '\n\n' + prompt : prompt }],
+            parts: [{ text: headerContext ? `${headerContext}\n\n${finalPrompt}` : finalPrompt }],
           },
         ],
       }),
@@ -33,7 +35,7 @@ export default async function handler(req, res) {
     }
     const text =
       data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-    return res.status(200).json({ text });
+    return res.status(200).json({ reply: text, text });
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Internal server error' });
   }
