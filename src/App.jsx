@@ -1,3 +1,4 @@
+const [showDivisionPicker, setShowDivisionPicker] = false;
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
