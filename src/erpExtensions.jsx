@@ -505,6 +505,7 @@ export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNE
     { id: 'VENDORS', label: 'Vendor Ledger' },
     { id: 'AUDIT', label: 'PIN & Audit' },
     { id: 'CLIENT', label: 'Client View' },
+    { id: 'BACKUP', label: 'Backup & Export' },
   ];
   const logs = (store.auditLogs || []).filter((a) => !a.corp || a.corp === corp);
   return (
@@ -594,6 +595,85 @@ export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNE
       )}
       {tab === 'CLIENT' && (
         <ClientPortalPanel corp={corp} payments={payments} isDark={isDark} />
+      )}
+      {tab === 'BACKUP' && (
+        <div className={`rounded-2xl border p-4 space-y-3 ${isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold">ERP Backup &amp; CA Export ({corp})</h3>
+              <p className="text-[11px] opacity-70">
+                Download local + synced notes, vendor settlements, and audit trail without touching live state.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const payload = {
+                    corp,
+                    exportedAt: new Date().toISOString(),
+                    followUps: store.followUps?.[corp] || [],
+                    vendorSettlements: store.vendorSettlements?.[corp] || [],
+                    auditLogs: (store.auditLogs || []).filter((a) => !a.corp || a.corp === corp),
+                  };
+                  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `drilltrack_${corp}_backup.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition"
+              >
+                Download JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const rows = [
+                    ['Type', 'PartyOrVendor', 'ModeOrTerms', 'RefOrDate', 'Amount', 'By', 'At'],
+                    ...(store.vendorSettlements?.[corp] || []).map((r) => [
+                      'VENDOR_SETTLEMENT', r.vendor, r.mode, r.refNo, r.amount, r.by, r.at,
+                    ]),
+                    ...(store.followUps?.[corp] || []).map((f) => [
+                      'SITE_NOTE', f.party, f.siteTerms, f.nextDate || '', f.advancePct, f.by, f.at,
+                    ]),
+                  ];
+                  const csv = rows
+                    .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+                    .join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `drilltrack_${corp}_ledger.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  isDark ? 'bg-[#0C0D11] border-zinc-700 hover:border-amber-400/60' : 'bg-[#F8F6F2] border-stone-300'
+                }`}
+              >
+                Download CSV
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-xs font-mono-num">
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+              <span className="opacity-65 block text-[10px]">SITE NOTES</span>
+              <strong className="text-sm">{(store.followUps?.[corp] || []).length}</strong>
+            </div>
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+              <span className="opacity-65 block text-[10px]">VENDOR ROWS</span>
+              <strong className="text-sm">{(store.vendorSettlements?.[corp] || []).length}</strong>
+            </div>
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+              <span className="opacity-65 block text-[10px]">AUDIT LOGS</span>
+              <strong className="text-sm">{(store.auditLogs || []).filter((a) => !a.corp || a.corp === corp).length}</strong>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );
