@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_erp_ext_v1';
 const CLOUD_DOC_PATH = 'drilltrack_erp_extensions/shared_v1';
+const DEFAULT_PIN = '1517';
 function readExtStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : { followUps: {}, auditLogs: [] };
+    return raw
+      ? JSON.parse(raw)
+      : { followUps: {}, auditLogs: [], vendorSettlements: {}, supervisorPin: DEFAULT_PIN };
   } catch {
-    return { followUps: {}, auditLogs: [] };
+    return { followUps: {}, auditLogs: [], vendorSettlements: {}, supervisorPin: DEFAULT_PIN };
   }
 }
 function writeExtStore(data) {
@@ -165,9 +168,9 @@ export function PaymentVoucherLogPanel({ payments = [], corp = 'NTC', roleMode =
     </div>
   );
 }
-export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = true }) {
-  const [store, setStore] = useState(() => readExtStore());
-  const [syncState, setSyncState] = useState('LOCAL');
+export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = true, externalStore, onPersistStore, syncState = 'LOCAL' }) {
+  const [localStore, setLocalStore] = useState(() => readExtStore());
+  const store = externalStore || localStore;
   const [party, setParty] = useState('');
   const [advancePct, setAdvancePct] = useState('30');
   const [siteTerms, setSiteTerms] = useState('Mud-pit & water tanker by client');
@@ -175,56 +178,22 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
   const [note, setNote] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const ctx = await tryGetFirestore();
-      if (!ctx || !active) return;
-      try {
-        const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
-        const snap = await ctx.fs.getDoc(ref);
-        if (snap.exists() && active) {
-          const remote = snap.data();
-          const merged = {
-            followUps: { ...(remote.followUps || {}), ...(readExtStore().followUps || {}) },
-            auditLogs: [...(readExtStore().auditLogs || []), ...(remote.auditLogs || [])].slice(0, 100),
-          };
-          setStore(merged);
-          writeExtStore(merged);
-          setSyncState('CLOUD SYNCED');
-        } else if (active) {
-          setSyncState('CLOUD READY');
-        }
-      } catch {
-        if (active) setSyncState('LOCAL ONLY');
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-  async function persistStore(nextStore) {
-    setStore(nextStore);
+  async function saveStore(nextStore) {
+    setLocalStore(nextStore);
     writeExtStore(nextStore);
-    const ctx = await tryGetFirestore();
-    if (!ctx) return;
-    try {
-      const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
-      await ctx.fs.setDoc(ref, { ...nextStore, updatedAt: new Date().toISOString() }, { merge: true });
-      setSyncState('CLOUD SYNCED');
-    } catch {
-      setSyncState('LOCAL ONLY');
-    }
+    if (onPersistStore) await onPersistStore(nextStore);
   }
   const list = store.followUps?.[corp] || [];
   const isOwner = String(roleMode || 'OWNER').toUpperCase() === 'OWNER';
+  const expectedPin = String(store.supervisorPin || DEFAULT_PIN);
   async function addEntry(e) {
     e.preventDefault();
-    if (!isOwner && pinInput.trim().length < 4) {
-      setStatusMsg('Supervisor revisions require a 4-digit PIN.');
+    if (!isOwner && pinInput.trim() !== expectedPin) {
+      setStatusMsg('Invalid 4-digit supervisor PIN.');
       return;
     }
     if (!party.trim()) return;
+    const at = new Date().toISOString().slice(0, 16).replace('T', ' ');
     const entry = {
       id: `${Date.now()}`,
       party: party.trim(),
@@ -233,7 +202,7 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
       nextDate,
       note: note.trim(),
       by: roleMode,
-      at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      at,
     };
     const nextStore = {
       ...store,
@@ -242,11 +211,11 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
         [corp]: [entry, ...list],
       },
       auditLogs: [
-        { id: `${Date.now()}_a`, corp, action: 'FOLLOWUP_ADD', party: entry.party, by: roleMode, at: entry.at },
+        { id: `${Date.now()}_a`, corp, action: 'FOLLOWUP_ADD', party: entry.party, by: roleMode, at },
         ...(store.auditLogs || []).slice(0, 99),
       ],
     };
-    await persistStore(nextStore);
+    await saveStore(nextStore);
     setParty('');
     setNote('');
     setPinInput('');
@@ -302,7 +271,7 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
             maxLength={4}
             value={pinInput}
             onChange={(e) => setPinInput(e.target.value)}
-            placeholder="4-digit PIN"
+            placeholder="4-digit supervisor PIN"
             className={`px-3 py-2 rounded-xl border outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
           />
         )}
@@ -332,5 +301,295 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
         ))}
       </div>
     </div>
+  );
+}
+export function VendorLedgerPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = true, store, onPersistStore }) {
+  const [vendor, setVendor] = useState('Maheshwari Pipe Co.');
+  const [mode, setMode] = useState('RTGS');
+  const [refNo, setRefNo] = useState('');
+  const [amount, setAmount] = useState('');
+  const [msg, setMsg] = useState('');
+  const entries = store?.vendorSettlements?.[corp] || [];
+  const totalSettled = entries.reduce((s, r) => s + Number(r.amount || 0), 0);
+  async function addSettlement(e) {
+    e.preventDefault();
+    const amt = Number(amount || 0);
+    if (!vendor.trim() || amt <= 0) return;
+    const at = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    const row = {
+      id: `${Date.now()}`,
+      vendor: vendor.trim(),
+      mode,
+      refNo: refNo.trim() || '-',
+      amount: amt,
+      by: roleMode,
+      at,
+    };
+    const nextStore = {
+      ...store,
+      vendorSettlements: {
+        ...(store.vendorSettlements || {}),
+        [corp]: [row, ...entries],
+      },
+      auditLogs: [
+        { id: `${Date.now()}_v`, corp, action: 'VENDOR_SETTLEMENT', party: row.vendor, by: roleMode, at },
+        ...(store.auditLogs || []).slice(0, 99),
+      ],
+    };
+    writeExtStore(nextStore);
+    if (onPersistStore) await onPersistStore(nextStore);
+    setRefNo('');
+    setAmount('');
+    setMsg('Vendor settlement logged.');
+  }
+  return (
+    <div className={`rounded-2xl border p-4 space-y-3 ${isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'}`}>
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-extrabold">Vendor Ledger & Partial Settlements ({corp})</h3>
+          <p className="text-[11px] opacity-70">
+            Settled Total: <strong className="font-mono-num">₹{totalSettled.toLocaleString('en-IN')}</strong>
+          </p>
+        </div>
+      </div>
+      <form onSubmit={addSettlement} className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+        <input
+          value={vendor}
+          onChange={(e) => setVendor(e.target.value)}
+          placeholder="Supplier name"
+          className={`px-3 py-2 rounded-xl border outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
+        />
+        <select
+          value={mode}
+          onChange={(e) => setMode(e.target.value)}
+          className={`px-3 py-2 rounded-xl border font-mono-num outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
+        >
+          <option value="RTGS">RTGS</option>
+          <option value="NEFT">NEFT</option>
+          <option value="CHEQUE">CHEQUE</option>
+          <option value="CASH">CASH</option>
+        </select>
+        <input
+          value={refNo}
+          onChange={(e) => setRefNo(e.target.value)}
+          placeholder="UTR / Cheque no."
+          className={`px-3 py-2 rounded-xl border font-mono-num outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
+        />
+        <input
+          type="number"
+          min="1"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="Amount ₹"
+          className={`px-3 py-2 rounded-xl border font-mono-num outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
+        />
+        <button
+          type="submit"
+          className="sm:col-span-4 py-2 px-4 rounded-xl bg-amber-500 text-zinc-950 font-extrabold hover:bg-amber-400 transition"
+        >
+          Record Partial Settlement
+        </button>
+      </form>
+      {msg && <p className="text-[11px] text-emerald-400 font-mono-num">{msg}</p>}
+      <div className="overflow-x-auto max-h-56">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="border-b border-zinc-700/40 text-left opacity-70">
+              <th className="py-1.5 pr-2">Time</th>
+              <th className="py-1.5 pr-2">Vendor</th>
+              <th className="py-1.5 pr-2">Mode</th>
+              <th className="py-1.5 pr-2">Ref</th>
+              <th className="py-1.5 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-4 text-center opacity-60">
+                  No vendor settlements logged yet.
+                </td>
+              </tr>
+            ) : (
+              entries.map((r) => (
+                <tr key={r.id} className="border-b border-zinc-800/30">
+                  <td className="py-1.5 pr-2 font-mono-num">{r.at}</td>
+                  <td className="py-1.5 pr-2 font-medium">{r.vendor}</td>
+                  <td className="py-1.5 pr-2 font-mono-num">{r.mode}</td>
+                  <td className="py-1.5 pr-2 font-mono-num">{r.refNo}</td>
+                  <td className="py-1.5 text-right font-mono-num font-bold">
+                    ₹{Number(r.amount || 0).toLocaleString('en-IN')}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNER', isDark = true }) {
+  const [tab, setTab] = useState('VOUCHERS');
+  const [store, setStore] = useState(() => readExtStore());
+  const [syncState, setSyncState] = useState('LOCAL');
+  const [newPin, setNewPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const ctx = await tryGetFirestore();
+      if (!ctx || !active) return;
+      try {
+        const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
+        const snap = await ctx.fs.getDoc(ref);
+        if (snap.exists() && active) {
+          const remote = snap.data();
+          const local = readExtStore();
+          const merged = {
+            followUps: { ...(remote.followUps || {}), ...(local.followUps || {}) },
+            vendorSettlements: { ...(remote.vendorSettlements || {}), ...(local.vendorSettlements || {}) },
+            auditLogs: [...(local.auditLogs || []), ...(remote.auditLogs || [])].slice(0, 100),
+            supervisorPin: local.supervisorPin || remote.supervisorPin || DEFAULT_PIN,
+          };
+          setStore(merged);
+          writeExtStore(merged);
+          setSyncState('CLOUD SYNCED');
+        } else if (active) {
+          setSyncState('CLOUD READY');
+        }
+      } catch {
+        if (active) setSyncState('LOCAL ONLY');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function persistStore(nextStore) {
+    setStore(nextStore);
+    writeExtStore(nextStore);
+    const ctx = await tryGetFirestore();
+    if (!ctx) return;
+    try {
+      const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
+      await ctx.fs.setDoc(ref, { ...nextStore, updatedAt: new Date().toISOString() }, { merge: true });
+      setSyncState('CLOUD SYNCED');
+    } catch {
+      setSyncState('LOCAL ONLY');
+    }
+  }
+  async function savePin(e) {
+    e.preventDefault();
+    const cleaned = newPin.trim();
+    if (!/^\d{4}$/.test(cleaned)) {
+      setPinMsg('Enter a 4-digit numeric PIN.');
+      return;
+    }
+    const at = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    const nextStore = {
+      ...store,
+      supervisorPin: cleaned,
+      auditLogs: [
+        { id: `${Date.now()}_p`, corp, action: 'PIN_UPDATED', party: 'SUPERVISOR_PIN', by: roleMode, at },
+        ...(store.auditLogs || []).slice(0, 99),
+      ],
+    };
+    await persistStore(nextStore);
+    setNewPin('');
+    setPinMsg('Supervisor PIN updated.');
+  }
+  const tabs = [
+    { id: 'VOUCHERS', label: 'Voucher Log' },
+    { id: 'FOLLOWUPS', label: 'Site Notes' },
+    { id: 'VENDORS', label: 'Vendor Ledger' },
+    { id: 'AUDIT', label: 'PIN & Audit' },
+  ];
+  const logs = (store.auditLogs || []).filter((a) => !a.corp || a.corp === corp);
+  return (
+    <section className="px-4 sm:px-6 py-4 space-y-3 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                tab === t.id
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                  : isDark
+                    ? 'bg-[#14151A] text-zinc-300 border-zinc-800 hover:border-zinc-700'
+                    : 'bg-white text-zinc-800 border-stone-300 hover:border-stone-400'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[10px] font-mono-num opacity-70">{corp} ERP • {syncState}</span>
+      </div>
+      {tab === 'VOUCHERS' && (
+        <PaymentVoucherLogPanel payments={payments} corp={corp} roleMode={roleMode} isDark={isDark} />
+      )}
+      {tab === 'FOLLOWUPS' && (
+        <ClientFollowUpPanel
+          corp={corp}
+          roleMode={roleMode}
+          isDark={isDark}
+          externalStore={store}
+          onPersistStore={persistStore}
+          syncState={syncState}
+        />
+      )}
+      {tab === 'VENDORS' && (
+        <VendorLedgerPanel
+          corp={corp}
+          roleMode={roleMode}
+          isDark={isDark}
+          store={store}
+          onPersistStore={persistStore}
+        />
+      )}
+      {tab === 'AUDIT' && (
+        <div className={`rounded-2xl border p-4 space-y-3 ${isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold">Supervisor PIN Lock & Audit Trail ({corp})</h3>
+            <span className="text-[11px] font-mono-num opacity-70">{logs.length} events</span>
+          </div>
+          <form onSubmit={savePin} className="flex flex-wrap gap-2 text-xs">
+            <input
+              type="password"
+              maxLength={4}
+              value={newPin}
+              onChange={(e) => setNewPin(e.target.value)}
+              placeholder="Set 4-digit PIN"
+              className={`px-3 py-2 rounded-xl border font-mono-num outline-none ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#F8F6F2] border-stone-300'}`}
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-extrabold hover:bg-amber-400 transition"
+            >
+              Update PIN
+            </button>
+          </form>
+          {pinMsg && <p className="text-[11px] text-emerald-400 font-mono-num">{pinMsg}</p>}
+          <div className="max-h-52 overflow-y-auto space-y-1.5 text-xs">
+            {logs.length === 0 ? (
+              <p className="opacity-60">No audit entries yet.</p>
+            ) : (
+              logs.map((l) => (
+                <div
+                  key={l.id}
+                  className={`px-3 py-2 rounded-xl border flex items-center justify-between ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}
+                >
+                  <span className="font-mono-num font-bold">{l.action} • {l.party}</span>
+                  <span className="font-mono-num text-[10px] opacity-70">{l.by} • {l.at}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

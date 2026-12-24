@@ -9,7 +9,7 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
-import { DivisionSwitcherPopover, PaymentVoucherLogPanel, ClientFollowUpPanel } from './erpExtensions';
+import { ErpWorkspaceTabs } from './erpExtensions';
 
 function getDocPaid(doc) {
   if (!doc) return 0;
@@ -2799,10 +2799,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
           </main>
         </div>
 
-                <section className="px-4 sm:px-6 py-4 grid grid-cols-1 xl:grid-cols-2 gap-4 print:hidden">
-          <PaymentVoucherLogPanel payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
-          <ClientFollowUpPanel corp={corp} roleMode="OWNER" isDark={isDark} />
-        </section>
+                <ErpWorkspaceTabs payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
           <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
