@@ -79,7 +79,6 @@ export function BrandLogo({ size = 'md' }) {
 }
 
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
-  const [idx, setIdx] = React.useState(0);
   const key = String(code || 'NTC').toUpperCase();
   const dim =
     size === 'sm'
@@ -87,24 +86,33 @@ export function CompanyLogo({ code = 'NTC', size = 'md' }) {
       : size === 'lg'
         ? 'w-14 h-14 rounded-2xl'
         : 'w-11 h-11 rounded-xl';
-  const candidates = [
-    `/logos/${key.toLowerCase()}-logo.png`,
-    `/logos/${key.toLowerCase()}.png`,
-  ];
-  if (idx >= candidates.length) {
+  if (key === 'STC') {
     return (
-      <div className={`${dim} flex items-center justify-center font-extrabold text-xs bg-zinc-900 text-[#E5C158] border border-amber-400/50 shrink-0`}>
-        {key}
+      <div className={`${dim} bg-[#0F241E] border border-emerald-400/60 flex items-center justify-center shrink-0 shadow-sm`}>
+        <svg viewBox="0 0 44 44" fill="none" className="w-7 h-7">
+          <circle cx="22" cy="22" r="16" stroke="#34D399" strokeWidth="2.2" opacity="0.6" />
+          <path d="M22 11C22 11 15 19.5 15 24.5C15 28.4 18.1 31.5 22 31.5C25.9 31.5 29 28.4 29 24.5C29 19.5 22 11 22 11Z" fill="#10B981" stroke="#A7F3D0" strokeWidth="1.4" />
+        </svg>
+      </div>
+    );
+  }
+  if (key === 'GTC') {
+    return (
+      <div className={`${dim} bg-[#0D1B36] border border-sky-400/60 flex items-center justify-center shrink-0 shadow-sm`}>
+        <svg viewBox="0 0 44 44" fill="none" className="w-7 h-7">
+          <path d="M22 9L33 32H11L22 9Z" stroke="#38BDF8" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M22 16V33M16 35.5H28" stroke="#E0F2FE" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
       </div>
     );
   }
   return (
-    <img
-      src={candidates[idx]}
-      alt={`${key} logo`}
-      className={`${dim} object-contain shrink-0 bg-white/95 p-1 border border-zinc-500/20`}
-      onError={() => setIdx((v) => v + 1)}
-    />
+    <div className={`${dim} bg-[#181510] border border-[#E5C158]/70 flex items-center justify-center shrink-0 shadow-sm`}>
+      <svg viewBox="0 0 44 44" fill="none" className="w-7 h-7">
+        <path d="M22 8V34M16 14H28M18 19L26 23M18 24L26 28" stroke="#F5DC8B" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M13 35.5H31" stroke="#E5C158" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </div>
   );
 }
 
