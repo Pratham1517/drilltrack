@@ -2800,8 +2800,8 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
         </div>
 
                 <section className="px-4 sm:px-6 py-4 grid grid-cols-1 xl:grid-cols-2 gap-4 print:hidden">
-          <PaymentVoucherLogPanel payments={store.payments || []} corp={corp} roleMode={roleMode} isDark={isDark} />
-          <ClientFollowUpPanel corp={corp} roleMode={roleMode} isDark={isDark} />
+          <PaymentVoucherLogPanel payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
+          <ClientFollowUpPanel corp={corp} roleMode="OWNER" isDark={isDark} />
         </section>
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
           <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
