@@ -549,7 +549,7 @@ export default function App() {
     if (guardInput === savedPin) {
       if (pinGuard.onVerified) pinGuard.onVerified();
     } else {
-      setGuardError(' Master PIN!  Pratham Patel  ?    .');
+      setGuardError('Invalid Master PIN. Enter Pratham Patel Master PIN to unlock.');
       setGuardInput('');
     }
   };
@@ -3211,7 +3211,60 @@ export default function App() {
 
               <div className={`space-y-2 p-3.5 rounded-2xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
+                  <div className="space-y-1.5">
                   <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">BOQ Items (Manual Qty &amp; Rate)</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      {
+                        label: '8" Cement Fiber Format',
+                        withGst: false,
+                        rows: [
+                          { id: 'c1', desc: '8" cement fiber ISI pipe, accessories, galvanize joint, heavy clamp, sankus upper plate, drilling labour', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'c2', desc: 'Clay ball', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c3', desc: 'Airline with compressor, bore cleaning job', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c4', desc: 'Kapchi packing, clay ball, clay packing labour', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c5', desc: 'Mud lifting (approximate)', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'c6', desc: 'Kapchi 20mm', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'c7', desc: 'Gravel', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'c8', desc: 'Recharge screen set 8/16" 1mtr length in LCG', qty: '', rate: '', unit: 'Set' },
+                        ],
+                      },
+                      {
+                        label: 'MS Pipe (Part A + B) Format',
+                        withGst: true,
+                        rows: [
+                          { id: 'm1', desc: '[Part A Labour] Drilling & reaming by direct rotary method', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'm2', desc: '[Part A Labour] Pipe lowering & welding charges', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm3', desc: '[Part A Labour] Gravel, clay & clay ball packing charge', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm4', desc: '[Part A Labour] Air compressor testing charge', qty: '', rate: '', unit: 'Hrs' },
+                          { id: 'm5', desc: '[Part A Labour] Lowering & lifting (Topline Ghodi)', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm6', desc: '[Part A Labour] Mud pit (JCB work)', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm7', desc: '[Part A Labour] Mud lifting', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'm8', desc: '[Part A Labour] Water tanker', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'm9', desc: '[Part B Material] Casing M.S Pipe Jindal Heavy', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'm10', desc: '[Part B Material] Bail plug, clamp, stiffeners & topseal', qty: '', rate: '', unit: 'Set' },
+                          { id: 'm11', desc: '[Part B Material] Gravels', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'm12', desc: '[Part B Material] Clay ball (one short truck)', qty: '', rate: '', unit: 'Trip' },
+                        ],
+                      },
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        onClick={() => {
+                          setBoqItems(tpl.rows);
+                          setForm((prev) => ({
+                            ...prev,
+                            withGst: Boolean(currentComp?.hasGst) ? tpl.withGst : false,
+                          }));
+                        }}
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10"
+                      >
+                        {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                   <button type="button" onClick={addBoqRow} className="text-[11px] font-bold flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
@@ -3245,15 +3298,15 @@ export default function App() {
 
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost ?</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost (₹)</label>
                   <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent ?</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent (₹)</label>
                   <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid ?</label>
+                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid (₹)</label>
                   <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
               </div>
