@@ -1793,16 +1793,6 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             </button>
 
             {switcherOpen && (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDivisionPicker((v) => !v)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-bold transition hover:border-amber-400/50"
-                >
-                  <span>Switch Company</span>
-                  <span className="font-mono-num text-[11px]">{corp} {showDivisionPicker ? '▴' : '▾'}</span>
-                </button>
-                {showDivisionPicker && (
               <div className={`absolute left-0 right-0 mt-1.5 rounded-2xl p-1.5 shadow-xl z-50 space-y-1 border ${ui.cardBg}`}>
                 {COMPANIES.map((c) => {
                   const active = c.code === corp;
@@ -1832,8 +1822,6 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                     </button>
                   );
                 })}
-              </div>
-                )}
               </div>
             )}
           </div>
