@@ -10,43 +10,51 @@ export class DtChartErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-xl border border-amber-300/60 bg-amber-50/70 px-4 py-3 text-xs text-amber-900 my-3">
-          Charts temporarily unavailable - ERP numbers remain intact.
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 my-4">
+          Visuals paused safely - ERP numbers remain intact.
         </div>
       );
     }
     return this.props.children;
   }
 }
-function RingCard({ label, valueText, subText, pct, stroke }) {
+function formatINR(v) {
+  const n = Number(v);
+  const safe = Number.isFinite(n) ? Math.round(n) : 0;
+  return '\u20B9' + safe.toLocaleString('en-IN');
+}
+function DonutGauge({ title, amount, subtitle, pct, accentHex }) {
   const safePct = Number.isFinite(Number(pct)) ? Math.max(0, Math.min(100, Number(pct))) : 0;
-  const r = 32;
+  const r = 34;
   const circ = 2 * Math.PI * r;
-  const offset = circ - (safePct / 100) * circ;
+  const dashOffset = circ - (safePct / 100) * circ;
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4 flex items-center gap-4">
-      <svg viewBox="0 0 84 84" className="w-20 h-20 shrink-0" role="img" aria-label={label}>
-        <circle cx="42" cy="42" r={r} fill="none" stroke="#e4e4e7" strokeWidth="8" />
-        <circle
-          cx="42"
-          cy="42"
-          r={r}
-          fill="none"
-          stroke={stroke}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          transform="rotate(-90 42 42)"
-        />
-        <text x="42" y="46" textAnchor="middle" fontSize="13" fontWeight="700" fill="#09090b">
-          {safePct}%
-        </text>
-      </svg>
-      <div className="min-w-0 space-y-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{label}</div>
-        <div className="text-base font-bold font-mono text-zinc-900 truncate">{valueText}</div>
-        <div className="text-[11px] text-zinc-500 truncate">{subText}</div>
+    <div className="rounded-2xl border border-slate-800/15 bg-slate-950 text-slate-100 p-5 flex items-center gap-5 shadow-sm min-w-0">
+      <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 88 88" className="w-24 h-24 -rotate-90" role="img" aria-label={title}>
+          <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="8" />
+          <circle
+            cx="44"
+            cy="44"
+            r={r}
+            fill="none"
+            stroke={accentHex}
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={dashOffset}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-sm font-black font-mono tabular-nums text-white">{safePct}%</span>
+        </div>
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-400/90">{title}</div>
+        <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-white leading-tight break-words">
+          {formatINR(amount)}
+        </div>
+        <div className="text-xs text-slate-400 tabular-nums break-words">{subtitle}</div>
       </div>
     </div>
   );
@@ -70,71 +78,77 @@ export function DtOverviewCharts({
   const profitPct = b > 0 ? Math.min(100, Math.round((profit / b) * 100)) : 0;
   const sharePct = Math.min(100, Math.round((b / grp) * 100));
   const avgPerFt = ft > 0 ? Math.round(b / ft) : 0;
-  const bars = [22, 34, 28, 42, 36, 50, 44];
+  const bars = [24, 34, 28, 40, 35, 48, 42];
   return (
-    <div className="space-y-4 my-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <RingCard
-          label="Turnover Recovery"
-          valueText={`INR ${b.toLocaleString('en-IN')}`}
-          subText={`Collected INR ${col.toLocaleString('en-IN')} (${recPct}%)`}
+    <section className="w-full space-y-4 my-5">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <DonutGauge
+          title="Turnover Recovery"
+          amount={b}
+          subtitle={`Collected ${formatINR(col)} (${recPct}%)`}
           pct={recPct}
-          stroke="#10b981"
+          accentHex="#10b981"
         />
-        <RingCard
-          label="Net Profit Gauge"
-          valueText={`INR ${profit.toLocaleString('en-IN')}`}
-          subText={`Margin ${profitPct}% | Exp INR ${exp.toLocaleString('en-IN')}`}
+        <DonutGauge
+          title="Net Profit Ring"
+          amount={profit}
+          subtitle={`Margin ${profitPct}% · Expense ${formatINR(exp)}`}
           pct={profitPct}
-          stroke="#2563eb"
+          accentHex="#d4a024"
         />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
-            <span>Billed vs Collected vs Expense</span>
-            <span className="font-mono text-emerald-700">{recPct}% rec</span>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-slate-800/15 bg-slate-950 text-slate-100 p-4 space-y-3 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="text-slate-200">Collection vs Expense</span>
+            <span className="font-mono text-emerald-400 shrink-0">{recPct}%</span>
           </div>
-          <svg viewBox="0 0 300 56" className="w-full h-14" role="img" aria-label="Billed vs collected vs expense">
-            <rect x="0" y="6" width="300" height="12" rx="6" fill="#f4f4f5" />
-            <rect x="0" y="6" width={Math.max(6, (recPct / 100) * 300)} height="12" rx="6" fill="#10b981" />
-            <rect x="0" y="28" width="300" height="10" rx="5" fill="#f4f4f5" />
-            <rect x="0" y="28" width={Math.max(4, (expPct / 100) * 300)} height="10" rx="5" fill="#f59e0b" />
-            <text x="0" y="53" fontSize="10" fill="#52525b">Collected: {recPct}% | Expense: {expPct}%</text>
+          <svg viewBox="0 0 300 44" className="w-full h-11" role="img" aria-label="Collection vs expense">
+            <rect x="0" y="4" width="300" height="10" rx="5" fill="rgba(255,255,255,0.12)" />
+            <rect x="0" y="4" width={Math.max(8, (recPct / 100) * 300)} height="10" rx="5" fill="#10b981" />
+            <rect x="0" y="24" width="300" height="10" rx="5" fill="rgba(255,255,255,0.12)" />
+            <rect x="0" y="24" width={Math.max(6, (expPct / 100) * 300)} height="10" rx="5" fill="#f59e0b" />
           </svg>
-        </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
-            <span>Group Turnover Share</span>
-            <span className="font-mono text-zinc-900">{sharePct}%</span>
+          <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+            Exp: {formatINR(exp)} ({expPct}%)
           </div>
-          <svg viewBox="0 0 300 56" className="w-full h-14" role="img" aria-label="Group turnover share">
-            <rect x="0" y="10" width="300" height="14" rx="7" fill="#e4e4e7" />
-            <rect x="0" y="10" width={Math.max(8, (sharePct / 100) * 300)} height="14" rx="7" fill="#0f172a" />
-            <text x="0" y="44" fontSize="10" fill="#52525b">Division vs Group Total</text>
+        </div>
+        <div className="rounded-2xl border border-slate-800/15 bg-slate-950 text-slate-100 p-4 space-y-3 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="text-slate-200">Group Share</span>
+            <span className="font-mono text-amber-400 shrink-0">{sharePct}%</span>
+          </div>
+          <svg viewBox="0 0 300 44" className="w-full h-11" role="img" aria-label="Group share">
+            <rect x="0" y="14" width="300" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
+            <rect x="0" y="14" width={Math.max(10, (sharePct / 100) * 300)} height="14" rx="7" fill="#d4a024" />
           </svg>
-        </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
-            <span>Drilling Efficiency</span>
-            <span className="font-mono text-blue-700">{ft.toLocaleString('en-IN')} FT</span>
+          <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+            Group: {formatINR(grp)}
           </div>
-          <svg viewBox="0 0 300 56" className="w-full h-14" role="img" aria-label="Drilling efficiency">
+        </div>
+        <div className="rounded-2xl border border-slate-800/15 bg-slate-950 text-slate-100 p-4 space-y-3 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="text-slate-200">Drilling Efficiency</span>
+            <span className="font-mono text-sky-400 shrink-0">{ft.toLocaleString('en-IN')} FT</span>
+          </div>
+          <svg viewBox="0 0 300 48" className="w-full h-12" role="img" aria-label="Drilling efficiency">
             {bars.map((h, idx) => (
               <rect
                 key={idx}
                 x={idx * 42}
-                y={54 - h}
+                y={46 - h}
                 width="26"
                 height={h}
                 rx="4"
-                fill={idx === 5 ? '#2563eb' : '#cbd5e1'}
+                fill={idx === 5 ? '#38bdf8' : 'rgba(255,255,255,0.2)'}
               />
             ))}
           </svg>
-          <div className="text-[11px] text-zinc-500 font-mono">Avg Realization: INR {avgPerFt.toLocaleString('en-IN')}/ft</div>
+          <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+            Avg: {formatINR(avgPerFt)}/ft
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
