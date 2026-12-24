@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_erp_ext_v1';
+const CLOUD_DOC_PATH = 'drilltrack_erp_extensions/shared_v1';
 function readExtStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -13,6 +14,17 @@ function writeExtStore(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // ignore storage quota errors
+  }
+}
+async function tryGetFirestore() {
+  try {
+    const mod = await import('./firebase');
+    const db = mod?.db || mod?.firestore || null;
+    if (!db) return null;
+    const fs = await import('firebase/firestore');
+    return { db, fs };
+  } catch {
+    return null;
   }
 }
 export function DivisionSwitcherPopover({ corp, companies = [], onSelectCorp, isDark = true }) {
@@ -155,6 +167,7 @@ export function PaymentVoucherLogPanel({ payments = [], corp = 'NTC', roleMode =
 }
 export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = true }) {
   const [store, setStore] = useState(() => readExtStore());
+  const [syncState, setSyncState] = useState('LOCAL');
   const [party, setParty] = useState('');
   const [advancePct, setAdvancePct] = useState('30');
   const [siteTerms, setSiteTerms] = useState('Mud-pit & water tanker by client');
@@ -163,11 +176,49 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
   const [pinInput, setPinInput] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   useEffect(() => {
-    writeExtStore(store);
-  }, [store]);
+    let active = true;
+    (async () => {
+      const ctx = await tryGetFirestore();
+      if (!ctx || !active) return;
+      try {
+        const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
+        const snap = await ctx.fs.getDoc(ref);
+        if (snap.exists() && active) {
+          const remote = snap.data();
+          const merged = {
+            followUps: { ...(remote.followUps || {}), ...(readExtStore().followUps || {}) },
+            auditLogs: [...(readExtStore().auditLogs || []), ...(remote.auditLogs || [])].slice(0, 100),
+          };
+          setStore(merged);
+          writeExtStore(merged);
+          setSyncState('CLOUD SYNCED');
+        } else if (active) {
+          setSyncState('CLOUD READY');
+        }
+      } catch {
+        if (active) setSyncState('LOCAL ONLY');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function persistStore(nextStore) {
+    setStore(nextStore);
+    writeExtStore(nextStore);
+    const ctx = await tryGetFirestore();
+    if (!ctx) return;
+    try {
+      const ref = ctx.fs.doc(ctx.db, CLOUD_DOC_PATH);
+      await ctx.fs.setDoc(ref, { ...nextStore, updatedAt: new Date().toISOString() }, { merge: true });
+      setSyncState('CLOUD SYNCED');
+    } catch {
+      setSyncState('LOCAL ONLY');
+    }
+  }
   const list = store.followUps?.[corp] || [];
   const isOwner = String(roleMode || 'OWNER').toUpperCase() === 'OWNER';
-  function addEntry(e) {
+  async function addEntry(e) {
     e.preventDefault();
     if (!isOwner && pinInput.trim().length < 4) {
       setStatusMsg('Supervisor revisions require a 4-digit PIN.');
@@ -195,17 +246,19 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
         ...(store.auditLogs || []).slice(0, 99),
       ],
     };
-    setStore(nextStore);
+    await persistStore(nextStore);
     setParty('');
     setNote('');
     setPinInput('');
-    setStatusMsg('Saved.');
+    setStatusMsg('Saved & synced.');
   }
   return (
     <div className={`rounded-2xl border p-4 space-y-3 ${isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'}`}>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-extrabold">Client Follow-up & Site Notes ({corp})</h3>
-        <span className="text-[11px] font-mono-num opacity-70">{list.length} notes</span>
+        <span className="text-[10px] font-mono-num px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">
+          {syncState} • {list.length} notes
+        </span>
       </div>
       <form onSubmit={addEntry} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <input
@@ -257,7 +310,7 @@ export function ClientFollowUpPanel({ corp = 'NTC', roleMode = 'OWNER', isDark =
           type="submit"
           className="sm:col-span-2 py-2 px-4 rounded-xl bg-amber-500 text-zinc-950 font-extrabold hover:bg-amber-400 transition"
         >
-          Save Site Note
+          Save & Sync Site Note
         </button>
       </form>
       {statusMsg && <p className="text-[11px] text-emerald-400 font-mono-num">{statusMsg}</p>}
