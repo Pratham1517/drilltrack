@@ -336,7 +336,7 @@ function dtPrintQuotation(inquiry, firmName = 'Sahjanand Tubewell Company') {
 }
 async function askGeminiEngineer(question, phone) {
   try {
-    const res = dtBumpDailyUsage(); await fetch('/api/gemini', {
+    dtBumpDailyUsage(); const res = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, phone, context: 'DRILLTRACK Ahmedabad Borewell' }),
