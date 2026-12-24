@@ -1,3 +1,4 @@
+import { ClientPortalPanel } from './clientPortal';
 import React, { useEffect, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_erp_ext_v1';
 const CLOUD_DOC_PATH = 'drilltrack_erp_extensions/shared_v1';
@@ -503,6 +504,7 @@ export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNE
     { id: 'FOLLOWUPS', label: 'Site Notes' },
     { id: 'VENDORS', label: 'Vendor Ledger' },
     { id: 'AUDIT', label: 'PIN & Audit' },
+    { id: 'CLIENT', label: 'Client View' },
   ];
   const logs = (store.auditLogs || []).filter((a) => !a.corp || a.corp === corp);
   return (
@@ -589,6 +591,9 @@ export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNE
             )}
           </div>
         </div>
+      )}
+      {tab === 'CLIENT' && (
+        <ClientPortalPanel corp={corp} payments={payments} isDark={isDark} />
       )}
     </section>
   );
