@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 export class DtChartErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -17,30 +17,6 @@ export class DtChartErrorBoundary extends React.Component {
     }
     return this.props.children;
   }
-}
-function useIsDarkMode() {
-  const readDark = () => {
-    if (typeof document === 'undefined') return false;
-    const html = document.documentElement;
-    if (html.classList.contains('dark')) return true;
-    const bg = window.getComputedStyle(document.body).backgroundColor || '';
-    const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-    if (!m) return false;
-    return (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 < 90;
-  };
-  const [dark, setDark] = useState(readDark);
-  useEffect(() => {
-    const update = () => setDark(readDark());
-    update();
-    const obs = new MutationObserver(update);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-    window.addEventListener('click', update);
-    return () => {
-      obs.disconnect();
-      window.removeEventListener('click', update);
-    };
-  }, []);
-  return dark;
 }
 function formatINR(v) {
   const n = Number(v);
@@ -91,8 +67,9 @@ export function DtOverviewCharts({
   expenses = 0,
   footage = 1280,
   groupTotal = 5919377,
+  isDark = false,
 }) {
-  const dark = useIsDarkMode();
+  const dark = Boolean(isDark);
   const num = (v, fb = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : fb);
   const b = num(billed, 1539017);
   const col = num(collected, b);
