@@ -2011,7 +2011,7 @@ export default function App() {
                     ₹{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
                 </div>
-                  <DtChartErrorBoundary><DtOverviewCharts billed={corpInvoices.reduce((s,d)=>s+getDocTotal(d),0)} collected={corpInvoices.reduce((s,d)=>s+getDocPaid(d),0)} expenses={corpExpenses.reduce((s,e)=>s+Number(e.amount||0),0)+(store.purchases||[]).filter(p=>p.corp===corp).reduce((s,p)=>s+Number(p.amount||0),0)} footage={corpInvoices.reduce((s,d)=>s+Number(d.footage||0),0)} groupTotal={(store.invoices||[]).reduce((s,d)=>s+getDocTotal(d),0)} /></DtChartErrorBoundary>
+                  <DtChartErrorBoundary><DtOverviewCharts billed={corpInvoices.reduce((s,d)=>s+Number(d.totalAmount || 0),0)} collected={corpInvoices.reduce((s,d)=>s+getDocPaid(d),0)} expenses={corpExpenses.reduce((s,e)=>s+Number(e.amount||0),0)+(store.purchases||[]).filter(p=>p.corp===corp).reduce((s,p)=>s+Number(p.amount||0),0)} footage={corpInvoices.reduce((s,d)=>s+Number(d.footage||0),0)} groupTotal={store.docs.filter((d)=>d.type==='Invoice').reduce((s,d)=>s+Number(d.totalAmount || 0),0)} /></DtChartErrorBoundary>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
