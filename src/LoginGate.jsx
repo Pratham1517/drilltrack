@@ -79,50 +79,32 @@ export function BrandLogo({ size = 'md' }) {
 }
 
 export function CompanyLogo({ code = 'NTC', size = 'md' }) {
+  const [idx, setIdx] = React.useState(0);
+  const key = String(code || 'NTC').toUpperCase();
   const dim =
     size === 'sm'
       ? 'w-9 h-9 rounded-xl'
       : size === 'lg'
-      ? 'w-12 h-12 rounded-2xl'
-      : 'w-10 h-10 rounded-xl';
-  if (code === 'NTC') {
+        ? 'w-14 h-14 rounded-2xl'
+        : 'w-11 h-11 rounded-xl';
+  const candidates = [
+    `/logos/${key.toLowerCase()}-logo.png`,
+    `/logos/${key.toLowerCase()}.png`,
+  ];
+  if (idx >= candidates.length) {
     return (
-      <div className={`${dim} bg-[#141417] border border-[#C59B27]/60 flex items-center justify-center shrink-0 shadow-sm`}>
-        <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
-          <path d="M10 29V11L23 29V11" stroke="#E5C158" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M30 10V30M26.5 14.5H33.5M26.5 25.5H33.5" stroke="#F4F4F5" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-  }
-  if (code === 'STC') {
-    return (
-      <div className={`${dim} bg-[#0F1E1A] border border-emerald-500/50 flex items-center justify-center shrink-0 shadow-sm`}>
-        <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
-          <path
-            d="M25.5 13.5C25.5 11.2 23 9.5 20 9.5C17 9.5 14.5 11.2 14.5 13.5C14.5 15.8 17 17.2 20 18C23 18.8 25.5 20.2 25.5 22.8C25.5 25.3 23 27.2 20 27.2C17 27.2 14.5 25.4 14.5 23"
-            stroke="#34D399"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <path d="M11 31.5C15.5 29.8 24.5 29.8 29 31.5" stroke="#F4F4F5" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
+      <div className={`${dim} flex items-center justify-center font-extrabold text-xs bg-zinc-900 text-[#E5C158] border border-amber-400/50 shrink-0`}>
+        {key}
       </div>
     );
   }
   return (
-    <div className={`${dim} bg-[#18181B] border border-zinc-500/50 flex items-center justify-center shrink-0 shadow-sm`}>
-      <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6">
-        <path
-          d="M26.5 14.5C24.8 11.8 22.4 10.5 19.5 10.5C14.2 10.5 10.5 14.5 10.5 19.8C10.5 25 14.2 29 19.5 29C24.5 29 27.8 25.5 27.8 20.5H20.2"
-          stroke="#F4F4F5"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="28" cy="12" r="2.5" fill="#E5C158" />
-      </svg>
-    </div>
+    <img
+      src={candidates[idx]}
+      alt={`${key} logo`}
+      className={`${dim} object-contain shrink-0 bg-white/95 p-1 border border-zinc-500/20`}
+      onError={() => setIdx((v) => v + 1)}
+    />
   );
 }
 
