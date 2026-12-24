@@ -2011,6 +2011,7 @@ export default function App() {
                     ₹{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
                 </div>
+                  <DtChartErrorBoundary><DtOverviewCharts billed={1539017} collected={1539017} expenses={0} footage={1280} groupTotal={5919377} /></DtChartErrorBoundary>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
