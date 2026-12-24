@@ -3293,10 +3293,51 @@ export default function App() {
                   <span className="font-mono-num font-extrabold text-sm">
                     Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextRev = (Number(form.revision || 0) + 1);
+                      setForm((prev) => ({
+                        ...prev,
+                        type: 'Invoice',
+                        revision: nextRev,
+                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
+                      }));
+                    }}
+                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  >
+                    Convert to Bill
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextRev = (Number(form.revision || 0) + 1);
+                      setForm((prev) => ({
+                        ...prev,
+                        type: 'Invoice',
+                        revision: nextRev,
+                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
+                      }));
+                    }}
+                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  >
+                    Convert to Bill
+                  </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              {/* dt-part-ab-summary */}
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - A (Labour)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - B (Material)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="text-[10px] text-zinc-400 block mb-1">Material Cost (₹)</label>
                   <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
@@ -3405,6 +3446,17 @@ export default function App() {
                   onChange={(e) => setPurchaseForm({ ...purchaseForm, supplierName: e.target.value })}
                   className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`}
                 />
+                {/* dt-part-ab-summary */}
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - A (Labour)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - B (Material)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="text-[10px] text-zinc-400 block mb-1">Qty</label>

@@ -95,4 +95,9 @@
 .dt-portal-dark footer,
 .dt-portal-light footer {
   margin-top: auto !important;
+}/* dt-print-a4-guard */
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; }
+  .no-print, nav, aside, button { display: none !important; }
 }
