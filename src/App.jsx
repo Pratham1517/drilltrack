@@ -2011,7 +2011,7 @@ export default function App() {
                       return (
                         <div key={cat} className="flex items-center justify-between text-zinc-500">
                           <span>{cat} ({rows.length})</span>
-                          <span className="font-mono-num font-semibold text-zinc-700">₹{sum.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
                         </div>
                       );
                     })}
@@ -2029,7 +2029,7 @@ export default function App() {
                       return (
                         <div key={cat} className="flex items-center justify-between text-zinc-500">
                           <span>{cat.split(' ')[0]} ({rows.length})</span>
-                          <span className="font-mono-num font-semibold text-zinc-700">₹{sum.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
                         </div>
                       );
                     })}
@@ -2912,7 +2912,7 @@ export default function App() {
                       <span className="inline-block px-3 py-1 rounded bg-zinc-900 text-white text-xs font-black uppercase tracking-widest">
                         {studioApplyGst && studioDoc.type === 'Invoice' ? 'TAX INVOICE' : studioDoc.type.toUpperCase()}
                       </span>
-                      <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
+                      <p className="text-xs font-bold text-zinc-700 dark:text-zinc-200 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
                       <p className="text-xs text-zinc-500">Dated: {studioDoc.date}</p>
                       {studioDoc.poNo && <p className="text-xs font-mono text-zinc-600">P.O. No: {studioDoc.poNo}</p>}
                     </div>
@@ -2972,7 +2972,7 @@ export default function App() {
                   </table>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700">
+                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700 dark:text-zinc-200">
                       <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-300 flex items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <p className="font-extrabold text-xs text-zinc-900 uppercase">Bank Details:</p>
@@ -2992,7 +2992,7 @@ export default function App() {
                               alt={`${currentComp.shortName} UPI QR`}
                               className="w-24 h-24 object-contain mx-auto"
                             />
-                            <span className="text-[9px] font-extrabold text-zinc-700 block mt-1">SCAN TO PAY</span>
+                            <span className="text-[9px] font-extrabold text-zinc-700 dark:text-zinc-200 block mt-1">SCAN TO PAY</span>
                           </div>
                         )}
                       </div>
@@ -3003,7 +3003,7 @@ export default function App() {
                             Received Payment Receipts:
                           </p>
                           {studioDoc.payments.map((p) => (
-                            <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
+                            <p key={p.id} className="text-[10px] text-zinc-700 dark:text-zinc-200 font-mono">
                               • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
