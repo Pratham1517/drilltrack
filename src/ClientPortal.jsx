@@ -39,6 +39,15 @@ export function ClientPortalPanel({ corp = 'STC', payments = [], docs = [], isDa
           >
             English
           </button>
+{typeof onOpenAdminLogin === "function" && (
+  <button
+    type="button"
+    onClick={onOpenAdminLogin}
+    className="px-3.5 py-2 rounded-xl border border-amber-400/60 bg-amber-500/15 text-amber-300 font-bold text-xs hover:bg-amber-500/25 transition"
+  >
+    Admin Login
+  </button>
+)}
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
