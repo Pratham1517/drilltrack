@@ -517,6 +517,9 @@ export default function App() {
   });
 
   const [activeNav, setActiveNav] = useState('overview');
+  const [moduleViewMode, setModuleViewMode] = useState('ALL');
+  const [quickAuditForm, setQuickAuditForm] = useState({ category: 'Flushing / Compressor', note: '', amount: '' });
+  const [quickAuditSaved, setQuickAuditSaved] = useState(false);
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null);
   const [editingDocId, setEditingDocId] = useState(null);
