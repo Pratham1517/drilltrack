@@ -1,95 +1,170 @@
-import React, { useState } from 'react';
 import { AiAssistantFab } from './erpExtensions';
+import React, { useState } from 'react';
+const PRESETS = {
+  CUSTOM: null,
+  ODHAV_STC: {
+    billNo: '6',
+    date: '2026-04-18',
+    partyName: 'ODHAV ESTATE INFRASTRUCTURE DEVELOPMENT LTD',
+    location: 'Odhav, Ahmedabad, Gujarat',
+    workSummary: '8" MS & borewell drilling, logging, pipe, compressor & water tanker work (1010 ft + 65 tankers)',
+    totalAmount: 1390380,
+    receivedAmount: 0,
+    phones: '6353045610 / 9227200334',
+  },
+};
 export function ClientPortalPanel({
-  corp = 'STC',
+  corp = 'NTC',
+  company = null,
+  doc = null,
   payments = [],
-  docs = [],
-  isDark = false,
-  onOpenAdminLogin,
+  bank = null,
+  siteTerms = 'Mud-pit & water tanker per agreed quotation',
+  isDark = true,
 }) {
-  const [lang, setLang] = useState('gu');
-  const isSTC = corp === 'STC';
-  const companyName = isSTC ? 'Sahjanand Tubewell Company' : 'Narnarayan Tubewell Company';
-  const totalBilled = Array.isArray(docs) && docs.length
-    ? docs.reduce((s, d) => s + Number(d.totalAmount || d.amount || 0), 0)
-    : 1390380;
-  const totalPaid = Array.isArray(payments) && payments.length
-    ? payments.reduce((s, p) => s + Number(p.amount || 0), 0)
-    : 0;
+  const [copied, setCopied] = useState(false);
+  const [presetKey, setPresetKey] = useState('CUSTOM');
+  const activeDoc = presetKey !== 'CUSTOM' ? PRESETS[presetKey] : doc;
+  const compName = company?.name || (
+    corp === 'STC'
+      ? 'Sahjanand Tubewell Company'
+      : corp === 'GTC'
+        ? 'Gopinath Tubewell Company'
+        : 'Narnarayan Tubewell Company'
+  );
+  const gst = company?.hasGst && company?.gst ? company.gst : null;
+  const partyName = activeDoc?.partyName || activeDoc?.clientName || 'Client / Site Account';
+  const siteLoc = activeDoc?.location || activeDoc?.site || 'Ahmedabad, Gujarat';
+  const billNo = activeDoc?.billNo || activeDoc?.quoteNo || activeDoc?.id || 'DRAFT';
+  const billDate = activeDoc?.date || new Date().toISOString().slice(0, 10);
+  const workSummary =
+    activeDoc?.workSummary ||
+    'Borewell drilling, casing/pipe installation, flushing/compressor & site handover';
+  const totalAmt = Number(activeDoc?.totalAmount ?? activeDoc?.amount ?? 0);
+  const paidAmt = Number(activeDoc?.receivedAmount ?? activeDoc?.paidAmount ?? 0);
+  const dueAmt = Math.max(0, totalAmt - paidAmt);
+  const partyPayments = (Array.isArray(payments) ? payments : []).filter((p) => {
+    if (corp && p?.corp && p.corp !== corp) return false;
+    if (!activeDoc?.partyName) return true;
+    return String(p?.party || p?.partyName || '')
+      .toLowerCase()
+      .includes(String(activeDoc.partyName).toLowerCase());
+  });
+  const summaryText = [
+    `${compName} (${corp})${gst ? ` | GSTIN: ${gst}` : ''}`,
+    `Bill/Ref: ${billNo} | Date: ${billDate}`,
+    `Party: ${partyName} — ${siteLoc}`,
+    `Scope: ${workSummary}`,
+    `Billed: ₹${totalAmt.toLocaleString('en-IN')} | Paid: ₹${paidAmt.toLocaleString('en-IN')} | Balance: ₹${dueAmt.toLocaleString('en-IN')}`,
+    bank?.accountNo ? `Bank: ${bank.bankName || ''} | A/c: ${bank.accountNo} | IFSC: ${bank.ifsc || ''}` : '',
+    bank?.upiId ? `UPI: ${bank.upiId}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
   return (
-    <section className="dt-portal max-w-5xl mx-auto my-4 p-4 rounded-xl border border-slate-700/60 bg-slate-900 text-slate-100 space-y-4 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+    <div
+      className={`rounded-2xl border p-4 sm:p-6 space-y-4 print:bg-white print:text-zinc-900 print:border-zinc-300 print:rounded-none ${
+        isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
+      }`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-700/30 pb-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-            Client Portal • Bill #6
+          <p className="text-[10px] font-mono-num uppercase tracking-wider text-amber-400 print:text-zinc-700 font-bold">
+            Client Statement &amp; Site Handover ({corp}) • Bill #{billNo} • {billDate}
           </p>
-          <h2 className="text-lg font-bold text-white">
-            ODHAV ESTATE INFRASTRUCTURE DEVELOPMENT LTD
-          </h2>
-          <p className="text-xs text-slate-300">
-            {companyName} • Odhav, Ahmedabad
-          </p>
-        </div>
-        <div className="flex items-center gap-2 print:hidden">
-          <button
-            type="button"
-            onClick={() => setLang('gu')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${lang === 'gu' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}`}
-          >
-            ગુજરાતી
-          </button>
-          <button
-            type="button"
-            onClick={() => setLang('en')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${lang === 'en' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}`}
-          >
-            English
-          </button>
-          {typeof onOpenAdminLogin === 'function' && (
-            <button
-              type="button"
-              onClick={onOpenAdminLogin}
-              className="px-3 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 text-amber-300 font-semibold text-xs hover:bg-amber-500/25 transition"
-            >
-              Admin Login
-            </button>
+          <h3 className="text-base sm:text-lg font-extrabold">{compName}</h3>
+          {gst && <p className="text-[11px] font-mono-num opacity-75">GSTIN: {gst}</p>}
+          {activeDoc?.phones && (
+            <p className="text-[11px] font-mono-num opacity-75">Contact: {activeDoc.phones}</p>
           )}
         </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3 rounded-lg bg-slate-800/90 border border-slate-700">
-          <div className="text-xs text-slate-300">Total Depth / Nos.</div>
-          <div className="text-base font-bold text-white font-mono-num">1,010&apos; / 65 Nos.</div>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <select
+            value={presetKey}
+            onChange={(e) => setPresetKey(e.target.value)}
+            className={`px-2.5 py-1.5 rounded-xl text-xs font-mono-num border outline-none ${
+              isDark ? 'bg-[#0C0D11] border-zinc-700 text-zinc-200' : 'bg-[#F8F6F2] border-stone-300 text-zinc-900'
+            }`}
+          >
+            <option value="CUSTOM">Active / Custom Doc</option>
+            <option value="ODHAV_STC">Preset: Odhav Estate (Bill #6)</option>
+          </select>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              isDark ? 'bg-[#0C0D11] border-zinc-700 hover:border-amber-400/60' : 'bg-[#F8F6F2] border-stone-300'
+            }`}
+          >
+            {copied ? 'Copied' : 'Copy WhatsApp'}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition"
+          >
+            Print / PDF
+          </button>
         </div>
-        <div className="p-3 rounded-lg bg-slate-800/90 border border-slate-700">
-          <div className="text-xs text-slate-300">Total Billed</div>
-          <div className="text-base font-bold text-amber-400 font-mono-num">
-            ₹{Number(totalBilled || 1390380).toLocaleString('en-IN')}
-          </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className={`p-3 rounded-xl border print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+          <p className="opacity-65 text-[10px] uppercase">Party &amp; Site</p>
+          <p className="font-bold mt-0.5">{partyName}</p>
+          <p className="opacity-75 text-[11px]">{siteLoc}</p>
         </div>
-        <div className="p-3 rounded-lg bg-slate-800/90 border border-slate-700">
-          <div className="text-xs text-slate-300">Received</div>
-          <div className="text-base font-bold text-emerald-400 font-mono-num">
-            ₹{Number(totalPaid).toLocaleString('en-IN')}
-          </div>
+        <div className={`p-3 rounded-xl border print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+          <p className="opacity-65 text-[10px] uppercase">Billed / Received</p>
+          <p className="font-mono-num font-bold mt-0.5">₹{totalAmt.toLocaleString('en-IN')}</p>
+          <p className="font-mono-num text-emerald-400 print:text-emerald-700 text-[11px]">Paid: ₹{paidAmt.toLocaleString('en-IN')}</p>
+        </div>
+        <div className={`p-3 rounded-xl border print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+          <p className="opacity-65 text-[10px] uppercase">Balance Due</p>
+          <p className="font-mono-num font-extrabold text-amber-400 print:text-zinc-900 mt-0.5">₹{dueAmt.toLocaleString('en-IN')}</p>
+          <p className="opacity-70 text-[11px]">{siteTerms}</p>
         </div>
       </div>
-      <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-700 space-y-1.5" lang={lang}>
-        <h3 className="text-sm font-bold text-amber-400">
-          {lang === 'gu' ? 'અમારા વિશે (About Us)' : 'About Us'}
-        </h3>
-        {lang === 'gu' ? (
-          <p className="text-xs leading-relaxed text-slate-200 gu-text">
-            {companyName} અમદાવાદ અને સમગ્ર ગુજરાતમાં ડીપ-એક્વિફર બોરવેલ ડ્રિલિંગ, કેસિંગ, લોગિંગ અને કોમ્પ્રેસર ફ્લશિંગ સેવાઓ આપે છે. ઓઢવ, નારોડા, વટવા અને ચાંગોદર GIDC પ્રોજેક્ટ્સ માટે સ્પષ્ટ બિલિંગ અને ભરોસાપાત્ર ફિલ્ડ કામગીરી અમારી પ્રાથમિકતા છે. સંપર્ક: 6353045610 / 9227200334.
-          </p>
-        ) : (
-          <p className="text-xs leading-relaxed text-slate-200">
-            {companyName} delivers deep-aquifer tubewell drilling, casing, logging, and compressor flushing across Ahmedabad and Gujarat with transparent billing and field-ready documentation. Contact: 6353045610 / 9227200334.
-          </p>
-        )}
+      <div className={`p-3 rounded-xl border text-xs print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+        <p className="font-extrabold text-[10px] uppercase opacity-75">Work Scope &amp; Handover Summary</p>
+        <p className="mt-1 leading-relaxed">{workSummary}</p>
       </div>
-      <AiAssistantFab corp={corp} isDark={true} />
-    </section>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div className={`p-3 rounded-xl border space-y-1 print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+          <p className="font-extrabold text-[11px] uppercase opacity-80">Settlement &amp; Receipt Proof</p>
+          {partyPayments.length === 0 ? (
+            <p className="opacity-60">No receipt vouchers linked yet.</p>
+          ) : (
+            partyPayments.slice(0, 5).map((p, i) => (
+              <div key={p.id || i} className="flex items-center justify-between font-mono-num text-[11px]">
+                <span className="truncate">{p.date || '-'} • {String(p.mode || 'CASH').toUpperCase()} ({p.utr || p.chequeNo || p.ref || '-'})</span>
+                <span className="font-bold ml-2">₹{Number(p.amount || 0).toLocaleString('en-IN')}</span>
+              </div>
+            ))
+          )}
+        </div>
+        <div className={`p-3 rounded-xl border space-y-1 print:bg-zinc-50 print:border-zinc-300 ${isDark ? 'bg-[#0C0D11] border-zinc-800/80' : 'bg-[#FAF8F5] border-stone-200'}`}>
+          <p className="font-extrabold text-[11px] uppercase opacity-80">Bank &amp; UPI Details</p>
+          <p className="font-mono-num text-[11px]">Account: {bank?.accountName || compName}</p>
+          <p className="font-mono-num text-[11px]">Bank: {bank?.bankName || 'HDFC Bank'} • IFSC: {bank?.ifsc || '-'}</p>
+          <p className="font-mono-num text-[11px]">A/c No: {bank?.accountNo || '-'}</p>
+          {bank?.upiId && <p className="font-mono-num text-[11px] text-emerald-400 print:text-emerald-700">UPI: {bank.upiId}</p>}
+        </div>
+      </div>
+      <div className="pt-2 border-t border-zinc-700/20 flex flex-wrap items-center justify-between gap-2 text-[10px] opacity-70">
+        <span>Declaration: Subject to site measurements, depth logs, and mutually agreed drilling terms.</span>
+        <span className="font-mono-num">Authorized Signatory — {compName}</span>
+      </div>
+      <AiAssistantFab corp={typeof corp !== 'undefined' ? corp : 'STC'} isDark={typeof isDark !== 'undefined' ? isDark : false} />
+    </div>
   );
 }
 export default ClientPortalPanel;

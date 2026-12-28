@@ -1,4 +1,4 @@
-import { ClientPortalPanel } from "./ClientPortal";
+import { ClientPortalPanel } from './clientPortal';
 import React, { useEffect, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_erp_ext_v1';
 const CLOUD_DOC_PATH = 'drilltrack_erp_extensions/shared_v1';

@@ -159,21 +159,4 @@ button, input, select, textarea, th, td {
     font-size: 0.9375rem !important; /* 15px minimum */
     line-height: 1.55 !important;
   }
-}/* DRILLTRACK_FORCE_BOLD_UI_V2 */
-:where(html, body, #root, .dt-portal) {
-  font-family: "Inter", "Noto Sans Gujarati", "Segoe UI", system-ui, sans-serif !important;
-  font-size: 17px !important;
-  font-weight: 600 !important;
-}
-:where(h1, h2, h3, .font-display) {
-  font-weight: 800 !important;
-  letter-spacing: -0.015em;
-}
-:where(.dt-portal p, .dt-portal span, .dt-portal div, .dt-portal button, .dt-portal td, .dt-portal th) {
-  font-weight: 700;
-}
-@media print {
-  .print\:hidden, button[aria-label="Open AI Assistant"] {
-    display: none !important;
-  }
 }
