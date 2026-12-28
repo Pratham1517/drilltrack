@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AiAssistantFab } from './erpExtensions';
-export function ClientPortalPanel({ corp = 'STC', payments = [], docs = [], isDark = false }) {
+export function ClientPortalPanel({ corp = 'STC', payments = [], docs = [], isDark = false, onOpenAdminLogin }) {
   const [lang, setLang] = useState('gu');
   const isSTC = corp === 'STC';
   const companyName = isSTC ? 'Sahjanand Tubewell Company' : 'Narnarayan Tubewell Company';
