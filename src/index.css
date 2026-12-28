@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --dt-gold: #C59B27;
   --dt-gold-soft: #F5DC8B;
