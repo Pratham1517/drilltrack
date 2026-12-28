@@ -118,4 +118,26 @@ html, body, #root {
   .print\:hidden, nav, button[aria-label="Open AI Assistant"] {
     display: none !important;
   }
+}/* Elder-friendly & field-readable sizing for Drilltrack */
+html, body, #root {
+  font-size: 16px;
+}
+.text-\[10px\], .text-\[11px\], .text-xs {
+  font-size: 0.875rem !important; /* 14px minimum */
+  line-height: 1.5;
+}
+[lang="gu"], .gu-text {
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+button, input, select, textarea, th, td {
+  font-size: 0.9375rem; /* 15px */
+}
+@media print {
+  body {
+    font-size: 12pt !important;
+  }
+  .text-\[10px\], .text-\[11px\], .text-xs {
+    font-size: 10.5pt !important;
+  }
 }
