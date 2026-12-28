@@ -1,4 +1,4 @@
-﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
+import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
 // import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
@@ -1660,7 +1660,7 @@ export default function App() {
                     ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </p>
                   <p className={`text-[11px] font-bold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isPaid ? 'Due: ?0' : `Due: ?${due.toLocaleString('en-IN')}`}
+                    {isPaid ? 'Due: ₹0' : `Due: ?${due.toLocaleString('en-IN')}`}
                   </p>
                 </div>
 
@@ -1857,7 +1857,7 @@ export default function App() {
             </p>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Billed</span>
-              <span className="font-mono-num font-bold">?{groupTotalBilled.toLocaleString('en-IN')}</span>
+              <span className="font-mono-num font-bold">₹{groupTotalBilled.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
@@ -2104,7 +2104,7 @@ export default function App() {
                         <span className="text-xs font-semibold text-zinc-400">FT</span>
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        Collected: ?{totalReceived.toLocaleString('en-IN')}
+                        Collected: ₹{totalReceived.toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
@@ -2115,13 +2115,13 @@ export default function App() {
                     </span>
                     <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
                       <span>
-                        Billed: <strong>?{todayBilled.toLocaleString('en-IN')}</strong>
+                        Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-emerald-500">
-                        Collected: <strong>+?{todayCollected.toLocaleString('en-IN')}</strong>
+                        Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-rose-500">
-                        Site Expense: <strong>-?{todayExpense.toLocaleString('en-IN')}</strong>
+                        Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
                       </span>
                     </div>
                   </div>
@@ -2130,7 +2130,7 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display font-bold text-sm">Pending Collections (?????? ????)</h3>
+                      <h3 className="font-display font-bold text-sm">Pending Collections (બાકી લેણાં)</h3>
                       <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
                         Open All Bills ({corpInvoices.length}) &rarr;
                       </button>
@@ -2370,11 +2370,11 @@ export default function App() {
                       <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Billed</span>
-                          <span className="font-mono-num font-bold text-sm">?{p.totalBilled.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Paid</span>
-                          <span className="font-mono-num font-bold text-sm text-emerald-500">?{p.totalPaid.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
@@ -2450,11 +2450,11 @@ export default function App() {
                           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-500/15 font-mono-num">
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Purchase Bill</span>
-                              <strong>?{Number(v.billAmount).toLocaleString('en-IN')}</strong>
+                              <strong>₹{Number(v.billAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Paid</span>
-                              <strong className="text-emerald-500">?{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
+                              <strong className="text-emerald-500">₹{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Payable Due</span>
@@ -2915,7 +2915,7 @@ export default function App() {
                       <tr className="bg-zinc-900 text-white uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3 w-12 text-center border-r border-zinc-700">No.</th>
                         <th className="py-2.5 px-3 border-r border-zinc-700">Description Of Goods / Work</th>
-                        <th className="py-2.5 px-3 w-36 text-right">Amount (?)</th>
+                        <th className="py-2.5 px-3 w-36 text-right">Amount (₹)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-200 border-b border-zinc-300">
@@ -2980,7 +2980,7 @@ export default function App() {
                           </p>
                           {studioDoc.payments.map((p) => (
                             <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
-                              � {p.date}: ?{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                              � {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
                         </div>
@@ -3197,7 +3197,7 @@ export default function App() {
                   <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
                     <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${ui.cardBg}`} />
                     <input type="number" placeholder="Qty" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
-                    <input type="number" step="any" placeholder="Rate ?" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
+                    <input type="number" step="any" placeholder="Rate ₹" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
                     <button type="button" onClick={() => removeBoqRow(row.id)} className="col-span-1 text-zinc-400 hover:text-rose-500 flex justify-center">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -3214,7 +3214,7 @@ export default function App() {
                     <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
-                    Total: ?{boqGrandTotal.toLocaleString('en-IN')}
+                    Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -3350,7 +3350,7 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Rate (?)</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Rate (₹)</label>
                     <input
                       type="number"
                       step="any"
@@ -3363,7 +3363,7 @@ export default function App() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Total Amount (?) *</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Total Amount (₹) *</label>
                     <input
                       required
                       type="number"
@@ -3519,8 +3519,8 @@ export default function App() {
             {modal === 'Ledger' && selectedDoc && (
               <div className="space-y-3">
                 <div className={`p-3 rounded-xl flex justify-between font-mono-num ${ui.innerBoxBg}`}>
-                  <span>Total: <strong>?{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
-                  <span className="text-emerald-500">Paid: <strong>?{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
+                  <span>Total: <strong>₹{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
+                  <span className="text-emerald-500">Paid: <strong>₹{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
                 </div>
 
                 {!Array.isArray(selectedDoc.payments) || selectedDoc.payments.length === 0 ? (
@@ -3559,11 +3559,11 @@ export default function App() {
             {modal === 'Payment' && (
               <form onSubmit={handleRecordPayment} className="space-y-3">
                 <p className="text-zinc-400">
-                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">?{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Amount Received (?)</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Amount Received (₹)</label>
                     <input required type="number" placeholder="? Amount" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
@@ -3691,7 +3691,7 @@ export default function App() {
                 )}
 
                 <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
-                <input required type="number" placeholder="Amount (?)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
                   {editingExpId ? 'Update & Sync Expense' : 'Save & Sync Site Expense'}
                 </button>
