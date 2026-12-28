@@ -2155,7 +2155,7 @@ export default function App() {
                       { code: '01', name: 'Group Turnover Rollup', nav: 'overview', meta: `₹${groupTotalBilled.toLocaleString('en-IN')}` },
                       { code: '02', name: 'Active Division Bills', nav: 'bills', meta: `${corpInvoices.length} Bills` },
                       { code: '03', name: 'Quotations & BOQ', nav: 'quotations', meta: `${corpQuotes.length} Quotes` },
-                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', meta: `${corpLeads.length} Leads` },
+                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', meta: `${(Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0)} Leads` },
                       { code: '05', name: 'Party Ledger & Dues', nav: 'parties', meta: `₹${totalDue.toLocaleString('en-IN')}` },
                       { code: '06', name: 'Vendor Payables', nav: 'vendors', meta: `${corpVendors.length} Vendors` },
                       { code: '07', name: 'Pipe & Material Purchases', nav: 'purchases', meta: `${corpPurchases.length} Logs` },
