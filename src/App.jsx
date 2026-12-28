@@ -1,3 +1,4 @@
+import { OverviewSections24 } from './OverviewSections24';
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
