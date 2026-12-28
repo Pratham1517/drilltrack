@@ -1,164 +1,346 @@
 import React, { useState } from 'react';
 import { AiAssistantFab } from './erpExtensions';
+const AREA_DEPTH_GUIDE = {
+  ghatlodiya: '650–900 FT (heavy compressor flushing recommended)',
+  odhav: '600–1,010 FT (8" MS/Fiber casing + logging)',
+  bopal: '700–950 FT (multi-stage submersible advised)',
+  satellite: '750–1,000 FT (gravel pack + high-CFM air)',
+};
 export function ClientPortalPanel({
   corp = 'STC',
-  payments = [],
-  docs = [],
-  isDark = true,
+  isDark = false,
+  toggleTheme,
+  maintenanceMode = false,
   onOpenAdminLogin,
+  onNewLeadSubmit,
 }) {
-  const [lang, setLang] = useState('gu');
+  const [section, setSection] = useState('AI_ENGINEER');
   const [selectedCorp, setSelectedCorp] = useState(
     corp === 'NTC' ? 'NTC' : corp === 'GTC' ? 'GTC' : 'STC'
   );
-  const [copied, setCopied] = useState(false);
+  const [mobile, setMobile] = useState('');
+  const [question, setQuestion] = useState('');
+  const [messages, setMessages] = useState([
+    {
+      role: 'ai',
+      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમે બોરવેલ, વિસ્તાર મુજબ ઊંડાઈ, પાઈપ, પંપ, ફ્લશિંગ કે ભાવને લગતો કોઈ પણ સવાલ ગુજરાતી કે English માં પૂછી શકો છો!',
+    },
+  ]);
+  const [quoteForm, setQuoteForm] = useState({
+    clientName: '',
+    clientPhone: '',
+    clientSite: '',
+    pipeType: '8" Cement Fiber ISI Class 20',
+    notes: '',
+  });
+  const [quoteSent, setQuoteSent] = useState(false);
   const companyName =
     selectedCorp === 'STC'
       ? 'Sahjanand Tubewell Company'
       : selectedCorp === 'GTC'
         ? 'Gopinath Tubewell Company'
         : 'Narnarayan Tubewell Company';
-  const totalBilled = Array.isArray(docs) && docs.length
-    ? docs.reduce((s, d) => s + Number(d.totalAmount || d.amount || 0), 0)
-    : 1390380;
-  const totalPaid = Array.isArray(payments) && payments.length
-    ? payments.reduce((s, p) => s + Number(p.amount || 0), 0)
-    : 0;
-  async function handleCopySummary() {
-    const text = [
-      `${companyName} (${selectedCorp})`,
-      'Party: ODHAV ESTATE INFRASTRUCTURE DEVELOPMENT LTD — Odhav, Ahmedabad',
-      `Billed: ₹${Number(totalBilled || 1390380).toLocaleString('en-IN')} | Received: ₹${Number(totalPaid).toLocaleString('en-IN')}`,
-    ].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
+  function replyForQuestion(q) {
+    const low = q.toLowerCase();
+    const matchedArea = Object.keys(AREA_DEPTH_GUIDE).find((k) => low.includes(k));
+    if (matchedArea) {
+      return `${matchedArea.toUpperCase()} વિસ્તાર માટે સામાન્ય અંદાજ: ${AREA_DEPTH_GUIDE[matchedArea]}. ચોક્કસ strata માટે GET QUOTE માં site details મોકલો.`;
+    }
+    if (low.includes('compressor') || low.includes('flushing') || low.includes('880')) {
+      return '800–900+ FT બોરવેલમાં 1200/300 CFM heavy air compressor flushing અને 3" airline જરૂરી પડે છે જેથી silt અને sand સાફ થાય.';
+    }
+    return `${companyName} (${selectedCorp}) તરફથી: વિસ્તાર, depth અને casing pipe મુજબ exact quotation માટે ઉપર GET QUOTE tab પર inquiry મોકલો અથવા +91 81416 18229 પર સંપર્ક કરો.`;
+  }
+  function handleAskAi(e) {
+    e.preventDefault();
+    const trimmed = question.trim();
+    if (!trimmed) return;
+    const reply = replyForQuestion(trimmed);
+    setMessages((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'ai', text: reply }]);
+    setQuestion('');
+    if (typeof onNewLeadSubmit === 'function') {
+      onNewLeadSubmit({
+        id: Date.now(),
+        corp: selectedCorp,
+        clientName: 'AI Visitor',
+        clientPhone: mobile.trim() || 'Not Provided',
+        clientSite: 'Ahmedabad',
+        projectType: 'AI Consultation',
+        pipeType: 'General Query',
+        notes: trimmed,
+        status: 'AI_QUERY',
+        date: new Date().toISOString().split('T')[0],
+      });
     }
   }
+  function handleQuoteSubmit(e) {
+    e.preventDefault();
+    if (!quoteForm.clientName.trim() || !quoteForm.clientSite.trim()) return;
+    if (typeof onNewLeadSubmit === 'function') {
+      onNewLeadSubmit({
+        id: Date.now(),
+        corp: selectedCorp,
+        clientName: quoteForm.clientName.trim(),
+        clientPhone: quoteForm.clientPhone.trim() || 'Not Provided',
+        clientSite: quoteForm.clientSite.trim(),
+        projectType: 'Borewell Quotation',
+        pipeType: quoteForm.pipeType,
+        notes: quoteForm.notes.trim(),
+        status: 'NEW_LEAD',
+        date: new Date().toISOString().split('T')[0],
+      });
+    }
+    setQuoteSent(true);
+    setQuoteForm({ clientName: '', clientPhone: '', clientSite: '', pipeType: '8" Cement Fiber ISI Class 20', notes: '' });
+  }
   return (
-    <div className={`min-h-screen p-3 sm:p-6 ${isDark ? 'bg-[#09090B] text-zinc-100' : 'bg-[#F5F2EC] text-zinc-900'}`}>
-      <section
-        className={`dt-portal max-w-5xl mx-auto my-2 p-4 sm:p-6 rounded-2xl border space-y-4 text-sm ${
-          isDark
-            ? 'border-slate-700/60 bg-slate-900 text-slate-100'
-            : 'border-stone-300 bg-white text-zinc-900 shadow-sm'
-        }`}
-      >
-        <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-3 ${isDark ? 'border-slate-700' : 'border-stone-200'}`}>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-500">
-              Client Portal • {selectedCorp}
-            </p>
-            <h2 className="text-lg font-bold">
-              ODHAV ESTATE INFRASTRUCTURE DEVELOPMENT LTD
-            </h2>
-            <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-zinc-600'}`}>
-              {companyName} • Odhav, Ahmedabad
-            </p>
+    <div
+      className={`min-h-screen flex flex-col justify-between ${
+        isDark ? 'bg-[#09090B] text-zinc-100' : 'bg-[#F6F3EC] text-zinc-900'
+      }`}
+    >
+      <div>
+        <div className="bg-[#121316] text-amber-300 text-[10px] sm:text-xs font-mono-num tracking-wider text-center py-1.5 px-3">
+          DRILLTRACK ENGINEERING DESK • AHMEDABAD &amp; GUJARAT • CALL: +91 81416 18229
+        </div>
+        <header
+          className={`sticky top-0 z-30 border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 ${
+            isDark ? 'bg-[#111216]/95 border-zinc-800' : 'bg-white/95 border-stone-300'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#121214] text-[#F5DC8B] font-extrabold flex items-center justify-center border border-amber-500/40">
+              DT
+            </div>
+            <div>
+              <p className="font-extrabold text-sm tracking-tight">DRILLTRACK</p>
+              <p className="text-[11px] opacity-70">Deep-Aquifer Drilling &amp; Tubewell Engineering</p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            {['STC', 'NTC', 'GTC'].map((code) => (
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            {[
+              { id: 'HOME', label: 'HOME' },
+              { id: 'SERVICES', label: 'SERVICES' },
+              { id: 'EXECUTED', label: 'EXECUTED PLANS' },
+              { id: 'AI_ENGINEER', label: 'AI ENGINEER' },
+              { id: 'GET_QUOTE', label: 'GET QUOTE' },
+            ].map((tab) => (
               <button
-                key={code}
+                key={tab.id}
                 type="button"
-                onClick={() => setSelectedCorp(code)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
-                  selectedCorp === code
-                    ? 'bg-amber-500 text-slate-950'
-                    : isDark
-                      ? 'bg-slate-800 text-slate-200'
-                      : 'bg-stone-100 text-zinc-800 border border-stone-300'
+                onClick={() => setSection(tab.id)}
+                className={`px-3 py-1.5 rounded-lg transition ${
+                  section === tab.id
+                    ? 'bg-[#121214] text-[#F5DC8B]'
+                    : 'opacity-75 hover:opacity-100 hover:bg-zinc-500/10'
                 }`}
               >
-                {code}
+                {tab.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => setLang('gu')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                lang === 'gu'
-                  ? 'bg-amber-500 text-slate-950'
-                  : isDark
-                    ? 'bg-slate-800 text-slate-200'
-                    : 'bg-stone-100 text-zinc-800 border border-stone-300'
+          </nav>
+          <div className="flex items-center gap-2 text-xs">
+            <select
+              value={selectedCorp}
+              onChange={(e) => setSelectedCorp(e.target.value)}
+              className={`px-2.5 py-1.5 rounded-lg font-mono-num font-bold border outline-none ${
+                isDark ? 'bg-[#181A20] border-zinc-700 text-amber-300' : 'bg-[#F6F3EC] border-stone-300 text-zinc-900'
               }`}
             >
-              ગુજરાતી
-            </button>
+              <option value="NTC">NTC</option>
+              <option value="STC">STC</option>
+              <option value="GTC">GTC</option>
+            </select>
             <button
               type="button"
-              onClick={() => setLang('en')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                lang === 'en'
-                  ? 'bg-amber-500 text-slate-950'
-                  : isDark
-                    ? 'bg-slate-800 text-slate-200'
-                    : 'bg-stone-100 text-zinc-800 border border-stone-300'
+              onClick={() => setSection('CARD')}
+              className={`px-3 py-1.5 rounded-lg font-semibold border ${
+                isDark ? 'border-zinc-700 bg-[#181A20]' : 'border-stone-300 bg-white'
               }`}
             >
-              English
+              Digital Card
             </button>
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                isDark ? 'bg-slate-800 border-slate-700 text-slate-100' : 'bg-stone-50 border-stone-300 text-zinc-800'
-              }`}
-            >
-              {copied ? 'Copied' : 'Copy WhatsApp'}
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition"
-            >
-              Print / PDF
-            </button>
+            {typeof toggleTheme === 'function' && (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className={`px-2.5 py-1.5 rounded-lg border font-bold ${
+                  isDark ? 'border-zinc-700 bg-[#181A20]' : 'border-stone-300 bg-white'
+                }`}
+                title="Toggle Theme"
+              >
+                {isDark ? '☀' : '☾'}
+              </button>
+            )}
             {typeof onOpenAdminLogin === 'function' && (
               <button
                 type="button"
                 onClick={onOpenAdminLogin}
-                className="px-3 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 text-amber-500 font-semibold text-xs hover:bg-amber-500/25 transition"
+                className="px-3.5 py-1.5 rounded-lg bg-[#121214] text-[#F5DC8B] font-extrabold border border-amber-500/40 hover:bg-zinc-800 transition"
               >
-                Admin Login
+                Admin
               </button>
             )}
           </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-800/90 border-slate-700' : 'bg-[#FAF8F5] border-stone-200'}`}>
-            <div className={`text-xs ${isDark ? 'text-slate-300' : 'text-zinc-600'}`}>Total Depth / Nos.</div>
-            <div className="text-base font-bold font-mono-num">1,010&apos; / 65 Nos.</div>
-          </div>
-          <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-800/90 border-slate-700' : 'bg-[#FAF8F5] border-stone-200'}`}>
-            <div className={`text-xs ${isDark ? 'text-slate-300' : 'text-zinc-600'}`}>Total Billed</div>
-            <div className="text-base font-bold text-amber-500 font-mono-num">
-              ₹{Number(totalBilled || 1390380).toLocaleString('en-IN')}
+        </header>
+        <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
+          {maintenanceMode && (
+            <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-xs font-semibold">
+              Notice: ERP updates are in progress; client consultation &amp; quote requests remain active.
             </div>
-          </div>
-          <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-800/90 border-slate-700' : 'bg-[#FAF8F5] border-stone-200'}`}>
-            <div className={`text-xs ${isDark ? 'text-slate-300' : 'text-zinc-600'}`}>Received</div>
-            <div className="text-base font-bold text-emerald-500 font-mono-num">
-              ₹{Number(totalPaid).toLocaleString('en-IN')}
-            </div>
-          </div>
-        </div>
-        <div className={`p-4 rounded-xl border space-y-1.5 ${isDark ? 'bg-slate-950/80 border-slate-700' : 'bg-[#FAF8F5] border-stone-200'}`} lang={lang}>
-          <h3 className="text-sm font-bold text-amber-500">
-            {lang === 'gu' ? 'અમારા વિશે (About Us)' : 'About Us'}
-          </h3>
-          <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-200' : 'text-zinc-700'}`}>
-            {lang === 'gu'
-              ? `${companyName} અમદાવાદ અને ગુજરાતમાં બોરવેલ ડ્રિલિંગ, કેસિંગ, લોગિંગ અને ફ્લશિંગ સેવાઓ આપે છે. સંપર્ક: 6353045610 / 9227200334.`
-              : `${companyName} provides tubewell drilling, casing, logging, and flushing across Ahmedabad and Gujarat. Contact: 6353045610 / 9227200334.`}
-          </p>
-        </div>
-        <AiAssistantFab corp={selectedCorp} isDark={Boolean(isDark)} />
-      </section>
+          )}
+          {section === 'AI_ENGINEER' && (
+            <section
+              className={`rounded-2xl border p-5 sm:p-7 space-y-4 shadow-sm ${
+                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-mono-num uppercase tracking-wider text-amber-600 font-bold">
+                    DRILLTRACK AI ENGINEER • {selectedCorp} ({companyName})
+                  </p>
+                  <h1 className="text-xl sm:text-2xl font-extrabold mt-0.5">
+                    Borewell &amp; Aquifer Consultation
+                  </h1>
+                </div>
+                <input
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="Optional Mobile No."
+                  className={`px-3.5 py-2 rounded-xl border text-xs outline-none ${
+                    isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'
+                  }`}
+                />
+              </div>
+              <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                {messages.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-xl px-4 py-3 text-xs sm:text-sm max-w-3xl ${
+                      m.role === 'user'
+                        ? 'ml-auto bg-[#121214] text-white font-semibold'
+                        : isDark
+                          ? 'bg-[#1C1E26] border border-zinc-800 text-zinc-100'
+                          : 'bg-[#F8F6F1] border border-stone-200 text-zinc-800'
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleAskAi} className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <input
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="તમારો કોઈ પણ સવાલ અહીં લખો (ગુજરાતી અથવા English)..."
+                  className={`flex-1 px-4 py-3 rounded-xl border text-xs sm:text-sm outline-none ${
+                    isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-white border-stone-300'
+                  }`}
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-3 rounded-xl bg-[#121214] text-[#F5DC8B] font-extrabold text-xs sm:text-sm hover:bg-zinc-800 transition"
+                >
+                  Ask AI
+                </button>
+              </form>
+            </section>
+          )}
+          {section === 'GET_QUOTE' && (
+            <section
+              className={`rounded-2xl border p-5 sm:p-7 space-y-4 ${
+                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
+              }`}
+            >
+              <h2 className="text-xl font-extrabold">Request Borewell Quotation ({selectedCorp})</h2>
+              <form onSubmit={handleQuoteSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input
+                  required
+                  value={quoteForm.clientName}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, clientName: e.target.value })}
+                  placeholder="Party / Builder Name *"
+                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                />
+                <input
+                  value={quoteForm.clientPhone}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, clientPhone: e.target.value })}
+                  placeholder="Phone / WhatsApp No."
+                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                />
+                <input
+                  required
+                  value={quoteForm.clientSite}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, clientSite: e.target.value })}
+                  placeholder="Site Location (e.g. Ghatlodiya, Odhav) *"
+                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                />
+                <input
+                  value={quoteForm.pipeType}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, pipeType: e.target.value })}
+                  placeholder="Pipe / Casing Spec"
+                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                />
+                <textarea
+                  rows={3}
+                  value={quoteForm.notes}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, notes: e.target.value })}
+                  placeholder="Depth estimate, logging, gravel pack, compressor flushing notes..."
+                  className={`sm:col-span-2 p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                />
+                <button
+                  type="submit"
+                  className="sm:col-span-2 py-3 rounded-xl bg-amber-500 text-zinc-950 font-extrabold hover:bg-amber-400 transition"
+                >
+                  Submit Quotation Request
+                </button>
+              </form>
+              {quoteSent && (
+                <p className="text-xs font-bold text-emerald-500">
+                  Inquiry submitted to {companyName} ERP Leads!
+                </p>
+              )}
+            </section>
+          )}
+          {(section === 'HOME' || section === 'SERVICES' || section === 'EXECUTED' || section === 'CARD') && (
+            <section
+              className={`rounded-2xl border p-5 sm:p-7 space-y-4 ${
+                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
+              }`}
+            >
+              <h2 className="text-xl font-extrabold">{companyName} ({selectedCorp})</h2>
+              <p className="text-xs sm:text-sm opacity-80 leading-relaxed">
+                Rotary &amp; DTH tubewell drilling, MS/UPVC/Cement Fiber casing, electrical strata logging,
+                gravel packing, high-CFM air compressor flushing, and submersible pump installation across
+                Ahmedabad &amp; Gujarat.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
+                  <p className="font-bold text-amber-500">Head Office</p>
+                  <p className="mt-1">Ghatlodiya, Ahmedabad - 380061</p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
+                  <p className="font-bold text-amber-500">Direct Desk</p>
+                  <p className="mt-1 font-mono-num">+91 81416 18229 / 6353045610</p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
+                  <p className="font-bold text-amber-500">Authority</p>
+                  <p className="mt-1">Pratham Patel</p>
+                </div>
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
+      <footer
+        className={`border-t px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs ${
+          isDark ? 'bg-[#111216] border-zinc-800 text-zinc-400' : 'bg-white border-stone-300 text-zinc-600'
+        }`}
+      >
+        <span>DRILLTRACK • Ghatlodiya, Ahmedabad - 380061</span>
+        <span>Sole Authority: <strong>Pratham Patel</strong></span>
+      </footer>
+      <AiAssistantFab corp={selectedCorp} isDark={Boolean(isDark)} />
     </div>
   );
 }
