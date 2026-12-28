@@ -163,6 +163,7 @@ export function ClientPortalPanel({
         <span>Declaration: Subject to site measurements, depth logs, and mutually agreed drilling terms.</span>
         <span className="font-mono-num">Authorized Signatory — {compName}</span>
       </div>
+      <AiAssistantFab corp={typeof corp !== 'undefined' ? corp : 'STC'} isDark={typeof isDark !== 'undefined' ? isDark : false} />
     </div>
   );
 }
