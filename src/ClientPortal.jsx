@@ -1,3 +1,4 @@
+import { AiAssistantFab } from './erpExtensions';
 import React, { useState } from 'react';
 const PRESETS = {
   CUSTOM: null,
