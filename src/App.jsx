@@ -2098,9 +2098,7 @@ export default function App() {
                         })}
                       </div>
                       <div className={`md:col-span-5 rounded-2xl p-5 flex flex-col items-center justify-center text-center space-y-2 ${ui.cardBg}`}>
-                        <div
-                          className="w-32 h-16 rounded-t-full border-[12px] border-b-0 border-emerald-500/80 flex items-end justify-center"
-                        />
+                        <div className="w-32 h-16 rounded-t-full border-[12px] border-b-0 border-emerald-500/80 flex items-end justify-center" />
                         <p className="text-xl font-extrabold font-mono-num">{collectionPercent}%</p>
                         <p className="text-[11px] text-zinc-400">Collection Recovery Ratio</p>
                       </div>
@@ -2145,6 +2143,53 @@ export default function App() {
                         <span className="font-mono-num font-bold text-emerald-500">{currentBank.bankName}</span>
                       </div>
                     </div>
+                  </div>
+                </div>
+                <div className={`rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display font-bold text-sm">ERP Operations &amp; Audit Sections (24 Modules)</h3>
+                    <span className="text-[11px] font-mono-num text-zinc-400">Quick Jump</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    {[
+                      { code: '01', name: 'Group Turnover Rollup', nav: 'overview', meta: `₹${groupTotalBilled.toLocaleString('en-IN')}` },
+                      { code: '02', name: 'Active Division Bills', nav: 'bills', meta: `${corpInvoices.length} Bills` },
+                      { code: '03', name: 'Quotations & BOQ', nav: 'quotations', meta: `${corpQuotes.length} Quotes` },
+                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', meta: `${corpLeads.length} Leads` },
+                      { code: '05', name: 'Party Ledger & Dues', nav: 'parties', meta: `₹${totalDue.toLocaleString('en-IN')}` },
+                      { code: '06', name: 'Vendor Payables', nav: 'vendors', meta: `${corpVendors.length} Vendors` },
+                      { code: '07', name: 'Pipe & Material Purchases', nav: 'purchases', meta: `${corpPurchases.length} Logs` },
+                      { code: '08', name: 'Rigs, Bits & Stock', nav: 'rigs', meta: `${corpRigs.length} Rigs` },
+                      { code: '09', name: 'GST / Non-GST Compliance', nav: 'bills', meta: Boolean(currentComp?.hasGst) ? 'GST' : 'Non-GST' },
+                      { code: '10', name: 'Bank & UPI Settlement', nav: 'overview', meta: currentBank.bankName },
+                      { code: '11', name: 'Daily Expense Controls', nav: 'overview', meta: `₹${totalExpensesAll.toLocaleString('en-IN')}` },
+                      { code: '12', name: 'Cash Surplus Monitor', nav: 'overview', meta: `₹${netProfit.toLocaleString('en-IN')}` },
+                      { code: '13', name: 'Footage Productivity', nav: 'rigs', meta: `${totalFootage.toLocaleString('en-IN')} FT` },
+                      { code: '14', name: 'Compressor & Flushing Log', nav: 'rigs', meta: '1200/300 CFM' },
+                      { code: '15', name: 'Casing Inventory Audit', nav: 'purchases', meta: `${stockList.length} SKUs` },
+                      { code: '16', name: 'Site Handover Checklists', nav: 'bills', meta: 'Verified' },
+                      { code: '17', name: 'Advance & Receipt Audit', nav: 'parties', meta: `₹${totalReceived.toLocaleString('en-IN')}` },
+                      { code: '18', name: 'GSTR-1 Export Desk', nav: 'bills', meta: 'CSV Ready' },
+                      { code: '19', name: 'Client Portal Sync', nav: 'overview', meta: '3-Page Flow' },
+                      { code: '20', name: 'Master PIN & Security', nav: 'overview', meta: 'Protected' },
+                      { code: '21', name: 'Cloud Backup Snapshot', nav: 'overview', meta: 'Firebase' },
+                      { code: '22', name: 'Maintenance Mode Guard', nav: 'overview', meta: maintenanceMode ? 'ON' : 'OFF' },
+                      { code: '23', name: 'Role & Supervisor Access', nav: 'overview', meta: authRole },
+                      { code: '24', name: 'Authority Sign-Off', nav: 'overview', meta: 'Pratham Patel' },
+                    ].map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => setActiveNav(item.nav)}
+                        className={`text-left p-3 rounded-xl border transition hover:border-amber-500/60 ${ui.innerBoxBg} border-zinc-500/15`}
+                      >
+                        <div className="flex items-center justify-between text-[10px] font-mono-num text-amber-500 font-bold">
+                          <span>SEC {item.code}</span>
+                          <span className="text-zinc-400">{item.meta}</span>
+                        </div>
+                        <p className="font-semibold mt-1">{item.name}</p>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>

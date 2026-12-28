@@ -6,32 +6,6 @@ const AREA_DEPTH_GUIDE = {
   bopal: '700–950 FT (multi-stage submersible advised)',
   satellite: '750–1,000 FT (gravel pack + high-CFM air)',
 };
-const HOME_SECTIONS = [
-  { id: '01', title: 'Hero & Deep-Aquifer Mandate', tag: 'Overview', body: 'High-capacity rotary and DTH borewell engineering for industrial, commercial, and residential sites.' },
-  { id: '02', title: 'Division Selector (NTC / STC / GTC)', tag: 'Divisions', body: 'Switch active operating division for GST/Non-GST billing context, rig dispatch, and support.' },
-  { id: '03', title: 'Rotary Rig Operations', tag: 'Drilling', body: 'Deep alluvial and semi-hard formation drilling with mud circulation control.' },
-  { id: '04', title: 'DTH Hammer Drilling', tag: 'Drilling', body: 'Fast penetration through hard rock strata with high-pressure air hammers.' },
-  { id: '05', title: '8"–12" Casing & Pipe Program', tag: 'Materials', body: 'MS, UPVC, and ISI Cement Fiber casing installations tailored to bore depth.' },
-  { id: '06', title: 'Electrical Strata Logging', tag: 'Diagnostics', body: 'Resistivity and gamma logging to pinpoint water-bearing aquifers before casing.' },
-  { id: '07', title: 'Graded Gravel Packing', tag: 'Filtration', body: 'Washed quartz gravel pack to prevent sand ingress and extend pump life.' },
-  { id: '08', title: '1200/300 CFM Air Flushing', tag: 'Development', body: 'Heavy compressor air-lift development and silt removal for maximum yield.' },
-  { id: '09', title: 'Submersible Pump Pairing', tag: 'MEP', body: 'Stage calculation, riser pipe selection, and starter panel coordination.' },
-  { id: '10', title: 'Ghatlodiya & West Zone Guide', tag: 'Area Notes', body: 'Typical 650–900 FT depth window with post-drilling flushing.' },
-  { id: '11', title: 'Odhav & GIDC Corridor', tag: 'Area Notes', body: 'Industrial estates supported with multi-stage casing and tanker backup.' },
-  { id: '12', title: 'Bopal & South-West Growth', tag: 'Area Notes', body: 'Township and high-rise borewells with yield testing.' },
-  { id: '13', title: 'Satellite & Prahlad Nagar', tag: 'Area Notes', body: 'Commercial complexes requiring low-noise mobilization.' },
-  { id: '14', title: 'Sanand, Changodar & Bavla', tag: 'Gujarat Belt', body: 'Factory utility bores with heavy-duty casing schedules.' },
-  { id: '15', title: 'Executed Project Benchmarks', tag: 'Track Record', body: 'Verified footage delivery across housing societies, estates, and farms.' },
-  { id: '16', title: 'Sample BOQ & Rate Structure', tag: 'Transparency', body: 'Clear per-foot drilling, casing, logging, tanker, and flushing line items.' },
-  { id: '17', title: 'Pre-Drilling Site Checklist', tag: 'Preparation', body: 'Rig entry width, overhead line clearance, water source, and power check.' },
-  { id: '18', title: 'Yield & Silt Test Protocol', tag: 'Quality', body: 'Step-by-step discharge verification before handover.' },
-  { id: '19', title: 'Safety & Crew Discipline', tag: 'HSE', body: 'PPE compliance, perimeter barricading, and shift supervisor logs.' },
-  { id: '20', title: 'Digital Visiting Card & GST Info', tag: 'Credentials', body: 'Instant company verification and direct desk numbers.' },
-  { id: '21', title: 'Client Testimonials', tag: 'Trust', body: 'Repeat builders and industrial operators across Ahmedabad.' },
-  { id: '22', title: 'Common Borewell FAQs', tag: 'Support', body: 'Answers on depth variance, re-flushing, pipe classes, and payment milestones.' },
-  { id: '23', title: 'AI Engineer Consultation Strip', tag: 'Interactive', body: 'Ask Gujarati or English questions on depth, compressor CFM, and budgets.' },
-  { id: '24', title: 'Direct Quote & Dispatch Desk', tag: 'Action', body: 'Submit site coordinates for same-day survey scheduling.' },
-];
 export function ClientPortalPanel({
   corp = 'STC',
   isDark = false,
@@ -40,7 +14,7 @@ export function ClientPortalPanel({
   onOpenAdminLogin,
   onNewLeadSubmit,
 }) {
-  const [section, setSection] = useState('HOME');
+  const [section, setSection] = useState('AI_ENGINEER');
   const [selectedCorp, setSelectedCorp] = useState(
     corp === 'NTC' ? 'NTC' : corp === 'GTC' ? 'GTC' : 'STC'
   );
@@ -145,7 +119,7 @@ export function ClientPortalPanel({
           </div>
           <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
             {[
-              { id: 'HOME', label: 'HOME (24)' },
+              { id: 'HOME', label: 'HOME' },
               { id: 'SERVICES', label: 'SERVICES' },
               { id: 'EXECUTED', label: 'EXECUTED PLANS' },
               { id: 'AI_ENGINEER', label: 'AI ENGINEER' },
@@ -209,64 +183,10 @@ export function ClientPortalPanel({
             )}
           </div>
         </header>
-        <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+        <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
           {maintenanceMode && (
             <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-xs font-semibold">
               Notice: ERP updates are in progress; client consultation &amp; quote requests remain active.
-            </div>
-          )}
-          {section === 'HOME' && (
-            <div className="space-y-5">
-              <section
-                className={`rounded-2xl border p-6 flex flex-wrap items-center justify-between gap-4 ${
-                  isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
-                }`}
-              >
-                <div className="space-y-1 max-w-2xl">
-                  <p className="text-[11px] font-mono-num uppercase tracking-wider text-amber-600 font-bold">
-                    {companyName} ({selectedCorp}) • {HOME_SECTIONS.length} Home Sections
-                  </p>
-                  <h1 className="text-2xl font-extrabold">
-                    Complete Borewell &amp; Tubewell Engineering Portal
-                  </h1>
-                  <p className="text-xs sm:text-sm opacity-80">
-                    Every operational, technical, area-wise, and billing-reference section is laid out below for client review.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSection('AI_ENGINEER')}
-                    className="px-4 py-2.5 rounded-xl bg-[#121214] text-[#F5DC8B] text-xs font-extrabold"
-                  >
-                    Open AI Engineer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSection('GET_QUOTE')}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold"
-                  >
-                    Get Quote
-                  </button>
-                </div>
-              </section>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {HOME_SECTIONS.map((sec) => (
-                  <article
-                    key={sec.id}
-                    className={`rounded-2xl border p-4 space-y-2 ${
-                      isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[11px] font-mono-num">
-                      <span className="font-bold text-amber-600">SECTION {sec.id}</span>
-                      <span className="opacity-65">{sec.tag}</span>
-                    </div>
-                    <h2 className="font-bold text-sm">{sec.title}</h2>
-                    <p className="text-xs opacity-80 leading-relaxed">{sec.body}</p>
-                  </article>
-                ))}
-              </div>
             </div>
           )}
           {section === 'AI_ENGINEER' && (
@@ -382,7 +302,7 @@ export function ClientPortalPanel({
               )}
             </section>
           )}
-          {(section === 'SERVICES' || section === 'EXECUTED' || section === 'CARD') && (
+          {(section === 'HOME' || section === 'SERVICES' || section === 'EXECUTED' || section === 'CARD') && (
             <section
               className={`rounded-2xl border p-5 sm:p-7 space-y-4 ${
                 isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
