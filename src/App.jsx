@@ -534,7 +534,7 @@ export default function App() {
 
   const requireMasterPin = (title, actionCallback) => {
     setGuardInput('');
-    setGuardError('');
+    setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel નો જ માન્ય PIN દાખલ કરો.');
     setPinGuard({
       open: true,
       title,
@@ -551,7 +551,7 @@ export default function App() {
     if (guardInput === savedPin) {
       if (pinGuard.onVerified) pinGuard.onVerified();
     } else {
-      setGuardError('???? Master PIN! ???? Pratham Patel ?? ? ?????? ?????? ????? ??.');
+      setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel નો જ માન્ય PIN દાખલ કરો.');
       setGuardInput('');
     }
   };
@@ -1437,20 +1437,20 @@ export default function App() {
   const handleAdminPinChange = (e) => {
     e.preventDefault();
     if (pinChangeForm.oldPin !== savedPin) {
-      setPinChangeMsg('Current PIN ???? ??!');
+      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
       return;
     }
     if (!/^\d{4}$/.test(pinChangeForm.newPin)) {
-      setPinChangeMsg('??? PIN 4 ??????? ???? ????.');
+      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
       return;
     }
     if (pinChangeForm.newPin !== pinChangeForm.confirmPin) {
-      setPinChangeMsg('???? ??? PIN ???? ???.');
+      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
       return;
     }
     handleUpdateMasterPin(pinChangeForm.newPin);
     setPinChangeForm({ oldPin: '', newPin: '', confirmPin: '' });
-    setPinChangeMsg('Master PIN ??????????? ????? ??? ??? Cloud ??? ??? ?? ???!');
+    setPinChangeMsg('બંને નવા PIN મળતા નથી.');
   };
 
   const sendWhatsAppReminder = (docItem) => {
