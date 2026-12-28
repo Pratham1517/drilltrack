@@ -3839,6 +3839,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
           </div>
         </div>
       )}
+      <AiAssistantFab corp={corp} isDark={isDark} />
     </div>
   );
 }
