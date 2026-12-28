@@ -678,3 +678,47 @@ export function ErpWorkspaceTabs({ payments = [], corp = 'NTC', roleMode = 'OWNE
     </section>
   );
 }
+export function AiAssistantFab({ corp = 'NTC', isDark = true }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="fixed bottom-5 right-5 z-50 print:hidden flex flex-col items-end gap-2">
+      {open && (
+        <div
+          className={`w-72 rounded-2xl border shadow-2xl p-3.5 text-xs space-y-2.5 ${
+            isDark
+              ? 'bg-[#14151A] border-zinc-700 text-zinc-100'
+              : 'bg-white border-stone-300 text-zinc-900'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-zinc-700/30 pb-2">
+            <div>
+              <p className="font-extrabold text-sm">AI Assistant</p>
+              <p className="text-[10px] opacity-70">{corp} • Field & Billing Helper</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="px-2 py-0.5 rounded-lg border border-zinc-700/50 text-[11px] hover:border-amber-400"
+            >
+              ×
+            </button>
+          </div>
+          <div className="space-y-1.5 text-[11px] opacity-85">
+            <p>• Quick check: Active company ({corp}) receipts & pending dues.</p>
+            <p>• Client handover: Open <strong>Client View</strong> tab for PDF / WhatsApp.</p>
+            <p>• Backup: Use <strong>Backup & Export</strong> tab for JSON / CSV.</p>
+          </div>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-amber-500 text-zinc-950 font-extrabold text-xs shadow-lg hover:bg-amber-400 transition"
+        aria-label="Open AI Assistant"
+      >
+        <span className="inline-block w-2 h-2 rounded-full bg-zinc-950" />
+        <span>AI Assistant</span>
+      </button>
+    </div>
+  );
+}

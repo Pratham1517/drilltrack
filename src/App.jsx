@@ -9,7 +9,7 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
-import { ErpWorkspaceTabs } from './erpExtensions';
+import { ErpWorkspaceTabs, AiAssistantFab } from './erpExtensions';
 
 function getDocPaid(doc) {
   if (!doc) return 0;
@@ -2800,6 +2800,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
         </div>
 
                 <ErpWorkspaceTabs payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
+                <AiAssistantFab corp={corp} isDark={isDark} />
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
           <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
