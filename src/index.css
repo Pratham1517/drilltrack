@@ -100,4 +100,22 @@
   @page { size: A4 portrait; margin: 10mm; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; }
   .no-print, nav, aside, button { display: none !important; }
+}/* Field-ready typography for Drilltrack */
+html, body, #root {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+.font-display, h1, h2, h3 {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+}
+.font-mono-num, .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+[lang="gu"], .gu-text {
+  font-family: "Noto Sans Gujarati", "Segoe UI", system-ui, sans-serif;
+}
+@media print {
+  .print\:hidden, nav, button[aria-label="Open AI Assistant"] {
+    display: none !important;
+  }
 }
