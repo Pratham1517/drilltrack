@@ -1,162 +1,41 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-@layer base {
-  html {
-    font-size: 14.5px;
-  }
-  body {
-    font-family: 'Inter', 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-  }
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Gujarati', sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    word-break: break-word;
-  }
-}
-.font-mono-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-variant-numeric: tabular-nums;
-}
-/* Luxury Obsidian & Warm Bronze Dark Mode */
-.dt-poster-dark {
-  background-color: #09090B;
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.14), transparent 38%),
-    radial-gradient(circle at 88% 85%, rgba(180, 120, 45, 0.10), transparent 42%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-}
-/* Architectural Warm-Stone & Espresso Light Mode */
-.dt-poster-light {
-  background-color: #EAE6DF;
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(180, 130, 50, 0.12), transparent 40%),
-    radial-gradient(circle at 88% 88%, rgba(24, 24, 27, 0.06), transparent 45%),
-    linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-}
-@media print {
-  html { font-size: 14px; }
-  body { background: #ffffff !important; color: #000000 !important; }
+:root {
+  --dt-gold: #C59B27;
+  --dt-gold-soft: #F5DC8B;
+  --dt-dark-bg: #09090B;
+  --dt-dark-card: #14151A;
+  --dt-light-bg: #F5F2EC;
+  --dt-light-card: #FFFFFF;
 }
 
-/* DRILLTRACK_NUM_FIX */
-.tabular-nums, table td, table th { font-variant-numeric: tabular-nums; font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; }
+.dt-shell {
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.dt-card {
+  border-radius: 1.25rem;
+}
+body,
+#root,
 .dt-portal-dark,
-#root .dt-poster-dark {
-  background-color: #09090b !important;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important;
-  background-size: 28px 28px !important;
-  background-attachment: fixed !important;
-}
-.dt-portal-light,
-#root .dt-poster-light {
-  background-color: #f5f2ec !important;
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.09) 1px, transparent 1px) !important;
-  background-size: 28px 28px !important;
-  background-attachment: fixed !important;
-}
-.dt-portal-dark .bg-white,
-.dt-portal-dark [class*="bg-white/"] {
-  background-color: #111114 !important;
-  color: #f4f4f5 !important;
-  border-color: #27272a !important;
-}
-.dt-portal-dark [class*="border-stone-"] {
-  border-color: #27272a !important;
-}.dt-portal-light .bg-\[\#111114\],
-.dt-portal-light [class*="bg-[#09090B]"] {
-  background-color: #ffffff !important;
-  color: #18181b !important;
-  border-color: #d6d3d1 !important;
-}.dt-portal-dark,
 .dt-portal-light {
-  min-height: 100vh !important;
-  display: flex !important;
-  flex-direction: column !important;
+  background-attachment: fixed;
 }
-.dt-portal-dark > main,
-.dt-portal-light > main,
-.dt-portal-dark section,
-.dt-portal-light section {
-  flex: 1 0 auto;
+
+html.dark body,
+.dt-portal-dark {
+  background-color: #09090b;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
-.dt-portal-dark footer,
-.dt-portal-light footer {
-  margin-top: auto !important;
-}/* dt-print-a4-guard */
-@media print {
-  @page { size: A4 portrait; margin: 10mm; }
-  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; }
-  .no-print, nav, aside, button { display: none !important; }
-}/* Field-ready typography for Drilltrack */
-html, body, #root {
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-}
-.font-display, h1, h2, h3 {
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.015em;
-}
-.font-mono-num, .tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-[lang="gu"], .gu-text {
-  font-family: "Noto Sans Gujarati", "Segoe UI", system-ui, sans-serif;
-}
-@media print {
-  .print\:hidden, nav, button[aria-label="Open AI Assistant"] {
-    display: none !important;
-  }
-}/* Elder-friendly & field-readable sizing for Drilltrack */
-html, body, #root {
-  font-size: 16px;
-}
-.text-\[10px\], .text-\[11px\], .text-xs {
-  font-size: 0.875rem !important; /* 14px minimum */
-  line-height: 1.5;
-}
-[lang="gu"], .gu-text {
-  font-size: 1.02rem;
-  line-height: 1.65;
-}
-button, input, select, textarea, th, td {
-  font-size: 0.9375rem; /* 15px */
-}
-@media print {
-  body {
-    font-size: 12pt !important;
-  }
-  .text-\[10px\], .text-\[11px\], .text-xs {
-    font-size: 10.5pt !important;
-  }
-}/* DRILLTRACK_BOLD_ELDER_UI */
-@layer base {
-  html, body, #root {
-    font-family: "Inter", "Noto Sans Gujarati", "Segoe UI", system-ui, sans-serif !important;
-    font-size: 16px !important;
-    font-weight: 500 !important;
-  }
-  h1, h2, h3, .font-display {
-    font-family: "Inter", "Noto Sans Gujarati", "Segoe UI", system-ui, sans-serif !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.02em;
-  }
-  p, span, label, li, td, th, button, a {
-    font-weight: 600;
-  }
-  .text-\[10px\], .text-\[11px\], .text-xs, .text-sm {
-    font-size: 0.9375rem !important; /* 15px minimum */
-    line-height: 1.55 !important;
-  }
+
+html:not(.dark) body,
+.dt-portal-light {
+  background-color: #f5f2ec;
+  background-image:
+    linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
 }

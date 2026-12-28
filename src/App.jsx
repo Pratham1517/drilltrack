@@ -1,15 +1,16 @@
-import SkoteAdminWorkspace from './SkoteAdminWorkspace';
+﻿import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
 // import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
 import React, { useState, useEffect, useRef } from 'react';
-import { DtChartErrorBoundary, DtOverviewCharts } from './components/OverviewVisuals';
 import { Lock, CheckCircle2, FileText, Users, Wrench, Search, Plus, Download, Upload, Trash2, Send, MapPin, X, BarChart3, ChevronDown, FileCheck2, Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity, Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList } from "lucide-react";
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
-import { ErpWorkspaceTabs, AiAssistantFab } from './erpExtensions';
+// import css from '../src/index.css'
+import '../src/index.css';
+
 
 function getDocPaid(doc) {
   if (!doc) return 0;
@@ -69,12 +70,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: '1001, Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
     phone: '',
-    scope: '200 Ft • 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
+    scope: '200 Ft � 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
     footage: 200,
     rate: 730,
     totalAmount: 256768,
     receivedAmount: 256768,
-    payments: [{ id: 601, amount: 256768, mode: 'RTGS', refNo: '2026-27/006', bankName: 'HDFC', date: '2026-09-21' }],
+    payments: [{ id: 601, amount: 256768, mode: 'Settled / Paid', refNo: '2026-27/006', bankName: 'HDFC', date: '2026-09-21' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -105,7 +106,7 @@ const INITIAL_DOCS = [
     rate: 9500,
     totalAmount: 17110,
     receivedAmount: 17110,
-    payments: [{ id: 501, amount: 17110, mode: 'RTGS', refNo: '2026-27/005', bankName: 'HDFC', date: '2026-08-21' }],
+    payments: [{ id: 501, amount: 17110, mode: 'Settled / Paid', refNo: '2026-27/005', bankName: 'HDFC', date: '2026-08-21' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -133,7 +134,7 @@ const INITIAL_DOCS = [
     rate: 52956,
     totalAmount: 62488,
     receivedAmount: 62488,
-    payments: [{ id: 401, amount: 62488, mode: 'RTGS', refNo: '2026-27/004', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 401, amount: 62488, mode: 'Settled / Paid', refNo: '2026-27/004', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -155,12 +156,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Opp. Star Bazar, Satellite, Ahmedabad',
     phone: '',
-    scope: '880 Ft • 8" x 6.35mm JINDAL Pipe (44 Nos)',
+    scope: '880 Ft � 8" x 6.35mm JINDAL Pipe (44 Nos)',
     footage: 880,
     rate: 625,
     totalAmount: 696702,
     receivedAmount: 696702,
-    payments: [{ id: 301, amount: 696702, mode: 'RTGS', refNo: '2026-27/003', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 301, amount: 696702, mode: 'Settled / Paid', refNo: '2026-27/003', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -188,7 +189,7 @@ const INITIAL_DOCS = [
     rate: 50000,
     totalAmount: 249181,
     receivedAmount: 249181,
-    payments: [{ id: 201, amount: 249181, mode: 'RTGS', refNo: '2026-27/002', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 201, amount: 249181, mode: 'Settled / Paid', refNo: '2026-27/002', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -220,7 +221,7 @@ const INITIAL_DOCS = [
     rate: 222325,
     totalAmount: 524687,
     receivedAmount: 524687,
-    payments: [{ id: 101, amount: 524687, mode: 'RTGS', refNo: '2026-27/001', bankName: 'HDFC', date: '2026-04-08' }],
+    payments: [{ id: 101, amount: 524687, mode: 'Settled / Paid', refNo: '2026-27/001', bankName: 'HDFC', date: '2026-04-08' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -242,12 +243,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Jodhpur, Ahmedabad',
     phone: '',
-    scope: '810 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '810 Ft � 8" MS New Tubewell Drilling on Labour Basis',
     footage: 810,
     rate: 618,
     totalAmount: 576580,
     receivedAmount: 576580,
-    payments: [{ id: 707, amount: 576580, mode: 'RTGS', refNo: 'STC/007', bankName: 'HDFC', date: '2026-06-08' }],
+    payments: [{ id: 707, amount: 576580, mode: 'Settled / Paid', refNo: 'STC/007', bankName: 'HDFC', date: '2026-06-08' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -269,12 +270,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Odhav, Ahmedabad',
     phone: '',
-    scope: '1010 Ft • 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
+    scope: '1010 Ft � 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
     footage: 1010,
     rate: 1338,
     totalAmount: 1390380,
     receivedAmount: 1390380,
-    payments: [{ id: 706, amount: 1390380, mode: 'RTGS', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
+    payments: [{ id: 706, amount: 1390380, mode: 'Settled / Paid', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -297,12 +298,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ghatlodiya, Ahmedabad',
     phone: '',
-    scope: '590 Ft (295ft x 2 Bor) • 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
+    scope: '590 Ft (295ft x 2 Bor) � 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
     footage: 590,
     rate: 675,
     totalAmount: 644650,
     receivedAmount: 644650,
-    payments: [{ id: 705, amount: 644650, mode: 'RTGS', refNo: 'STC/005', bankName: 'HDFC', date: '2026-04-24' }],
+    payments: [{ id: 705, amount: 644650, mode: 'Settled / Paid', refNo: 'STC/005', bankName: 'HDFC', date: '2026-04-24' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -332,12 +333,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '860 Ft • 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
+    scope: '860 Ft � 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
     footage: 860,
     rate: 350,
     totalAmount: 424200,
     receivedAmount: 424200,
-    payments: [{ id: 704, amount: 424200, mode: 'RTGS', refNo: 'STC/004', bankName: 'HDFC', date: '2026-02-27' }],
+    payments: [{ id: 704, amount: 424200, mode: 'Settled / Paid', refNo: 'STC/004', bankName: 'HDFC', date: '2026-02-27' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -370,7 +371,7 @@ const INITIAL_DOCS = [
     rate: 20000,
     totalAmount: 46000,
     receivedAmount: 46000,
-    payments: [{ id: 703, amount: 46000, mode: 'RTGS', refNo: 'STC/003', bankName: 'HDFC', date: '2026-01-09' }],
+    payments: [{ id: 703, amount: 46000, mode: 'Settled / Paid', refNo: 'STC/003', bankName: 'HDFC', date: '2026-01-09' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -393,12 +394,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'South Bopal, Ahmedabad',
     phone: '',
-    scope: '910 Ft • 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
+    scope: '910 Ft � 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
     footage: 910,
     rate: 421,
     totalAmount: 383110,
     receivedAmount: 383110,
-    payments: [{ id: 702, amount: 383110, mode: 'RTGS', refNo: 'STC/002', bankName: 'HDFC', date: '2026-01-09' }],
+    payments: [{ id: 702, amount: 383110, mode: 'Settled / Paid', refNo: 'STC/002', bankName: 'HDFC', date: '2026-01-09' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -420,12 +421,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '890 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '890 Ft � 8" MS New Tubewell Drilling on Labour Basis',
     footage: 890,
     rate: 552,
     totalAmount: 491280,
     receivedAmount: 491280,
-    payments: [{ id: 801, amount: 491280, mode: 'RTGS', refNo: 'GTC/001', bankName: 'IDFC FIRST', date: '2026-06-25' }],
+    payments: [{ id: 801, amount: 491280, mode: 'Settled / Paid', refNo: 'GTC/001', bankName: 'IDFC FIRST', date: '2026-06-25' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -447,12 +448,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '880 Ft • 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '880 Ft � 8" MS New Tubewell Drilling on Labour Basis',
     footage: 880,
     rate: 482,
     totalAmount: 424160,
     receivedAmount: 424160,
-    payments: [{ id: 802, amount: 424160, mode: 'RTGS', refNo: 'GTC/002', bankName: 'IDFC FIRST', date: '2026-08-01' }],
+    payments: [{ id: 802, amount: 424160, mode: 'Settled / Paid', refNo: 'GTC/002', bankName: 'IDFC FIRST', date: '2026-08-01' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -550,7 +551,7 @@ export default function App() {
     if (guardInput === savedPin) {
       if (pinGuard.onVerified) pinGuard.onVerified();
     } else {
-      setGuardError('Invalid Master PIN. Enter Pratham Patel Master PIN to unlock.');
+      setGuardError('???? Master PIN! ???? Pratham Patel ?? ? ?????? ?????? ????? ??.');
       setGuardInput('');
     }
   };
@@ -800,7 +801,6 @@ export default function App() {
   );
 }
 
-
   const corp = authenticatedCorp;
   const currentComp = (Array.isArray(COMPANIES) ? COMPANIES : []).find((c) => c.code === corp) || COMPANIES[0];
   const currentBank = bankProfiles[corp] || DEFAULT_BANK_DETAILS[corp];
@@ -905,15 +905,7 @@ export default function App() {
     Number(d.labourCost || 0) +
     getLinkedExpenseTotal(d.id);
 
-  const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));/* dt-voucher-ledger-helper */
-const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC', date = '' }) => ({
-  id: Date.now(),
-  amount: Number(amount || 0),
-  mode: String(mode || 'RTGS').toUpperCase(),
-  refNo: String(refNo || '').trim() || 'SELF-REF',
-  bankName: String(bankName || 'HDFC').trim(),
-  date: date || new Date().toISOString().slice(0, 10),
-});
+  const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));
   const getDocSettled = (d) => Number(d.totalAmount || 0) > 0 && getDocDue(d) <= 0;
   const getDocStageLabel = (d) => {
     if (getDocSettled(d)) return 'SETTLED IN FULL';
@@ -1367,7 +1359,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
   };
 
   const shareChallanWhatsApp = (ch) => {
-    const msg = `*MATERIAL DELIVERY CHALLAN • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
+    const msg = `*MATERIAL DELIVERY CHALLAN � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1447,26 +1439,26 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
   const handleAdminPinChange = (e) => {
     e.preventDefault();
     if (pinChangeForm.oldPin !== savedPin) {
-      setPinChangeMsg('Current PIN  !');
+      setPinChangeMsg('Current PIN ???? ??!');
       return;
     }
     if (!/^\d{4}$/.test(pinChangeForm.newPin)) {
-      setPinChangeMsg(' PIN 4   .');
+      setPinChangeMsg('??? PIN 4 ??????? ???? ????.');
       return;
     }
     if (pinChangeForm.newPin !== pinChangeForm.confirmPin) {
-      setPinChangeMsg('  PIN  .');
+      setPinChangeMsg('???? ??? PIN ???? ???.');
       return;
     }
     handleUpdateMasterPin(pinChangeForm.newPin);
     setPinChangeForm({ oldPin: '', newPin: '', confirmPin: '' });
-    setPinChangeMsg('Master PIN     Cloud    !');
+    setPinChangeMsg('Master PIN ??????????? ????? ??? ??? Cloud ??? ??? ?? ???!');
   };
 
   const sendWhatsAppReminder = (docItem) => {
     const due = getDocDue(docItem);
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*Payment Reminder • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ₹${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ₹${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ₹${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
+    const msg = `*Payment Reminder � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ?${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ?${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ?${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1541,7 +1533,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
     const gstText = studioApplyGst ? `%0AGSTIN: ${currentComp.gst} (18% GST Incl.)` : '';
     const bankText = `%0A*Bank:* ${currentBank.bankName} | A/c: ${currentBank.accountNo} | IFSC: ${currentBank.ifsc}`;
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*${(currentComp?.name || "Narnarayan Tubewell Company")}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ₹${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ₹${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ₹${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
+    const msg = `*${(currentComp?.name || "Narnarayan Tubewell Company")}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ?${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ?${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ?${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1599,7 +1591,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                   {stageBadgeText}
                 </span>
                 <span className="text-[11px] font-mono-num text-zinc-400">
-                  {docItem.refNo} • {docItem.chopdaPage || 'Page 01'}
+                  {docItem.refNo} � {docItem.chopdaPage || 'Page 01'}
                 </span>
               </div>
 
@@ -1645,19 +1637,19 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Gross Bill</span>
                   <span className="font-mono-num font-bold">
-                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
+                    ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Site Cost</span>
                   <span className="font-mono-num font-bold text-zinc-400">
-                    ₹{siteCost.toLocaleString('en-IN')}
+                    ?{siteCost.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Net Profit</span>
                   <span className="font-mono-num font-bold text-emerald-500">
-                    ₹{siteProfit.toLocaleString('en-IN')}
+                    ?{siteProfit.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -1665,10 +1657,10 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
                 <div>
                   <p className="text-sm font-extrabold font-mono-num">
-                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
+                    ?{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </p>
                   <p className={`text-[11px] font-bold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isPaid ? 'Due: ₹0' : `Due: ₹${due.toLocaleString('en-IN')}`}
+                    {isPaid ? 'Due: ?0' : `Due: ?${due.toLocaleString('en-IN')}`}
                   </p>
                 </div>
 
@@ -1865,12 +1857,12 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             </p>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Billed</span>
-              <span className="font-mono-num font-bold">₹{groupTotalBilled.toLocaleString('en-IN')}</span>
+              <span className="font-mono-num font-bold">?{groupTotalBilled.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
               <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                ₹{groupTotalDue.toLocaleString('en-IN')}
+                ?{groupTotalDue.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
@@ -1942,7 +1934,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               >
                 {COMPANIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} • {c.name}
+                    {c.code} � {c.name}
                   </option>
                 ))}
               </select>
@@ -2011,44 +2003,19 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1">
-                    ₹{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
+                    ?{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
-                  <div className="mt-3 pt-2.5 border-t border-zinc-500/15 space-y-1.5 text-[11px]">
-                    {['Pipe', 'Motor', 'Gravel'].map((cat) => {
-                      const rows = (store.purchases || []).filter((p) => p.corp === corp && String(p.category || p.type || '').toLowerCase().includes(cat.toLowerCase()));
-                      const sum = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
-                      return (
-                        <div key={cat} className="flex items-center justify-between text-zinc-500">
-                          <span>{cat} ({rows.length})</span>
-                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SITE &amp; RIG EXPENSES</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-amber-500">
-                    ₹{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
+                    ?{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
                   </p>
-                  <div className="mt-3 pt-2.5 border-t border-zinc-500/15 space-y-1.5 text-[11px]">
-                    {['Pipes & Material', 'Diesel & Rig', 'Labour'].map((cat) => {
-                      const rows = corpExpenses.filter((e) => String(e.category || '').toLowerCase().includes(cat.split(' ')[0].toLowerCase()));
-                      const sum = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
-                      return (
-                        <div key={cat} className="flex items-center justify-between text-zinc-500">
-                          <span>{cat.split(' ')[0]} ({rows.length})</span>
-                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
-                  <DtChartErrorBoundary><DtOverviewCharts billed={corpInvoices.reduce((s,d)=>s+Number(d.totalAmount || 0),0)} collected={corpInvoices.reduce((s,d)=>s+getDocPaid(d),0)} expenses={corpExpenses.reduce((s,e)=>s+Number(e.amount||0),0)+(store.purchases||[]).filter(p=>p.corp===corp).reduce((s,p)=>s+Number(p.amount||0),0)} footage={corpInvoices.reduce((s,d)=>s+Number(d.footage||0),0)} groupTotal={store.docs.filter((d)=>d.type==='Invoice').reduce((s,d)=>s+Number(d.totalAmount || 0),0)}  isDark={isDark} /></DtChartErrorBoundary>
                 <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
                   <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
                   <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
-                    ₹{(
+                    ?{(
                       corpInvoices.reduce((s, d) => s + getDocPaid(d), 0) -
                       corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0) -
                       (store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0)
@@ -2096,7 +2063,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         TOTAL BILLED TURNOVER
                       </p>
                       <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5">
-                        ₹{totalBilled.toLocaleString('en-IN')}
+                        ?{totalBilled.toLocaleString('en-IN')}
                       </p>
                       <div className="w-full h-1.5 bg-zinc-500/15 rounded-full mt-2.5 overflow-hidden">
                         <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${collectionPercent}%` }} />
@@ -2108,7 +2075,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         NET POCKET PROFIT
                       </p>
                       <p className="text-xl sm:text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5">
-                        ₹{netProfit.toLocaleString('en-IN')}
+                        ?{netProfit.toLocaleString('en-IN')}
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5 flex items-center gap-1">
                         <TrendingUp className="w-3 h-3 text-emerald-500" />
@@ -2121,7 +2088,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         MARKET RECOVERY DUE
                       </p>
                       <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5 ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                        ₹{totalDue.toLocaleString('en-IN')}
+                        ?{totalDue.toLocaleString('en-IN')}
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
                         {pendingAccountsCount === 0 ? 'All Accounts Settled' : `${pendingAccountsCount} Accounts Pending`}
@@ -2137,7 +2104,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         <span className="text-xs font-semibold text-zinc-400">FT</span>
                       </p>
                       <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        Collected: ₹{totalReceived.toLocaleString('en-IN')}
+                        Collected: ?{totalReceived.toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
@@ -2148,13 +2115,13 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                     </span>
                     <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
                       <span>
-                        Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
+                        Billed: <strong>?{todayBilled.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-emerald-500">
-                        Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
+                        Collected: <strong>+?{todayCollected.toLocaleString('en-IN')}</strong>
                       </span>
                       <span className="text-rose-500">
-                        Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
+                        Site Expense: <strong>-?{todayExpense.toLocaleString('en-IN')}</strong>
                       </span>
                     </div>
                   </div>
@@ -2163,7 +2130,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display font-bold text-sm">Pending Collections ( )</h3>
+                      <h3 className="font-display font-bold text-sm">Pending Collections (?????? ????)</h3>
                       <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
                         Open All Bills ({corpInvoices.length}) &rarr;
                       </button>
@@ -2171,7 +2138,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
 
                     <div className={`rounded-2xl p-4 space-y-3 ${ui.innerBoxBg}`}>
                       {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
-                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full • No pending dues.</p>
+                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full � No pending dues.</p>
                       ) : (
                         corpDocs
                           .filter((d) => getDocDue(d) > 0)
@@ -2180,7 +2147,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                               <span className="font-semibold truncate">{d.partyName}</span>
                               <div className="flex items-center space-x-2 shrink-0">
                                 <span className="font-mono-num font-bold text-rose-500">
-                                  ₹{getDocDue(d).toLocaleString('en-IN')}
+                                  ?{getDocDue(d).toLocaleString('en-IN')}
                                 </span>
                                 <button
                                   onClick={() => handleQuickMarkPaidWithPin(d)}
@@ -2251,7 +2218,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Official Bills • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <h2 className="font-display font-bold text-lg">Official Bills � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2280,7 +2247,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
                     <p className="text-xs text-zinc-400">Send rate proposals &amp; convert approved quotes into official bills</p>
                   </div>
                   <button
@@ -2323,11 +2290,11 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         </div>
 
                         <p className="text-xs text-zinc-400">
-                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> • Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
+                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> � Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
                         </p>
 
                         <div className={`p-3 rounded-xl text-xs ${ui.innerBoxBg}`}>
-                          <p><strong>Type:</strong> {lead.projectType} • <strong>Pipe:</strong> {lead.pipeType}</p>
+                          <p><strong>Type:</strong> {lead.projectType} � <strong>Pipe:</strong> {lead.pipeType}</p>
                           {lead.notes && <p className="font-medium mt-1">{lead.notes}</p>}
                         </div>
 
@@ -2371,7 +2338,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             {activeNav === 'parties' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-lg">Party-Wise 360• Account Ledger ( )</h3>
+                  <h3 className="font-display font-bold text-lg">Party-Wise 360� Account Ledger (?????? ???????)</h3>
                   <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
                 </div>
 
@@ -2382,7 +2349,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         <div>
                           <h4 className="font-display font-bold text-base uppercase">{p.partyName}</h4>
                           <p className="text-xs text-zinc-400 mt-0.5">
-                            Sites: {Array.from(p.sites).join(' • ')} ({p.docCount} Bills • {p.totalFootage} FT)
+                            Sites: {Array.from(p.sites).join(' � ')} ({p.docCount} Bills � {p.totalFootage} FT)
                           </p>
                         </div>
                         {p.totalDue > 0 ? (
@@ -2403,16 +2370,16 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                       <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Billed</span>
-                          <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm">?{p.totalBilled.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Total Paid</span>
-                          <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
+                          <span className="font-mono-num font-bold text-sm text-emerald-500">?{p.totalPaid.toLocaleString('en-IN')}</span>
                         </div>
                         <div>
                           <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
                           <span className={`font-mono-num font-bold text-sm ${p.totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                            ₹{p.totalDue.toLocaleString('en-IN')}
+                            ?{p.totalDue.toLocaleString('en-IN')}
                           </span>
                         </div>
                       </div>
@@ -2426,7 +2393,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger ( )</h3>
+                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger (?????? ???????)</h3>
                     <p className="text-xs text-zinc-400">Track supplier bills &amp; pending vendor payments</p>
                   </div>
                   <button
@@ -2448,7 +2415,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <h4 className="font-bold text-sm uppercase">{v.vendorName}</h4>
-                              <p className="text-zinc-400">{v.itemDesc} • <span className="font-mono-num">{v.date}</span></p>
+                              <p className="text-zinc-400">{v.itemDesc} � <span className="font-mono-num">{v.date}</span></p>
                             </div>
                             <div className="flex items-center gap-2">
                               {vDue > 0 && (
@@ -2483,16 +2450,16 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-500/15 font-mono-num">
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Purchase Bill</span>
-                              <strong>₹{Number(v.billAmount).toLocaleString('en-IN')}</strong>
+                              <strong>?{Number(v.billAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Paid</span>
-                              <strong className="text-emerald-500">₹{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
+                              <strong className="text-emerald-500">?{Number(v.paidAmount).toLocaleString('en-IN')}</strong>
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Payable Due</span>
                               <strong className={vDue > 0 ? 'text-rose-500' : 'text-emerald-500'}>
-                                ₹{vDue.toLocaleString('en-IN')}
+                                ?{vDue.toLocaleString('en-IN')}
                               </strong>
                             </div>
                           </div>
@@ -2508,7 +2475,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
               <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Material Purchases • Pipe, Motor &amp; Gravel</h3>
+                    <h3 className="font-display font-bold text-lg">Material Purchases � Pipe, Motor &amp; Gravel</h3>
                     <p className="text-xs text-zinc-400">
                       Track purchased pipes, submersible motors, gravel, and site items ({(currentComp?.name || "Narnarayan Tubewell Company")})
                     </p>
@@ -2547,7 +2514,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                           {cat.toUpperCase()} PURCHASES
                         </span>
                         <p className="font-mono-num text-lg font-extrabold mt-1">
-                          ₹{catTotal.toLocaleString('en-IN')}
+                          ?{catTotal.toLocaleString('en-IN')}
                         </p>
                       </div>
                     );
@@ -2570,13 +2537,13 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                               <h4 className="font-bold text-sm">{pur.itemName}</h4>
                             </div>
                             <p className="text-zinc-400 text-[11px] font-mono-num mt-1">
-                              Supplier: {pur.supplierName} • {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} • {pur.date}
+                              Supplier: {pur.supplierName} � {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} � {pur.date}
                             </p>
                             {pur.notes && <p className="text-zinc-400 text-[11px] mt-0.5">{pur.notes}</p>}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span className="font-mono-num font-extrabold text-sm">
-                              ₹{Number(pur.amount || 0).toLocaleString('en-IN')}
+                              ?{Number(pur.amount || 0).toLocaleString('en-IN')}
                             </span>
                             <button
                               onClick={() =>
@@ -2729,9 +2696,9 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         {corpChallans.map((ch) => (
                           <div key={ch.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs ${ui.innerBoxBg}`}>
                             <div>
-                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> • <strong>{ch.siteName}</strong>
+                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> � <strong>{ch.siteName}</strong>
                               <p className="text-zinc-400 text-[11px] mt-0.5">
-                                {ch.itemName} • <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
+                                {ch.itemName} � <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
                               </p>
                             </div>
                             <button
@@ -2776,11 +2743,11 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                               </span>
                               <p className="font-bold">{item.title}</p>
                             </div>
-                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} • {item.date}</p>
+                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} � {item.date}</p>
                           </div>
                           <div className="flex items-center space-x-2">
                             <span className="font-mono-num font-bold text-rose-500">
-                              ₹{Number(item.amount).toLocaleString('en-IN')}
+                              ?{Number(item.amount).toLocaleString('en-IN')}
                             </span>
                             <button onClick={() => handleEditExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400">
                               <Edit3 className="w-3.5 h-3.5" />
@@ -2799,9 +2766,8 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
           </main>
         </div>
 
-                <ErpWorkspaceTabs payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
-          <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
+          <span className="font-mono-num">DRILLTRACK � {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
         </footer>
       </div>
@@ -2910,7 +2876,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} • Contact: {currentBank.phone}</p>
+                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} � Contact: {currentBank.phone}</p>
                       {Boolean(currentComp?.hasGst) && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
                           GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
@@ -2922,7 +2888,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                       <span className="inline-block px-3 py-1 rounded bg-zinc-900 text-white text-xs font-black uppercase tracking-widest">
                         {studioApplyGst && studioDoc.type === 'Invoice' ? 'TAX INVOICE' : studioDoc.type.toUpperCase()}
                       </span>
-                      <p className="text-xs font-bold text-zinc-700 dark:text-zinc-200 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
+                      <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
                       <p className="text-xs text-zinc-500">Dated: {studioDoc.date}</p>
                       {studioDoc.poNo && <p className="text-xs font-mono text-zinc-600">P.O. No: {studioDoc.poNo}</p>}
                     </div>
@@ -2982,7 +2948,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                   </table>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700 dark:text-zinc-200">
+                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700">
                       <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-300 flex items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <p className="font-extrabold text-xs text-zinc-900 uppercase">Bank Details:</p>
@@ -3002,7 +2968,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                               alt={`${currentComp.shortName} UPI QR`}
                               className="w-24 h-24 object-contain mx-auto"
                             />
-                            <span className="text-[9px] font-extrabold text-zinc-700 dark:text-zinc-200 block mt-1">SCAN TO PAY</span>
+                            <span className="text-[9px] font-extrabold text-zinc-700 block mt-1">SCAN TO PAY</span>
                           </div>
                         )}
                       </div>
@@ -3013,8 +2979,8 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                             Received Payment Receipts:
                           </p>
                           {studioDoc.payments.map((p) => (
-                            <p key={p.id} className="text-[10px] text-zinc-700 dark:text-zinc-200 font-mono">
-                              • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                            <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
+                              � {p.date}: ?{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
                         </div>
@@ -3024,31 +2990,31 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                     <div className="sm:col-span-5 bg-zinc-50 p-4 rounded-lg border border-zinc-200 space-y-2 text-xs">
                       <div className="flex justify-between">
                         <span className="text-zinc-500">Taxable Value</span>
-                        <span className="font-mono font-bold">₹{studioSubTotal.toLocaleString('en-IN')}</span>
+                        <span className="font-mono font-bold">? {studioSubTotal.toLocaleString('en-IN')}</span>
                       </div>
                       {studioApplyGst && (
                         <>
                           <div className="flex justify-between text-zinc-600">
                             <span>CGST (9%)</span>
-                            <span className="font-mono">₹{studioCgst.toLocaleString('en-IN')}</span>
+                            <span className="font-mono">? {studioCgst.toLocaleString('en-IN')}</span>
                           </div>
                           <div className="flex justify-between text-zinc-600">
                             <span>SGST (9%)</span>
-                            <span className="font-mono">₹{studioSgst.toLocaleString('en-IN')}</span>
+                            <span className="font-mono">? {studioSgst.toLocaleString('en-IN')}</span>
                           </div>
                         </>
                       )}
                       <div className="flex justify-between pt-2 border-t border-zinc-300 text-sm font-black text-zinc-900">
                         <span>Grand Total</span>
-                        <span className="font-mono">₹{studioGrandTotal.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">? {studioGrandTotal.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-emerald-700 font-bold">
                         <span>Paid</span>
-                        <span className="font-mono">₹{studioReceived.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">? {studioReceived.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-emerald-700 font-extrabold pt-1 border-t border-zinc-200">
                         <span>Balance Due</span>
-                        <span className="font-mono">₹{studioDue.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">? {studioDue.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
                   </div>
@@ -3114,22 +3080,22 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                     </thead>
                     <tbody className="divide-y divide-zinc-200 font-mono">
                       <tr>
-                        <td className="p-2.5 font-bold">000 • {Math.round(studioDepth * 0.25)} FT</td>
+                        <td className="p-2.5 font-bold">000 � {Math.round(studioDepth * 0.25)} FT</td>
                         <td className="p-2.5 font-sans">Top Alluvial Soil &amp; Yellow Clay</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing + Sanitary Seal</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} • {studioCasingDepth} FT</td>
+                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} � {studioCasingDepth} FT</td>
                         <td className="p-2.5 font-sans">Medium Sand &amp; Silty Clay Layers</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing ({studioDoc.scope})</td>
                       </tr>
                       <tr className="bg-zinc-100">
-                        <td className="p-2.5 font-bold">{studioCasingDepth} • {studioStrainerEnd} FT</td>
+                        <td className="p-2.5 font-bold">{studioCasingDepth} � {studioStrainerEnd} FT</td>
                         <td className="p-2.5 font-sans font-bold">Coarse Sand &amp; Water-Bearing Gravel Aquifer</td>
                         <td className="p-2.5 font-sans font-bold">Precision Slotted Strainer + Pea Gravel Pack</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{studioStrainerEnd} • {studioDepth} FT</td>
+                        <td className="p-2.5 font-bold">{studioStrainerEnd} � {studioDepth} FT</td>
                         <td className="p-2.5 font-sans">Compact Clay / Hard Bottom Strata</td>
                         <td className="p-2.5 font-sans">Bail Plug / Sump Pipe &amp; Air Compressor Developed</td>
                       </tr>
@@ -3167,7 +3133,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'EditDoc'
-                  ? `Edit ${form.docType} • ${form.partyName || 'Entry'}`
+                  ? `Edit ${form.docType} � ${form.partyName || 'Entry'}`
                   : modal === 'Quotation'
                   ? `New Quotation (${(currentComp?.name || "Narnarayan Tubewell Company")})`
                   : `New Official Bill (${(currentComp?.name || "Narnarayan Tubewell Company")})`}
@@ -3221,60 +3187,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
 
               <div className={`space-y-2 p-3.5 rounded-2xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
-                  <div className="space-y-1.5">
                   <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">BOQ Items (Manual Qty &amp; Rate)</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      {
-                        label: '8" Cement Fiber Format',
-                        withGst: false,
-                        rows: [
-                          { id: 'c1', desc: '8" cement fiber ISI pipe, accessories, galvanize joint, heavy clamp, sankus upper plate, drilling labour', qty: '', rate: '', unit: 'Feet' },
-                          { id: 'c2', desc: 'Clay ball', qty: '', rate: '', unit: 'Job' },
-                          { id: 'c3', desc: 'Airline with compressor, bore cleaning job', qty: '', rate: '', unit: 'Job' },
-                          { id: 'c4', desc: 'Kapchi packing, clay ball, clay packing labour', qty: '', rate: '', unit: 'Job' },
-                          { id: 'c5', desc: 'Mud lifting (approximate)', qty: '', rate: '', unit: 'Tanker' },
-                          { id: 'c6', desc: 'Kapchi 20mm', qty: '', rate: '', unit: 'Ton' },
-                          { id: 'c7', desc: 'Gravel', qty: '', rate: '', unit: 'Ton' },
-                          { id: 'c8', desc: 'Recharge screen set 8/16" 1mtr length in LCG', qty: '', rate: '', unit: 'Set' },
-                        ],
-                      },
-                      {
-                        label: 'MS Pipe (Part A + B) Format',
-                        withGst: true,
-                        rows: [
-                          { id: 'm1', desc: '[Part A Labour] Drilling & reaming by direct rotary method', qty: '', rate: '', unit: 'Feet' },
-                          { id: 'm2', desc: '[Part A Labour] Pipe lowering & welding charges', qty: '', rate: '', unit: 'Job' },
-                          { id: 'm3', desc: '[Part A Labour] Gravel, clay & clay ball packing charge', qty: '', rate: '', unit: 'Job' },
-                          { id: 'm4', desc: '[Part A Labour] Air compressor testing charge', qty: '', rate: '', unit: 'Hrs' },
-                          { id: 'm5', desc: '[Part A Labour] Lowering & lifting (Topline Ghodi)', qty: '', rate: '', unit: 'Job' },
-                          { id: 'm6', desc: '[Part A Labour] Mud pit (JCB work)', qty: '', rate: '', unit: 'Job' },
-                          { id: 'm7', desc: '[Part A Labour] Mud lifting', qty: '', rate: '', unit: 'Tanker' },
-                          { id: 'm8', desc: '[Part A Labour] Water tanker', qty: '', rate: '', unit: 'Tanker' },
-                          { id: 'm9', desc: '[Part B Material] Casing M.S Pipe Jindal Heavy', qty: '', rate: '', unit: 'Feet' },
-                          { id: 'm10', desc: '[Part B Material] Bail plug, clamp, stiffeners & topseal', qty: '', rate: '', unit: 'Set' },
-                          { id: 'm11', desc: '[Part B Material] Gravels', qty: '', rate: '', unit: 'Ton' },
-                          { id: 'm12', desc: '[Part B Material] Clay ball (one short truck)', qty: '', rate: '', unit: 'Trip' },
-                        ],
-                      },
-                    ].map((tpl) => (
-                      <button
-                        key={tpl.label}
-                        type="button"
-                        onClick={() => {
-                          setBoqItems(tpl.rows);
-                          setForm((prev) => ({
-                            ...prev,
-                            withGst: Boolean(currentComp?.hasGst) ? tpl.withGst : false,
-                          }));
-                        }}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10"
-                      >
-                        {tpl.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
                   <button type="button" onClick={addBoqRow} className="text-[11px] font-bold flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
@@ -3301,63 +3214,22 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                     <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
-                    Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
+                    Total: ?{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextRev = (Number(form.revision || 0) + 1);
-                      setForm((prev) => ({
-                        ...prev,
-                        type: 'Invoice',
-                        revision: nextRev,
-                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
-                      }));
-                    }}
-                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
-                  >
-                    Convert to Bill
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextRev = (Number(form.revision || 0) + 1);
-                      setForm((prev) => ({
-                        ...prev,
-                        type: 'Invoice',
-                        revision: nextRev,
-                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
-                      }));
-                    }}
-                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
-                  >
-                    Convert to Bill
-                  </button>
                 </div>
               </div>
 
-              {/* dt-part-ab-summary */}
-                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
-                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
-                    <span>Total - A (Labour)</span>
-                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
-                    <span>Total - B (Material)</span>
-                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost (₹)</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost ?</label>
                   <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent (₹)</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent ?</label>
                   <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid (₹)</label>
+                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid ?</label>
                   <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
               </div>
@@ -3376,17 +3248,17 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'DeliveryChallan' && 'Issue Material Delivery Challan'}
-                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} • Bank & UPI`}
+                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} � Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
                 {modal === 'EditRig' && 'Update Rig Deployment'}
                 {modal === 'EditStock' && 'Update Yard Stock'}
                 {modal === 'AddVendor' && 'Add Supplier Purchase Bill'}
-                {modal === 'PayVendor' && `Pay Supplier • ${selectedVendor?.vendorName}`}
+                {modal === 'PayVendor' && `Pay Supplier � ${selectedVendor?.vendorName}`}
                 {modal === 'PinSettings' && 'Master PIN Security Settings'}
                 {modal === 'Reports' && (Boolean(currentComp?.hasGst) ? `CA Summary (${currentComp.gst})` : `Summary (${(currentComp?.name || "Narnarayan Tubewell Company")})`)}
                 {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
                 {modal === 'Payment' && 'Record Partial Payment'}
-                {modal === 'Ledger' && `Payment Ledger • ${selectedDoc?.partyName}`}
+                {modal === 'Ledger' && `Payment Ledger � ${selectedDoc?.partyName}`}
               </h3>
               <button onClick={() => setModal(null)} className="text-zinc-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
@@ -3395,7 +3267,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
 
             {modal === 'DeliveryChallan' && (
               <form onSubmit={handleCreateChallan} className="space-y-3">
-                <p className="text-zinc-400">     ?     .</p>
+                <p className="text-zinc-400">??????????? ???? ?? ??? ?????? ? ?????????? ???????? ????? ?? ???.</p>
                 <input required placeholder="Destination Site / Party Name *" value={challanForm.siteName} onChange={(e) => setChallanForm({ ...challanForm, siteName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
                 <div>
                   <label className="text-[10px] text-zinc-400 block mb-1">Select Material from Yard Stock</label>
@@ -3456,17 +3328,6 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                   onChange={(e) => setPurchaseForm({ ...purchaseForm, supplierName: e.target.value })}
                   className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`}
                 />
-                {/* dt-part-ab-summary */}
-                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
-                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
-                    <span>Total - A (Labour)</span>
-                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
-                    <span>Total - B (Material)</span>
-                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="text-[10px] text-zinc-400 block mb-1">Qty</label>
@@ -3604,7 +3465,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
 
             {modal === 'PinSettings' && (
               <form onSubmit={handleAdminPinChange} className="space-y-3">
-                <p className="text-zinc-400"> PIN   ?  Firebase Cloud    .</p>
+                <p className="text-zinc-400">??? PIN ??? ???? ? ?? Firebase Cloud ??? ??? ?? ???.</p>
                 <input type="password" maxLength={4} required placeholder="Current 4-Digit PIN" value={pinChangeForm.oldPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, oldPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="New 4-Digit PIN" value={pinChangeForm.newPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, newPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="Confirm New 4-Digit PIN" value={pinChangeForm.confirmPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, confirmPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
@@ -3658,8 +3519,8 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             {modal === 'Ledger' && selectedDoc && (
               <div className="space-y-3">
                 <div className={`p-3 rounded-xl flex justify-between font-mono-num ${ui.innerBoxBg}`}>
-                  <span>Total: <strong>₹{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
-                  <span className="text-emerald-500">Paid: <strong>₹{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
+                  <span>Total: <strong>?{Number(selectedDoc.totalAmount).toLocaleString('en-IN')}</strong></span>
+                  <span className="text-emerald-500">Paid: <strong>?{Number(selectedDoc.receivedAmount || 0).toLocaleString('en-IN')}</strong></span>
                 </div>
 
                 {!Array.isArray(selectedDoc.payments) || selectedDoc.payments.length === 0 ? (
@@ -3671,14 +3532,14 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-emerald-500 font-mono-num">
-                              + ₹{Number(p.amount).toLocaleString('en-IN')}
+                              + ?{Number(p.amount).toLocaleString('en-IN')}
                             </span>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
                               {p.mode}
                             </span>
                           </div>
                           <p className="text-[11px] text-zinc-400 font-mono-num">
-                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
+                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} � {p.date}
                           </p>
                         </div>
                         <button
@@ -3698,7 +3559,7 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
             {modal === 'Payment' && (
               <form onSubmit={handleRecordPayment} className="space-y-3">
                 <p className="text-zinc-400">
-                  Party: <strong>{selectedDoc?.partyName}</strong> • Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">?{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -3777,10 +3638,10 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
                   <p className="font-sans"><strong>Company:</strong> {(currentComp?.name || "Narnarayan Tubewell Company")}</p>
                   {Boolean(currentComp?.hasGst) && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
-                  <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
-                  <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
-                  <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
-                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
+                  <p><strong>Total Billed:</strong> ?{totalBilled.toLocaleString('en-IN')}</p>
+                  <p><strong>Total Received:</strong> ?{totalReceived.toLocaleString('en-IN')}</p>
+                  <p><strong>Outstanding Due:</strong> ?{totalDue.toLocaleString('en-IN')}</p>
+                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ?{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
                 {Boolean(currentComp?.hasGst) && (
                   <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
@@ -3839,7 +3700,6 @@ const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC
           </div>
         </div>
       )}
-      <AiAssistantFab corp={corp} isDark={isDark} />
     </div>
   );
 }
