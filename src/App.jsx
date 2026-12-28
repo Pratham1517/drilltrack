@@ -2145,224 +2145,266 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-                <div className={`rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display font-bold text-sm">ERP Operations &amp; Audit Sections (24 Modules)</h3>
-                    <span className="text-[11px] font-mono-num text-zinc-400">Quick Jump</span>
+                <div className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display font-bold text-sm">ERP Operations &amp; Audit Sections (24 Modules)</h3>
+                      <p className="text-[11px] text-zinc-400">Interactive Charts, Audit Reports &amp; Live Forms for {corp}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {[
+                        { id: 'ALL', label: 'All (24)' },
+                        { id: 'CHARTS', label: 'Charts' },
+                        { id: 'REPORTS', label: 'Reports' },
+                        { id: 'FORMS', label: 'Forms' },
+                      ].map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setModuleViewMode(m.id)}
+                          className={`px-3 py-1 rounded-lg font-bold transition ${
+                            moduleViewMode === m.id
+                              ? 'bg-[#121214] text-[#F5DC8B]'
+                              : `${ui.innerBoxBg} text-zinc-400 hover:text-zinc-100`
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                  {moduleViewMode === 'CHARTS' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className={`p-4 rounded-xl border border-zinc-500/15 space-y-3 ${ui.innerBoxBg}`}>
+                        <p className="text-xs font-bold">Division Financial Chart ({corp})</p>
+                        {[
+                          { k: 'Billed', v: totalBilled, c: 'bg-indigo-500' },
+                          { k: 'Collected', v: totalReceived, c: 'bg-emerald-500' },
+                          { k: 'Expenses', v: totalExpensesAll, c: 'bg-amber-500' },
+                          { k: 'Due', v: totalDue, c: 'bg-rose-500' },
+                        ].map((row) => {
+                          const maxV = Math.max(1, totalBilled, totalExpensesAll, totalDue);
+                          const pct = Math.min(100, Math.round((row.v / maxV) * 100));
+                          return (
+                            <div key={row.k} className="space-y-1 text-xs">
+                              <div className="flex justify-between font-mono-num">
+                                <span>{row.k}</span>
+                                <span>₹{Number(row.v || 0).toLocaleString('en-IN')}</span>
+                              </div>
+                              <div className="h-2 rounded-full bg-zinc-500/15 overflow-hidden">
+                                <div className={`h-full ${row.c}`} style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className={`p-4 rounded-xl border border-zinc-500/15 space-y-3 ${ui.innerBoxBg}`}>
+                        <p className="text-xs font-bold">Group Coverage &amp; Rig Load</p>
+                        <div className="grid grid-cols-2 gap-2.5 text-xs font-mono-num">
+                          <div className="p-3 rounded-lg bg-black/10">
+                            <p className="text-[10px] text-zinc-400">Group Billed</p>
+                            <p className="text-base font-extrabold mt-0.5">₹{groupTotalBilled.toLocaleString('en-IN')}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-black/10">
+                            <p className="text-[10px] text-zinc-400">Group Due</p>
+                            <p className="text-base font-extrabold text-rose-500 mt-0.5">₹{groupTotalDue.toLocaleString('en-IN')}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-black/10">
+                            <p className="text-[10px] text-zinc-400">Drilled Footage</p>
+                            <p className="text-base font-extrabold mt-0.5">{totalFootage.toLocaleString('en-IN')} FT</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-black/10">
+                            <p className="text-[10px] text-zinc-400">Active Rigs</p>
+                            <p className="text-base font-extrabold text-emerald-500 mt-0.5">{typeof rigsList !== 'undefined' && Array.isArray(rigsList) ? rigsList.length : 0}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {moduleViewMode === 'REPORTS' && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-zinc-400">Audit Snapshot • {corp} • Signatory: Pratham Patel</span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const rows = [
+                                ['Section', 'Module', 'Metric'],
+                                ['01', 'Group Turnover Rollup', `INR ${groupTotalBilled}`],
+                                ['02', 'Active Division Bills', `${corpInvoices.length}`],
+                                ['05', 'Party Ledger Due', `INR ${totalDue}`],
+                                ['11', 'Daily Expenses', `INR ${totalExpensesAll}`],
+                                ['13', 'Footage Productivity', `${totalFootage} FT`],
+                              ];
+                              const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `drilltrack-${corp.toLowerCase()}-audit.csv`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                          >
+                            Export CSV
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => window.print()}
+                            className="px-3 py-1.5 rounded-lg bg-[#121214] text-[#F5DC8B] text-xs font-bold"
+                          >
+                            Print Report
+                          </button>
+                        </div>
+                      </div>
+                      <div className="overflow-x-auto rounded-xl border border-zinc-500/15">
+                        <table className="w-full text-xs text-left">
+                          <thead className={ui.innerBoxBg}>
+                            <tr>
+                              <th className="p-2.5">Code</th>
+                              <th className="p-2.5">Audit Section</th>
+                              <th className="p-2.5">Value</th>
+                              <th className="p-2.5">Target Tab</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {[
+                              { code: '01', name: 'Group Turnover Rollup', val: `₹${groupTotalBilled.toLocaleString('en-IN')}`, nav: 'overview' },
+                              { code: '02', name: 'Active Division Bills', val: `${corpInvoices.length} Bills`, nav: 'bills' },
+                              { code: '03', name: 'Quotations & BOQ', val: `${corpQuotes.length} Quotes`, nav: 'quotations' },
+                              { code: '05', name: 'Party Ledger & Dues', val: `₹${totalDue.toLocaleString('en-IN')}`, nav: 'parties' },
+                              { code: '11', name: 'Daily Expense Controls', val: `₹${totalExpensesAll.toLocaleString('en-IN')}`, nav: 'overview' },
+                              { code: '13', name: 'Footage Productivity', val: `${totalFootage.toLocaleString('en-IN')} FT`, nav: 'rigs' },
+                            ].map((r) => (
+                              <tr key={r.code} className="border-t border-zinc-500/15">
+                                <td className="p-2.5 font-mono-num font-bold text-amber-500">SEC {r.code}</td>
+                                <td className="p-2.5">{r.name}</td>
+                                <td className="p-2.5 font-mono-num font-semibold">{r.val}</td>
+                                <td className="p-2.5">
+                                  <button type="button" onClick={() => setActiveNav(r.nav)} className="text-amber-500 font-bold hover:underline">
+                                    Open →
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                  {moduleViewMode === 'FORMS' && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const amt = Number(quickAuditForm.amount || 0);
+                        if (!quickAuditForm.note.trim() && amt <= 0) return;
+                        if (typeof setExpenses === 'function' && amt > 0) {
+                          setExpenses((prev) => [
+                            ...(Array.isArray(prev) ? prev : []),
+                            {
+                              id: Date.now(),
+                              corp,
+                              category: quickAuditForm.category || 'Site / Flushing',
+                              note: quickAuditForm.note.trim() || 'Quick Audit Entry',
+                              amount: amt,
+                              date: todayIso,
+                            },
+                          ]);
+                        }
+                        setQuickAuditForm({ category: 'Flushing / Compressor', note: '', amount: '' });
+                        setQuickAuditSaved(true);
+                      }}
+                      className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
+                    >
+                      <select
+                        value={quickAuditForm.category}
+                        onChange={(e) => {
+                          setQuickAuditSaved(false);
+                          setQuickAuditForm((p) => ({ ...p, category: e.target.value }));
+                        }}
+                        className={`p-2.5 rounded-xl border border-zinc-500/20 ${ui.innerBoxBg}`}
+                      >
+                        <option value="Flushing / Compressor">Flushing / Compressor</option>
+                        <option value="Diesel & Rig">Diesel &amp; Rig</option>
+                        <option value="Casing & Logging">Casing &amp; Logging</option>
+                        <option value="Site Handover">Site Handover</option>
+                      </select>
+                      <input
+                        value={quickAuditForm.note}
+                        onChange={(e) => {
+                          setQuickAuditSaved(false);
+                          setQuickAuditForm((p) => ({ ...p, note: e.target.value }));
+                        }}
+                        placeholder="Site / Rig / Audit note..."
+                        className={`p-2.5 rounded-xl border border-zinc-500/20 ${ui.innerBoxBg}`}
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        value={quickAuditForm.amount}
+                        onChange={(e) => {
+                          setQuickAuditSaved(false);
+                          setQuickAuditForm((p) => ({ ...p, amount: e.target.value }));
+                        }}
+                        placeholder="Amount (₹)"
+                        className={`p-2.5 rounded-xl border border-zinc-500/20 font-mono-num ${ui.innerBoxBg}`}
+                      />
+                      <button type="submit" className="p-2.5 rounded-xl bg-amber-500 text-zinc-950 font-extrabold">
+                        Save Audit Entry
+                      </button>
+                      {quickAuditSaved && (
+                        <p className="sm:col-span-4 text-emerald-500 font-bold">
+                          Audit entry saved for {corp}.
+                        </p>
+                      )}
+                    </form>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     {[
-                      { code: '01', name: 'Group Turnover Rollup', nav: 'overview', meta: `₹${groupTotalBilled.toLocaleString('en-IN')}` },
-                      { code: '02', name: 'Active Division Bills', nav: 'bills', meta: `${corpInvoices.length} Bills` },
-                      { code: '03', name: 'Quotations & BOQ', nav: 'quotations', meta: `${corpQuotes.length} Quotes` },
-                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', meta: `${(typeof leads !== 'undefined' && Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0)} Leads` },
-                      { code: '05', name: 'Party Ledger & Dues', nav: 'parties', meta: `₹${totalDue.toLocaleString('en-IN')}` },
-                      { code: '06', name: 'Vendor Payables', nav: 'vendors', meta: `${corpVendors.length} Vendors` },
-                      { code: '07', name: 'Pipe & Material Purchases', nav: 'purchases', meta: `${corpPurchases.length} Logs` },
-                      { code: '08', name: 'Rigs, Bits & Stock', nav: 'rigs', meta: `${typeof rigsList !== 'undefined' && Array.isArray(rigsList) ? rigsList.length : 0} Rigs` },
-                      { code: '09', name: 'GST / Non-GST Compliance', nav: 'bills', meta: Boolean(currentComp?.hasGst) ? 'GST' : 'Non-GST' },
-                      { code: '10', name: 'Bank & UPI Settlement', nav: 'overview', meta: currentBank.bankName },
-                      { code: '11', name: 'Daily Expense Controls', nav: 'overview', meta: `₹${totalExpensesAll.toLocaleString('en-IN')}` },
-                      { code: '12', name: 'Cash Surplus Monitor', nav: 'overview', meta: `₹${netProfit.toLocaleString('en-IN')}` },
-                      { code: '13', name: 'Footage Productivity', nav: 'rigs', meta: `${totalFootage.toLocaleString('en-IN')} FT` },
-                      { code: '14', name: 'Compressor & Flushing Log', nav: 'rigs', meta: '1200/300 CFM' },
-                      { code: '15', name: 'Casing Inventory Audit', nav: 'purchases', meta: `${typeof stockList !== 'undefined' && Array.isArray(stockList) ? stockList.length : 0} SKUs` },
-                      { code: '16', name: 'Site Handover Checklists', nav: 'bills', meta: 'Verified' },
-                      { code: '17', name: 'Advance & Receipt Audit', nav: 'parties', meta: `₹${totalReceived.toLocaleString('en-IN')}` },
-                      { code: '18', name: 'GSTR-1 Export Desk', nav: 'bills', meta: 'CSV Ready' },
-                      { code: '19', name: 'Client Portal Sync', nav: 'overview', meta: '3-Page Flow' },
-                      { code: '20', name: 'Master PIN & Security', nav: 'overview', meta: 'Protected' },
-                      { code: '21', name: 'Cloud Backup Snapshot', nav: 'overview', meta: 'Firebase' },
-                      { code: '22', name: 'Maintenance Mode Guard', nav: 'overview', meta: (typeof maintenanceMode !== 'undefined' && maintenanceMode ? 'ON' : 'OFF') },
-                      { code: '23', name: 'Role & Supervisor Access', nav: 'overview', meta: (typeof authRole !== 'undefined' ? authRole : 'Admin') },
-                      { code: '24', name: 'Authority Sign-Off', nav: 'overview', meta: 'Pratham Patel' },
+                      { code: '01', name: 'Group Turnover Rollup', nav: 'overview', mode: 'CHARTS', meta: `₹${groupTotalBilled.toLocaleString('en-IN')}` },
+                      { code: '02', name: 'Active Division Bills', nav: 'bills', mode: 'REPORTS', meta: `${corpInvoices.length} Bills` },
+                      { code: '03', name: 'Quotations & BOQ', nav: 'quotations', mode: 'REPORTS', meta: `${corpQuotes.length} Quotes` },
+                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', mode: 'REPORTS', meta: `${typeof leads !== 'undefined' && Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0} Leads` },
+                      { code: '05', name: 'Party Ledger & Dues', nav: 'parties', mode: 'REPORTS', meta: `₹${totalDue.toLocaleString('en-IN')}` },
+                      { code: '06', name: 'Vendor Payables', nav: 'vendors', mode: 'REPORTS', meta: `${corpVendors.length} Vendors` },
+                      { code: '07', name: 'Pipe & Material Purchases', nav: 'purchases', mode: 'FORMS', meta: `${corpPurchases.length} Logs` },
+                      { code: '08', name: 'Rigs, Bits & Stock', nav: 'rigs', mode: 'CHARTS', meta: `${typeof rigsList !== 'undefined' && Array.isArray(rigsList) ? rigsList.length : 0} Rigs` },
+                      { code: '09', name: 'GST / Non-GST Compliance', nav: 'bills', mode: 'REPORTS', meta: Boolean(currentComp?.hasGst) ? 'GST' : 'Non-GST' },
+                      { code: '10', name: 'Bank & UPI Settlement', nav: 'overview', mode: 'CHARTS', meta: currentBank.bankName },
+                      { code: '11', name: 'Daily Expense Controls', nav: 'overview', mode: 'FORMS', meta: `₹${totalExpensesAll.toLocaleString('en-IN')}` },
+                      { code: '12', name: 'Cash Surplus Monitor', nav: 'overview', mode: 'CHARTS', meta: `₹${netProfit.toLocaleString('en-IN')}` },
+                      { code: '13', name: 'Footage Productivity', nav: 'rigs', mode: 'CHARTS', meta: `${totalFootage.toLocaleString('en-IN')} FT` },
+                      { code: '14', name: 'Compressor & Flushing Log', nav: 'rigs', mode: 'FORMS', meta: '1200/300 CFM' },
+                      { code: '15', name: 'Casing Inventory Audit', nav: 'purchases', mode: 'REPORTS', meta: `${typeof stockList !== 'undefined' && Array.isArray(stockList) ? stockList.length : 0} SKUs` },
+                      { code: '16', name: 'Site Handover Checklists', nav: 'bills', mode: 'FORMS', meta: 'Verified' },
+                      { code: '17', name: 'Advance & Receipt Audit', nav: 'parties', mode: 'REPORTS', meta: `₹${totalReceived.toLocaleString('en-IN')}` },
+                      { code: '18', name: 'GSTR-1 Export Desk', nav: 'bills', mode: 'REPORTS', meta: 'CSV Ready' },
+                      { code: '19', name: 'Client Portal Sync', nav: 'overview', mode: 'REPORTS', meta: '3-Page Flow' },
+                      { code: '20', name: 'Master PIN & Security', nav: 'overview', mode: 'FORMS', meta: 'Protected' },
+                      { code: '21', name: 'Cloud Backup Snapshot', nav: 'overview', mode: 'REPORTS', meta: 'Firebase' },
+                      { code: '22', name: 'Maintenance Mode Guard', nav: 'overview', mode: 'FORMS', meta: (typeof maintenanceMode !== 'undefined' && maintenanceMode ? 'ON' : 'OFF') },
+                      { code: '23', name: 'Role & Supervisor Access', nav: 'overview', mode: 'REPORTS', meta: (typeof authRole !== 'undefined' ? authRole : 'Admin') },
+                      { code: '24', name: 'Authority Sign-Off', nav: 'overview', mode: 'FORMS', meta: 'Pratham Patel' },
                     ].map((item) => (
                       <button
                         key={item.code}
                         type="button"
-                        onClick={() => setActiveNav(item.nav)}
+                        onClick={() => {
+                          setModuleViewMode(item.mode);
+                          if (item.nav !== 'overview') setActiveNav(item.nav);
+                        }}
                         className={`text-left p-3 rounded-xl border transition hover:border-amber-500/60 ${ui.innerBoxBg} border-zinc-500/15`}
                       >
                         <div className="flex items-center justify-between text-[10px] font-mono-num text-amber-500 font-bold">
-                          <span>SEC {item.code}</span>
+                          <span>SEC {item.code} • {item.mode}</span>
                           <span className="text-zinc-400">{item.meta}</span>
                         </div>
                         <p className="font-semibold mt-1">{item.name}</p>
                       </button>
                     ))}
                   </div>
-                </div>
-              </div>
-            )}{activeNav === 'bills' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="font-display font-bold text-lg">Official Bills � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
-                    <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {Boolean(currentComp?.hasGst) && (
-                      <button
-                        onClick={downloadGstr1Csv}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.innerBoxBg}`}
-                      >
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500" />
-                        <span>Download GSTR-1 Excel</span>
-                      </button>
-                    )}
-                    <button
-                      onClick={() => openCreateModal('Invoice')}
-                      className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
-                    >
-                      <Plus className="w-3.5 h-3.5" /> New Bill
-                    </button>
-                  </div>
-                </div>
-                {renderDocCardsGrid(corpInvoices, 'No official bills created for this division yet.')}
-              </div>
-            )}
-
-            {activeNav === 'quotes' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates � {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
-                    <p className="text-xs text-zinc-400">Send rate proposals &amp; convert approved quotes into official bills</p>
-                  </div>
-                  <button
-                    onClick={() => openCreateModal('Quotation')}
-                    className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
-                  >
-                    <Plus className="w-3.5 h-3.5" /> New Quotation
-                  </button>
-                </div>
-                {renderDocCardsGrid(corpQuotes, 'No quotations created for this division yet.')}
-              </div>
-            )}
-
-            {activeNav === 'leads' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-display font-bold text-lg">Client Portal &amp; AI Assistant Queries</h3>
-                    <p className="text-xs text-zinc-400">Questions &amp; survey requests submitted by clients on the public portal</p>
-                  </div>
-                  <span className="text-xs font-mono-num text-zinc-400">{allLeads.length} Queries</span>
-                </div>
-
-                {allLeads.length === 0 ? (
-                  <div className={`rounded-3xl p-8 text-center text-xs text-zinc-400 ${ui.cardBg}`}>
-                    No client inquiries or AI questions yet.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {allLeads.map((lead) => (
-                      <div key={lead.id} className={`rounded-3xl p-5 space-y-3 ${ui.cardBg}`}>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center space-x-2">
-                            <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded ${ui.softBadge}`}>
-                              {lead.status || lead.corp || 'NTC'}
-                            </span>
-                            <h4 className="font-display font-bold text-base uppercase">{lead.clientName}</h4>
-                          </div>
-                          <span className="text-[11px] font-mono-num text-zinc-400">{lead.date}</span>
-                        </div>
-
-                        <p className="text-xs text-zinc-400">
-                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> � Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
-                        </p>
-
-                        <div className={`p-3 rounded-xl text-xs ${ui.innerBoxBg}`}>
-                          <p><strong>Type:</strong> {lead.projectType} � <strong>Pipe:</strong> {lead.pipeType}</p>
-                          {lead.notes && <p className="font-medium mt-1">{lead.notes}</p>}
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                          {lead.clientPhone && lead.clientPhone !== 'Not Provided' && (
-                            <a
-                              href={`tel:${lead.clientPhone}`}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ui.innerBoxBg}`}
-                            >
-                              Call Client
-                            </a>
-                          )}
-                          <button
-                            onClick={() => openCreateModal('Quotation', lead)}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.primaryBtn}`}
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Make Quotation</span>
-                          </button>
-                          <button
-                            onClick={() =>
-                              requireMasterPin(`Delete Query: ${lead.clientName}`, () => {
-                                syncStoreToCloud({
-                                  ...store,
-                                  leads: (store.leads || []).filter((l) => l.id !== lead.id),
-                                });
-                              })
-                            }
-                            className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeNav === 'parties' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-lg">Party-Wise 360� Account Ledger (?????? ???????)</h3>
-                  <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {partySummaries.map((p, idx) => (
-                    <div key={idx} className={`rounded-3xl p-5 space-y-3 ${ui.cardBg}`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <h4 className="font-display font-bold text-base uppercase">{p.partyName}</h4>
-                          <p className="text-xs text-zinc-400 mt-0.5">
-                            Sites: {Array.from(p.sites).join(' � ')} ({p.docCount} Bills � {p.totalFootage} FT)
-                          </p>
-                        </div>
-                        {p.totalDue > 0 ? (
-                          <button
-                            onClick={() => sendWhatsAppReminder(p.latestDoc)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.softBadge}`}
-                          >
-                            <BellRing className="w-3.5 h-3.5" />
-                            <span>Send Reminder</span>
-                          </button>
-                        ) : (
-                          <span className="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">
-                            ACCOUNT SETTLED
-                          </span>
-                        )}
-                      </div>
-
-                      <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
-                        <div>
-                          <span className="text-zinc-400 block text-[10px]">Total Billed</span>
-                          <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
-                        </div>
-                        <div>
-                          <span className="text-zinc-400 block text-[10px]">Total Paid</span>
-                          <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
-                        </div>
-                        <div>
-                          <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
-                          <span className={`font-mono-num font-bold text-sm ${p.totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}> ? {p.totalDue.toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             )}
