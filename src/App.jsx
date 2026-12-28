@@ -517,7 +517,7 @@ export default function App() {
   });
 
   const [activeNav, setActiveNav] = useState('overview');
-  const [moduleViewMode, setModuleViewMode] = useState('ALL');
+  const [moduleViewMode, setModuleViewMode] = useState('CHARTS');
   const [quickAuditForm, setQuickAuditForm] = useState({ category: 'Flushing / Compressor', note: '', amount: '' });
   const [quickAuditSaved, setQuickAuditSaved] = useState(false);
   const [search, setSearch] = useState('');
@@ -2156,7 +2156,6 @@ export default function App() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       {[
-                        { id: 'ALL', label: 'All (24)' },
                         { id: 'CHARTS', label: 'Charts' },
                         { id: 'REPORTS', label: 'Reports' },
                         { id: 'FORMS', label: 'Forms' },
@@ -2364,50 +2363,7 @@ export default function App() {
                       )}
                     </form>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    {[
-                      { code: '01', name: 'Group Turnover Rollup', nav: 'overview', mode: 'CHARTS', meta: `₹${groupTotalBilled.toLocaleString('en-IN')}` },
-                      { code: '02', name: 'Active Division Bills', nav: 'bills', mode: 'REPORTS', meta: `${corpInvoices.length} Bills` },
-                      { code: '03', name: 'Quotations & BOQ', nav: 'quotations', mode: 'REPORTS', meta: `${corpQuotes.length} Quotes` },
-                      { code: '04', name: 'Leads & AI Inquiries', nav: 'leads', mode: 'REPORTS', meta: `${typeof leads !== 'undefined' && Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0} Leads` },
-                      { code: '05', name: 'Party Ledger & Dues', nav: 'parties', mode: 'REPORTS', meta: `₹${totalDue.toLocaleString('en-IN')}` },
-                      { code: '06', name: 'Vendor Payables', nav: 'vendors', mode: 'REPORTS', meta: `${corpVendors.length} Vendors` },
-                      { code: '07', name: 'Pipe & Material Purchases', nav: 'purchases', mode: 'FORMS', meta: `${corpPurchases.length} Logs` },
-                      { code: '08', name: 'Rigs, Bits & Stock', nav: 'rigs', mode: 'CHARTS', meta: `${typeof rigsList !== 'undefined' && Array.isArray(rigsList) ? rigsList.length : 0} Rigs` },
-                      { code: '09', name: 'GST / Non-GST Compliance', nav: 'bills', mode: 'REPORTS', meta: Boolean(currentComp?.hasGst) ? 'GST' : 'Non-GST' },
-                      { code: '10', name: 'Bank & UPI Settlement', nav: 'overview', mode: 'CHARTS', meta: currentBank.bankName },
-                      { code: '11', name: 'Daily Expense Controls', nav: 'overview', mode: 'FORMS', meta: `₹${totalExpensesAll.toLocaleString('en-IN')}` },
-                      { code: '12', name: 'Cash Surplus Monitor', nav: 'overview', mode: 'CHARTS', meta: `₹${netProfit.toLocaleString('en-IN')}` },
-                      { code: '13', name: 'Footage Productivity', nav: 'rigs', mode: 'CHARTS', meta: `${totalFootage.toLocaleString('en-IN')} FT` },
-                      { code: '14', name: 'Compressor & Flushing Log', nav: 'rigs', mode: 'FORMS', meta: '1200/300 CFM' },
-                      { code: '15', name: 'Casing Inventory Audit', nav: 'purchases', mode: 'REPORTS', meta: `${typeof stockList !== 'undefined' && Array.isArray(stockList) ? stockList.length : 0} SKUs` },
-                      { code: '16', name: 'Site Handover Checklists', nav: 'bills', mode: 'FORMS', meta: 'Verified' },
-                      { code: '17', name: 'Advance & Receipt Audit', nav: 'parties', mode: 'REPORTS', meta: `₹${totalReceived.toLocaleString('en-IN')}` },
-                      { code: '18', name: 'GSTR-1 Export Desk', nav: 'bills', mode: 'REPORTS', meta: 'CSV Ready' },
-                      { code: '19', name: 'Client Portal Sync', nav: 'overview', mode: 'REPORTS', meta: '3-Page Flow' },
-                      { code: '20', name: 'Master PIN & Security', nav: 'overview', mode: 'FORMS', meta: 'Protected' },
-                      { code: '21', name: 'Cloud Backup Snapshot', nav: 'overview', mode: 'REPORTS', meta: 'Firebase' },
-                      { code: '22', name: 'Maintenance Mode Guard', nav: 'overview', mode: 'FORMS', meta: (typeof maintenanceMode !== 'undefined' && maintenanceMode ? 'ON' : 'OFF') },
-                      { code: '23', name: 'Role & Supervisor Access', nav: 'overview', mode: 'REPORTS', meta: (typeof authRole !== 'undefined' ? authRole : 'Admin') },
-                      { code: '24', name: 'Authority Sign-Off', nav: 'overview', mode: 'FORMS', meta: 'Pratham Patel' },
-                    ].map((item) => (
-                      <button
-                        key={item.code}
-                        type="button"
-                        onClick={() => {
-                          setModuleViewMode(item.mode);
-                          if (item.nav !== 'overview') setActiveNav(item.nav);
-                        }}
-                        className={`text-left p-3 rounded-xl border transition hover:border-amber-500/60 ${ui.innerBoxBg} border-zinc-500/15`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-mono-num text-amber-500 font-bold">
-                          <span>SEC {item.code} • {item.mode}</span>
-                          <span className="text-zinc-400">{item.meta}</span>
-                        </div>
-                        <p className="font-semibold mt-1">{item.name}</p>
-                      </button>
-                    ))}
-                  </div>
+                  
                 </div>
               </div>
             )}
