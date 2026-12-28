@@ -1992,215 +1992,163 @@ export default function App() {
 
           <main className="p-4 sm:p-6 space-y-6">
             {activeNav === 'overview' && (
-              <div className={`rounded-3xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${ui.cardBg}`}>
-                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
-                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
-                  <p className="font-mono-num text-xl font-extrabold mt-1"> ? {(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
-                  </p>
-                </div>
-                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
-                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SITE &amp; RIG EXPENSES</span>
-                  <p className="font-mono-num text-xl font-extrabold mt-1 text-amber-500"> ? {corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
-                  </p>
-                </div>
-                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
-                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
-                  <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500"> ? {(
-                      corpInvoices.reduce((s, d) => s + getDocPaid(d), 0) -
-                      corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0) -
-                      (store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0)
-                    ).toLocaleString('en-IN')}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {activeNav === 'overview' && (
-              <div className="space-y-6">
-                <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center space-x-3.5">
-                      <CompanyLogo code={corp} size="lg" />
-                      <div>
-                        <span className="font-mono-num text-xs font-extrabold text-[#B88E28]">{corp}</span>
-                        <div className="flex items-center flex-wrap gap-2">
-                          <h1 className="font-display font-bold text-lg sm:text-xl tracking-tight">
-                            {(currentComp?.name || "Narnarayan Tubewell Company")}
-                          </h1>
-                          <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded-md ${ui.softBadge}`}>
-                            {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || "ERP")}
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-400 mt-0.5">{currentComp.tagline}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center flex-wrap gap-2 text-xs">
-                      <span className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-mono-num font-bold ${ui.innerBoxBg}`}>
-                        <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
-                        <span>{todayIso}</span>
-                      </span>
-                      <span className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono-num font-bold border border-emerald-500/20">
-                        <Activity className="w-3.5 h-3.5" />
-                        <span>Recovery: {collectionPercent}%</span>
-                      </span>
-                    </div>
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h1 className="font-display font-bold text-xl tracking-tight">
+                      {currentComp?.name || 'Narnarayan Tubewell Company'} Dashboard
+                    </h1>
+                    <p className="text-xs text-zinc-400">
+                      {corp} • {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || 'ERP')} • {todayIso}
+                    </p>
                   </div>
-
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
-                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
-                        TOTAL BILLED TURNOVER
-                      </p>
-                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5"> ? {totalBilled.toLocaleString('en-IN')}
-                      </p>
-                      <div className="w-full h-1.5 bg-zinc-500/15 rounded-full mt-2.5 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${collectionPercent}%` }} />
-                      </div>
-                    </div>
-
-                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
-                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
-                        NET POCKET PROFIT
-                      </p>
-                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5"> ? {netProfit.toLocaleString('en-IN')}
-                      </p>
-                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3 text-emerald-500" />
-                        <span>Margin: {profitMargin}%</span>
-                      </p>
-                    </div>
-
-                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
-                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
-                        MARKET RECOVERY DUE
-                      </p>
-                      <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5 ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}> ? {totalDue.toLocaleString('en-IN')}
-                      </p>
-                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        {pendingAccountsCount === 0 ? 'All Accounts Settled' : `${pendingAccountsCount} Accounts Pending`}
-                      </p>
-                    </div>
-
-                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
-                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
-                        TOTAL DRILLED FOOTAGE
-                      </p>
-                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5">
-                        {totalFootage.toLocaleString('en-IN')}{' '}
-                        <span className="text-xs font-semibold text-zinc-400">FT</span>
-                      </p>
-                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
-                        Collected: ? {totalReceived.toLocaleString('en-IN')}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${ui.innerBoxBg}`}>
-                    <span className="font-mono-num font-bold text-[11px] uppercase tracking-wider text-zinc-400">
-                      TODAY&apos;S PULSE ({todayIso}):
+                  <div className="flex items-center gap-2 text-xs font-mono-num">
+                    <span className={`px-3 py-1.5 rounded-xl font-bold ${ui.innerBoxBg}`}>
+                      Group: ₹{groupTotalBilled.toLocaleString('en-IN')}
                     </span>
-                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
-                      <span>
-                        Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
-                      </span>
-                      <span className="text-emerald-500">
-                        Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
-                      </span>
-                      <span className="text-rose-500">
-                        Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
-                      </span>
-                    </div>
+                    <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/25">
+                      Recovery: {collectionPercent}%
+                    </span>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display font-bold text-sm">Pending Collections (બાકી લેણાં)</h3>
-                      <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
-                        Open All Bills ({corpInvoices.length}) &rarr;
-                      </button>
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                  <div className="xl:col-span-8 space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
+                        <div>
+                          <p className="text-xs text-zinc-400 font-medium">Total Billed Turnover</p>
+                          <p className="text-2xl font-extrabold font-mono-num mt-1.5">
+                            ₹{totalBilled.toLocaleString('en-IN')}
+                          </p>
+                          <p className="text-[11px] text-emerald-500 font-mono-num mt-1">
+                            Collected: ₹{totalReceived.toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center font-mono-num font-bold">
+                          ₹
+                        </div>
+                      </div>
+                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
+                        <div>
+                          <p className="text-xs text-zinc-400 font-medium">Site &amp; Rig Expenses</p>
+                          <p className="text-2xl font-extrabold font-mono-num text-amber-500 mt-1.5">
+                            ₹{totalExpensesAll.toLocaleString('en-IN')}
+                          </p>
+                          <p className="text-[11px] text-zinc-400 font-mono-num mt-1">
+                            Purchases: ₹{corpPurchases.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center font-mono-num font-bold">
+                          EXP
+                        </div>
+                      </div>
+                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
+                        <div>
+                          <p className="text-xs text-zinc-400 font-medium">Net Pocket Profit</p>
+                          <p className="text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5">
+                            ₹{netProfit.toLocaleString('en-IN')}
+                          </p>
+                          <p className="text-[11px] text-emerald-500 font-mono-num mt-1">
+                            Margin: {profitMargin}%
+                          </p>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-mono-num font-bold">
+                          %
+                        </div>
+                      </div>
+                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
+                        <div>
+                          <p className="text-xs text-zinc-400 font-medium">Drilled Footage &amp; Bills</p>
+                          <p className="text-2xl font-extrabold font-mono-num mt-1.5">
+                            {totalFootage.toLocaleString('en-IN')} FT
+                          </p>
+                          <p className="text-[11px] text-zinc-400 font-mono-num mt-1">
+                            {corpInvoices.length} Bills • {corpQuotes.length} Quotes
+                          </p>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-mono-num font-bold">
+                          FT
+                        </div>
+                      </div>
                     </div>
-
-                    <div className={`rounded-2xl p-4 space-y-3 ${ui.innerBoxBg}`}>
-                      {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
-                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full � No pending dues.</p>
-                      ) : (
-                        corpDocs
-                          .filter((d) => getDocDue(d) > 0)
-                          .map((d) => (
-                            <div key={d.id} className="flex items-center justify-between text-xs gap-2">
-                              <span className="font-semibold truncate">{d.partyName}</span>
-                              <div className="flex items-center space-x-2 shrink-0">
-                                <span className="font-mono-num font-bold text-rose-500"> ? {getDocDue(d).toLocaleString('en-IN')}
-                                </span>
-                                <button
-                                  onClick={() => handleQuickMarkPaidWithPin(d)}
-                                  className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold"
-                                >
-                                  Paid
-                                </button>
-                                <button
-                                  onClick={() => sendWhatsAppReminder(d)}
-                                  title="Send WhatsApp Reminder"
-                                  className="text-zinc-400 hover:text-zinc-200"
-                                >
-                                  <BellRing className="w-3.5 h-3.5" />
-                                </button>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                      <div className={`md:col-span-7 rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-display font-bold text-sm">Division Ledger Breakdown</h3>
+                          <span className="text-[11px] font-mono-num text-zinc-400">{corp}</span>
+                        </div>
+                        {[
+                          { label: 'Bills / Invoices', val: totalBilled, color: 'bg-indigo-500' },
+                          { label: 'Received Payments', val: totalReceived, color: 'bg-emerald-500' },
+                          { label: 'Pending Due', val: totalDue, color: 'bg-rose-500' },
+                          { label: 'Site Expenses', val: totalExpensesAll, color: 'bg-amber-500' },
+                        ].map((row) => {
+                          const pct = totalBilled > 0 ? Math.min(100, Math.round((row.val / totalBilled) * 100)) : 0;
+                          return (
+                            <div key={row.label} className="space-y-1 text-xs">
+                              <div className="flex justify-between font-mono-num">
+                                <span>{row.label}</span>
+                                <span className="font-bold">₹{row.val.toLocaleString('en-IN')}</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-zinc-500/15 overflow-hidden">
+                                <div className={`h-full ${row.color}`} style={{ width: `${pct}%` }} />
                               </div>
                             </div>
-                          ))
-                      )}
+                          );
+                        })}
+                      </div>
+                      <div className={`md:col-span-5 rounded-2xl p-5 flex flex-col items-center justify-center text-center space-y-2 ${ui.cardBg}`}>
+                        <div
+                          className="w-32 h-16 rounded-t-full border-[12px] border-b-0 border-emerald-500/80 flex items-end justify-center"
+                        />
+                        <p className="text-xl font-extrabold font-mono-num">{collectionPercent}%</p>
+                        <p className="text-[11px] text-zinc-400">Collection Recovery Ratio</p>
+                      </div>
                     </div>
                   </div>
-
-                  <div className={`rounded-3xl p-5 flex flex-col justify-between space-y-4 ${ui.cardBg}`}>
-                    <div className={`rounded-2xl p-4 space-y-1.5 text-xs ${ui.innerBoxBg}`}>
+                  <div className="xl:col-span-4 space-y-4">
+                    <div className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
                       <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">
-                          SETTLEMENT ACCOUNT ({corp})
-                        </p>
-                        <button
-                          onClick={openBankEditorWithPin}
-                          className="text-[10px] font-bold flex items-center gap-1 text-[#B88E28] hover:underline"
-                        >
-                          <Edit3 className="w-3 h-3" /> Edit
+                        <h3 className="font-display font-bold text-sm">Billing Statistics</h3>
+                        <span className="text-[11px] font-mono-num text-zinc-400">Today: ₹{todayBilled.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-zinc-500/20">
+                        {[
+                          { label: 'Bill', h: Math.max(18, collectionPercent), c: 'bg-indigo-500' },
+                          { label: 'Paid', h: Math.max(14, Math.min(100, collectionPercent)), c: 'bg-emerald-500' },
+                          { label: 'Due', h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalDue / totalBilled) * 100))) : 12, c: 'bg-rose-500' },
+                          { label: 'Exp', h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalExpensesAll / totalBilled) * 100))) : 14, c: 'bg-amber-500' },
+                        ].map((bar) => (
+                          <div key={bar.label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                            <div className={`w-full max-w-[28px] rounded-t-md ${bar.c}`} style={{ height: `${bar.h}%` }} />
+                            <span className="text-[10px] font-mono-num text-zinc-400">{bar.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className={`rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-zinc-400">Market Recovery Due</span>
+                        <button onClick={() => setActiveNav('bills')} className="text-[11px] font-bold text-amber-500 hover:underline">
+                          Bills →
                         </button>
                       </div>
-                      <p className="font-bold">{currentBank.bankName}</p>
-                      <p className="font-mono-num text-zinc-400">A/c: {currentBank.accountNo}</p>
-                      <p className="font-mono-num text-zinc-400">IFSC: {currentBank.ifsc}</p>
-                      {currentBank.upiId && (
-                        <p className="font-mono-num font-bold text-emerald-500">UPI: {currentBank.upiId}</p>
-                      )}
-                    </div>
-
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setModal('Reports')}
-                        className={`flex-1 py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 transition ${ui.primaryBtn}`}
-                      >
-                        <BarChart3 className="w-4 h-4" />
-                        <span>CA &amp; Financial Statement</span>
-                      </button>
-                      {Boolean(currentComp?.hasGst) && (
-                        <button
-                          onClick={downloadGstr1Csv}
-                          title="Export GSTR-1 CSV for CA"
-                          className={`px-4 py-3 rounded-2xl text-xs font-bold flex items-center space-x-1.5 ${ui.innerBoxBg}`}
-                        >
-                          <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-                          <span>GSTR-1 CSV</span>
-                        </button>
-                      )}
+                      <p className={`text-2xl font-extrabold font-mono-num ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                        ₹{totalDue.toLocaleString('en-IN')}
+                      </p>
+                      <div className="pt-2 border-t border-zinc-500/20 flex items-center justify-between text-xs">
+                        <span className="text-zinc-400">Group Due (All)</span>
+                        <span className="font-mono-num font-bold">₹{groupTotalDue.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-zinc-400">Bank / UPI</span>
+                        <span className="font-mono-num font-bold text-emerald-500">{currentBank.bankName}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            )}
-
-            {activeNav === 'bills' && (
+            )}{activeNav === 'bills' && (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
