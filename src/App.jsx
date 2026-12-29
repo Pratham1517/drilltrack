@@ -1857,7 +1857,7 @@ export default function App() {
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
-              <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}> ? {groupTotalDue.toLocaleString('en-IN')}
+              <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}> ₹{groupTotalDue.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
