@@ -1,305 +1,253 @@
-import React from 'react';
-export function OverviewSections24({
-  ui,
-  corp,
-  todayIso,
-  currentComp,
-  currentBank,
-  totalBilled,
-  totalReceived,
-  totalDue,
-  totalExpensesAll,
-  netProfit,
-  profitMargin,
-  totalFootage,
-  groupTotalBilled,
-  groupTotalDue,
-  collectionPercent,
-  todayBilled,
-  corpInvoices,
-  corpQuotes,
-  corpVendors,
-  corpPurchases,
-  rigsList,
-  stockList,
-  leads,
-  maintenanceMode,
-  authRole,
-  quickAuditForm,
-  setQuickAuditForm,
-  quickAuditSaved,
-  setQuickAuditSaved,
-  setExpenses,
-  setActiveNav,
-}) {
-  const rigsCount = Array.isArray(rigsList) ? rigsList.length : 0;
-  const stockCount = Array.isArray(stockList) ? stockList.length : 0;
-  const leadsCount = Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0;
-  const purchaseSum = Array.isArray(corpPurchases)
-    ? corpPurchases.reduce((s, p) => s + Number(p.amount || 0), 0)
-    : 0;
-  const exportAuditCsv = () => {
-    const rows = [
-      ['Section', 'Module', 'Division', 'Value'],
-      ['SEC 01', 'Billed Turnover', corp, `INR ${Number(totalBilled || 0)}`],
-      ['SEC 02', 'Received Payments', corp, `INR ${Number(totalReceived || 0)}`],
-      ['SEC 03', 'Pending Due', corp, `INR ${Number(totalDue || 0)}`],
-      ['SEC 04', 'Site Expenses', corp, `INR ${Number(totalExpensesAll || 0)}`],
-      ['SEC 05', 'Net Pocket Profit', corp, `INR ${Number(netProfit || 0)}`],
-      ['SEC 06', 'Drilled Footage', corp, `${Number(totalFootage || 0)} FT`],
-      ['SEC 07', 'Group Billed', 'ALL', `INR ${Number(groupTotalBilled || 0)}`],
-      ['SEC 08', 'Group Due', 'ALL', `INR ${Number(groupTotalDue || 0)}`],
+import React, { useEffect, useMemo, useState } from 'react';
+const STORAGE_KEY = 'drilltrack_sec20_24_telemetry_v1';
+const DEFAULT_SEC_SERIES = {
+  20: [12, 18, 15, 22, 26, 24],
+  21: [80, 86, 84, 92, 95, 98],
+  22: [90, 90, 95, 95, 100, 100],
+  23: [5, 4, 3, 2, 1, 0],
+  24: [70, 75, 82, 88, 94, 100],
+};
+function MiniBarGraph({ values, color = '#d97706' }) {
+  const safe = Array.isArray(values) && values.length ? values : [1, 2, 3];
+  const max = Math.max(1, ...safe.map((n) => Number(n) || 0));
+  return (
+    <svg viewBox="0 0 180 54" className="w-full h-14">
+      <line x1="0" y1="48" x2="180" y2="48" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
+      {safe.map((v, idx) => {
+        const h = Math.max(4, Math.round((Number(v || 0) / max) * 40));
+        const x = idx * 30 + 6;
+        return <rect key={idx} x={x} y={48 - h} width="18" height={h} rx="3" fill={color} />;
+      })}
+    </svg>
+  );
+}
+function MiniLineGraph({ values, stroke = '#10b981' }) {
+  const safe = Array.isArray(values) && values.length > 1 ? values : [10, 20];
+  const max = Math.max(1, ...safe.map((n) => Number(n) || 0));
+  const step = 170 / (safe.length - 1);
+  const pts = safe
+    .map((v, i) => {
+      const x = 5 + i * step;
+      const y = 46 - Math.round((Number(v || 0) / max) * 38);
+      return `${x},${y}`;
+    })
+    .join(' ');
+  return (
+    <svg viewBox="0 0 180 54" className="w-full h-14">
+      <line x1="0" y1="48" x2="180" y2="48" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
+      <polyline fill="none" stroke={stroke} strokeWidth="2.5" points={pts} />
+    </svg>
+  );
+}
+export function OverviewSections24(props) {
+  const {
+    ui,
+    corp = 'NTC',
+    todayIso = '',
+    currentComp,
+    currentBank,
+    totalBilled = 0,
+    totalReceived = 0,
+    totalDue = 0,
+    totalExpensesAll = 0,
+    netProfit = 0,
+    profitMargin = 0,
+    totalFootage = 0,
+    groupTotalBilled = 0,
+    groupTotalDue = 0,
+    collectionPercent = 0,
+    todayBilled = 0,
+    corpInvoices = [],
+    corpQuotes = [],
+    corpVendors = [],
+    corpPurchases = [],
+    rigsList = [],
+    stockList = [],
+    leads = [],
+    maintenanceMode = false,
+    authRole = 'Admin',
+    setActiveNav,
+  } = props;
+  const [selectedSec, setSelectedSec] = useState(20);
+  const [entryValue, setEntryValue] = useState('');
+  const [entryNote, setEntryNote] = useState('');
+  const [telemetry, setTelemetry] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? { ...DEFAULT_SEC_SERIES, ...JSON.parse(raw) } : DEFAULT_SEC_SERIES;
+    } catch {
+      return DEFAULT_SEC_SERIES;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(telemetry));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [telemetry]);
+  const sections = useMemo(() => {
+    const billsCount = Array.isArray(corpInvoices) ? corpInvoices.length : 0;
+    const quotesCount = Array.isArray(corpQuotes) ? corpQuotes.length : 0;
+    const vendorsCount = Array.isArray(corpVendors) ? corpVendors.length : 0;
+    const purchasesCount = Array.isArray(corpPurchases) ? corpPurchases.length : 0;
+    const rigsCount = Array.isArray(rigsList) ? rigsList.length : 0;
+    const stockCount = Array.isArray(stockList) ? stockList.length : 0;
+    const leadsCount = Array.isArray(leads) ? leads.filter((l) => !l.corp || l.corp === corp).length : 0;
+    const baseSeries = [
+      Math.max(10, Math.round(Number(totalBilled || 0) / 50000)),
+      Math.max(8, Math.round(Number(totalReceived || 0) / 50000)),
+      Math.max(4, Math.round(Number(totalDue || 0) / 50000)),
+      Math.max(5, Math.round(Number(totalExpensesAll || 0) / 25000)),
+      Math.max(6, Math.round(Number(netProfit || 0) / 50000)),
+      Math.max(10, Number(collectionPercent || 0)),
     ];
-    const csv = rows
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `drilltrack-${String(corp || 'ntc').toLowerCase()}-24sec-audit.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const defs = [
+      { id: 1, title: 'Billed Turnover', metric: `₹${Number(totalBilled || 0).toLocaleString('en-IN')}`, nav: 'bills', kind: 'bar', color: '#6366f1' },
+      { id: 2, title: 'Received Payments', metric: `₹${Number(totalReceived || 0).toLocaleString('en-IN')}`, nav: 'parties', kind: 'line', color: '#10b981' },
+      { id: 3, title: 'Pending Due', metric: `₹${Number(totalDue || 0).toLocaleString('en-IN')}`, nav: 'parties', kind: 'bar', color: '#f43f5e' },
+      { id: 4, title: 'Site Expenses', metric: `₹${Number(totalExpensesAll || 0).toLocaleString('en-IN')}`, nav: 'overview', kind: 'bar', color: '#f59e0b' },
+      { id: 5, title: 'Net Profit', metric: `₹${Number(netProfit || 0).toLocaleString('en-IN')}`, nav: 'overview', kind: 'line', color: '#059669' },
+      { id: 6, title: 'Profit Margin', metric: `${profitMargin}%`, nav: 'overview', kind: 'line', color: '#0ea5e9' },
+      { id: 7, title: 'Drilled Footage', metric: `${Number(totalFootage || 0).toLocaleString('en-IN')} FT`, nav: 'rigs', kind: 'bar', color: '#0284c7' },
+      { id: 8, title: 'Group Billed', metric: `₹${Number(groupTotalBilled || 0).toLocaleString('en-IN')}`, nav: 'overview', kind: 'line', color: '#4f46e5' },
+      { id: 9, title: 'Group Due', metric: `₹${Number(groupTotalDue || 0).toLocaleString('en-IN')}`, nav: 'parties', kind: 'bar', color: '#e11d48' },
+      { id: 10, title: 'Collection Ratio', metric: `${collectionPercent}%`, nav: 'bills', kind: 'line', color: '#10b981' },
+      { id: 11, title: 'Today Billed', metric: `₹${Number(todayBilled || 0).toLocaleString('en-IN')}`, nav: 'bills', kind: 'bar', color: '#8b5cf6' },
+      { id: 12, title: 'Active Bills', metric: `${billsCount} Bills`, nav: 'bills', kind: 'bar', color: '#6366f1' },
+      { id: 13, title: 'Quotations & BOQ', metric: `${quotesCount} Quotes`, nav: 'quotations', kind: 'line', color: '#d97706' },
+      { id: 14, title: 'Leads & AI', metric: `${leadsCount} Leads`, nav: 'leads', kind: 'bar', color: '#06b6d4' },
+      { id: 15, title: 'Vendors', metric: `${vendorsCount} Vendors`, nav: 'vendors', kind: 'bar', color: '#f97316' },
+      { id: 16, title: 'Purchases', metric: `${purchasesCount} Logs`, nav: 'purchases', kind: 'line', color: '#eab308' },
+      { id: 17, title: 'Active Rigs', metric: `${rigsCount} Rigs`, nav: 'rigs', kind: 'bar', color: '#14b8a6' },
+      { id: 18, title: 'Casing Stock', metric: `${stockCount} SKUs`, nav: 'purchases', kind: 'line', color: '#3b82f6' },
+      { id: 19, title: 'Bank Settlement', metric: currentBank?.bankName || 'HDFC Bank', nav: 'overview', kind: 'line', color: '#22c55e' },
+      { id: 20, title: 'PIN & Security Graph', metric: 'Guarded', nav: 'overview', kind: 'line', color: '#d97706' },
+      { id: 21, title: 'Cloud Sync Trend', metric: 'Live', nav: 'overview', kind: 'line', color: '#10b981' },
+      { id: 22, title: 'Maintenance Guard', metric: maintenanceMode ? 'ON' : 'OFF', nav: 'overview', kind: 'bar', color: '#f43f5e' },
+      { id: 23, title: 'Role Escalations', metric: authRole || 'Admin', nav: 'overview', kind: 'bar', color: '#6366f1' },
+      { id: 24, title: 'Authority Sign-Off', metric: 'Pratham Patel', nav: 'overview', kind: 'line', color: '#eab308' },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      series: Array.isArray(telemetry[d.id]) ? telemetry[d.id] : baseSeries,
+    }));
+  }, [
+    corp, corpInvoices, corpQuotes, corpVendors, corpPurchases, rigsList, stockList, leads,
+    currentBank, totalBilled, totalReceived, totalDue, totalExpensesAll, netProfit, profitMargin,
+    totalFootage, groupTotalBilled, groupTotalDue, collectionPercent, todayBilled,
+    maintenanceMode, authRole, telemetry,
+  ]);
+  const activeSection = sections.find((s) => s.id === selectedSec) || sections[19];
+  const handleSaveTelemetry = (e) => {
+    e.preventDefault();
+    const num = Number(entryValue);
+    if (Number.isNaN(num)) return;
+    setTelemetry((prev) => {
+      const current = Array.isArray(prev[selectedSec]) ? prev[selectedSec] : [0];
+      return { ...prev, [selectedSec]: [...current.slice(-5), num] };
+    });
+    setEntryValue('');
+    setEntryNote('');
   };
-  const secCard =
-    'rounded-2xl p-4 border border-amber-500/20 shadow-[0_8px_24px_-18px_rgba(18,18,20,0.45)] transition hover:border-amber-500/45';
   return (
     <div className="space-y-5">
-      <section className={`rounded-2xl p-5 border border-amber-500/25 flex flex-wrap items-center justify-between gap-4 ${ui.cardBg}`}>
+      <section className={`rounded-2xl p-4 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3 ${ui.cardBg}`}>
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-wider text-amber-500 font-bold">
-            <span>Drilltrack Executive Suite</span>
-            <span>•</span>
-            <span>24-Section Audit Matrix</span>
-          </div>
-          <h1 className="font-display font-bold text-xl tracking-tight mt-1">
-            {currentComp?.name || 'Narnarayan Tubewell Company'} Dashboard
-          </h1>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            {corp} • {currentComp?.hasGst ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || 'ERP')} • {todayIso}
+          <p className="text-[11px] font-mono-num uppercase text-amber-500 font-bold">
+            24-Module Visual Telemetry • {corp} • {todayIso}
           </p>
+          <h2 className="font-display font-bold text-base">
+            {currentComp?.name || 'Narnarayan Tubewell Company'} — Charts &amp; Graphs
+          </h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num">
-          <span className={`px-3 py-1.5 rounded-xl font-bold border border-zinc-500/15 ${ui.innerBoxBg}`}>
-            Group: ₹{Number(groupTotalBilled || 0).toLocaleString('en-IN')}
-          </span>
-          <button
-            type="button"
-            onClick={exportAuditCsv}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500"
-          >
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="px-3 py-1.5 rounded-xl bg-[#121214] text-[#F5DC8B] font-bold border border-amber-500/30"
-          >
-            Print Audit
-          </button>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="px-3 py-1.5 rounded-xl bg-[#121214] text-[#F5DC8B] text-xs font-bold"
+        >
+          Print Graphs
+        </button>
+      </section>
+      <section className={`rounded-2xl p-4 border border-amber-500/30 space-y-3 ${ui.cardBg}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-mono-num text-amber-500 font-bold">
+              ACTIVE GRAPH • SEC {String(activeSection.id).padStart(2, '0')}
+            </p>
+            <h3 className="font-bold text-sm">
+              {activeSection.title} — {activeSection.metric}
+            </h3>
+          </div>
+          {activeSection.nav !== 'overview' && typeof setActiveNav === 'function' && (
+            <button
+              type="button"
+              onClick={() => setActiveNav(activeSection.nav)}
+              className="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 text-xs font-bold"
+            >
+              Open {activeSection.nav}
+            </button>
+          )}
         </div>
-      </section>
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {[
-          { code: 'SEC 01', label: 'Billed Turnover', val: `₹${Number(totalBilled || 0).toLocaleString('en-IN')}`, sub: `Collected: ₹${Number(totalReceived || 0).toLocaleString('en-IN')}`, tone: 'text-indigo-500' },
-          { code: 'SEC 02', label: 'Site Expenses', val: `₹${Number(totalExpensesAll || 0).toLocaleString('en-IN')}`, sub: `Purchases: ₹${purchaseSum.toLocaleString('en-IN')}`, tone: 'text-amber-500' },
-          { code: 'SEC 03', label: 'Net Pocket Profit', val: `₹${Number(netProfit || 0).toLocaleString('en-IN')}`, sub: `Margin: ${profitMargin}%`, tone: 'text-emerald-500' },
-          { code: 'SEC 04', label: 'Drilled Footage', val: `${Number(totalFootage || 0).toLocaleString('en-IN')} FT`, sub: `${corpInvoices.length} Bills • ${corpQuotes.length} Quotes`, tone: 'text-sky-500' },
-        ].map((k) => (
-          <div key={k.code} className={`${secCard} ${ui.cardBg}`}>
-            <div className="flex items-center justify-between text-[10px] font-mono-num text-amber-500 font-bold">
-              <span>{k.code}</span>
-              <span className="text-zinc-400">{corp}</span>
-            </div>
-            <p className="text-xs text-zinc-400 mt-1">{k.label}</p>
-            <p className={`text-xl font-extrabold font-mono-num mt-1 ${k.tone}`}>{k.val}</p>
-            <p className="text-[11px] text-zinc-400 font-mono-num mt-1">{k.sub}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-center">
+          <div className="lg:col-span-2">
+            {activeSection.kind === 'line' ? (
+              <MiniLineGraph values={activeSection.series} stroke={activeSection.color} />
+            ) : (
+              <MiniBarGraph values={activeSection.series} color={activeSection.color} />
+            )}
           </div>
-        ))}
-      </section>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <section className={`${secCard} space-y-2.5 ${ui.cardBg}`}>
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-sm">SEC 05 • Division Ledger Bars</h2>
-            <span className="text-[11px] font-mono-num text-zinc-400">{corp}</span>
-          </div>
-          {[
-            { label: 'Billed', val: totalBilled, color: 'bg-indigo-500' },
-            { label: 'Received', val: totalReceived, color: 'bg-emerald-500' },
-            { label: 'Due', val: totalDue, color: 'bg-rose-500' },
-            { label: 'Expenses', val: totalExpensesAll, color: 'bg-amber-500' },
-          ].map((r) => {
-            const pct = totalBilled > 0 ? Math.min(100, Math.round((Number(r.val || 0) / totalBilled) * 100)) : 0;
-            return (
-              <div key={r.label} className="space-y-1 text-xs">
-                <div className="flex justify-between font-mono-num">
-                  <span>{r.label}</span>
-                  <span>₹{Number(r.val || 0).toLocaleString('en-IN')}</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-zinc-500/15 overflow-hidden">
-                  <div className={`h-full ${r.color}`} style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            );
-          })}
-        </section>
-        <section className={`${secCard} flex flex-col items-center justify-center ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm mb-2">SEC 06 • Collection Gauge</h2>
-          <svg viewBox="0 0 120 70" className="w-36 h-20">
-            <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="12" />
-            <path
-              d="M10 60 A50 50 0 0 1 110 60"
-              fill="none"
-              stroke="#10b981"
-              strokeWidth="12"
-              strokeDasharray={`${Math.min(157, Math.round((Number(collectionPercent || 0) / 100) * 157))} 157`}
-            />
-          </svg>
-          <p className="text-xl font-extrabold font-mono-num">{collectionPercent}%</p>
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-sm">SEC 07 • SVG Billing Chart</h2>
-            <span className="text-[11px] font-mono-num text-zinc-400">Today ₹{Number(todayBilled || 0).toLocaleString('en-IN')}</span>
-          </div>
-          <svg viewBox="0 0 240 108" className="w-full h-24">
-            <line x1="10" y1="88" x2="230" y2="88" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" />
-            {[
-              { x: 18, h: Math.max(18, Number(collectionPercent || 0)), f: '#6366f1', t: 'Bill' },
-              { x: 76, h: Math.max(14, Math.min(100, Number(collectionPercent || 0))), f: '#10b981', t: 'Paid' },
-              { x: 134, h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalDue / totalBilled) * 100))) : 12, f: '#f43f5e', t: 'Due' },
-              { x: 192, h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalExpensesAll / totalBilled) * 100))) : 14, f: '#f59e0b', t: 'Exp' },
-            ].map((b) => (
-              <g key={b.t}>
-                <rect x={b.x} y={88 - Math.round(b.h * 0.68)} width="28" height={Math.round(b.h * 0.68)} rx="4" fill={b.f} />
-                <text x={b.x + 14} y="102" textAnchor="middle" fontSize="9" fill="#9ca3af">{b.t}</text>
-              </g>
-            ))}
-          </svg>
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm">SEC 08 • Group Division Table</h2>
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr className="border-b border-zinc-500/20 text-zinc-400">
-                <th className="py-1">Div</th><th>Bills</th><th>Quotes</th><th>Vendors</th>
-              </tr>
-            </thead>
-            <tbody className="font-mono-num">
-              <tr className="odd:bg-zinc-500/5">
-                <td className="py-1.5 font-bold text-amber-500">{corp}</td>
-                <td>{corpInvoices.length}</td><td>{corpQuotes.length}</td><td>{corpVendors.length}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm">SEC 09 • Compressor &amp; Flushing Log</h2>
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr className="border-b border-zinc-500/20 text-zinc-400">
-                <th className="py-1">Unit</th><th>Spec</th><th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="odd:bg-zinc-500/5">
-                <td className="py-1.5">Air Lift</td>
-                <td className="font-mono-num">1200/300 CFM</td>
-                <td className="text-emerald-500 font-semibold">Ready</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm">SEC 10 • Casing Inventory Table</h2>
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr className="border-b border-zinc-500/20 text-zinc-400">
-                <th className="py-1">SKUs</th><th>Purchases</th><th>Audit</th>
-              </tr>
-            </thead>
-            <tbody className="font-mono-num">
-              <tr className="odd:bg-zinc-500/5">
-                <td className="py-1.5">{stockCount}</td><td>{corpPurchases.length}</td><td className="text-emerald-500">OK</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm">SEC 11 • Quick Audit Entry Form</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const amt = Number(quickAuditForm?.amount || 0);
-              if (!String(quickAuditForm?.note || '').trim() && amt <= 0) return;
-              if (typeof setExpenses === 'function' && amt > 0) {
-                setExpenses((prev) => [
-                  ...(Array.isArray(prev) ? prev : []),
-                  {
-                    id: Date.now(),
-                    corp,
-                    category: quickAuditForm.category || 'Flushing / Compressor',
-                    note: String(quickAuditForm.note || '').trim() || 'Audit Entry',
-                    amount: amt,
-                    date: todayIso,
-                  },
-                ]);
-              }
-              setQuickAuditForm({ category: 'Flushing / Compressor', note: '', amount: '' });
-              setQuickAuditSaved(true);
-            }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
-          >
-            <input
-              value={quickAuditForm?.note || ''}
-              onChange={(e) => { setQuickAuditSaved(false); setQuickAuditForm((p) => ({ ...p, note: e.target.value })); }}
-              placeholder="Site / Rig note"
-              className={`p-2 rounded-lg border border-zinc-500/20 ${ui.innerBoxBg}`}
-            />
+          <form onSubmit={handleSaveTelemetry} className="flex flex-col gap-2 text-xs">
             <input
               type="number"
-              min="0"
-              value={quickAuditForm?.amount || ''}
-              onChange={(e) => { setQuickAuditSaved(false); setQuickAuditForm((p) => ({ ...p, amount: e.target.value })); }}
-              placeholder="₹ Amount"
+              step="any"
+              value={entryValue}
+              onChange={(e) => setEntryValue(e.target.value)}
+              placeholder={`Plot SEC ${String(selectedSec).padStart(2, '0')} value`}
               className={`p-2 rounded-lg border border-zinc-500/20 font-mono-num ${ui.innerBoxBg}`}
             />
-            <button type="submit" className="p-2 rounded-lg bg-amber-500 text-zinc-950 font-extrabold">Save</button>
-          </form>
-          {quickAuditSaved && <p className="text-[11px] text-emerald-500 font-bold">Saved to {corp}.</p>}
-        </section>
-        <section className={`${secCard} space-y-2 ${ui.cardBg}`}>
-          <h2 className="font-bold text-sm">SEC 12 • Cash Surplus Sparkline</h2>
-          <svg viewBox="0 0 200 44" className="w-full h-11">
-            <line x1="0" y1="36" x2="200" y2="36" stroke="currentColor" strokeOpacity="0.15" strokeWidth="1" />
-            <polyline fill="none" stroke="#10b981" strokeWidth="3" points="0,34 50,25 100,29 150,15 200,8" />
-          </svg>
-        </section>
-        {[
-          { s: '13', t: 'Bank & UPI Settlement', v: currentBank?.bankName || 'HDFC Bank', nav: 'overview' },
-          { s: '14', t: 'Active Rigs', v: `${rigsCount} Rigs`, nav: 'rigs' },
-          { s: '15', t: 'Bills Summary', v: `${corpInvoices.length} Bills`, nav: 'bills' },
-          { s: '16', t: 'Quotations & BOQ', v: `${corpQuotes.length} Quotes`, nav: 'quotations' },
-          { s: '17', t: 'Party Dues Aging', v: `₹${Number(totalDue || 0).toLocaleString('en-IN')}`, nav: 'parties' },
-          { s: '18', t: 'Vendor Payables', v: `${corpVendors.length} Vendors`, nav: 'vendors' },
-          { s: '19', t: 'Group Due Rollup', v: `₹${Number(groupTotalDue || 0).toLocaleString('en-IN')}`, nav: 'overview' },
-          { s: '20', t: 'Leads & AI Inquiries', v: `${leadsCount} Leads`, nav: 'leads' },
-          { s: '21', t: 'Firebase Cloud Sync', v: 'Live', nav: 'overview' },
-          { s: '22', t: 'Role & PIN Guard', v: authRole || 'Admin', nav: 'overview' },
-          { s: '23', t: 'Maintenance Guard', v: maintenanceMode ? 'ON' : 'OFF', nav: 'overview' },
-          { s: '24', t: 'Authority Sign-Off', v: 'Pratham Patel', nav: 'overview' },
-        ].map((x) => (
-          <section key={x.s} className={`${secCard} flex items-center justify-between ${ui.cardBg}`}>
-            <div>
-              <h2 className="font-bold text-sm">SEC {x.s} • {x.t}</h2>
-              <p className="text-xs font-mono-num text-zinc-400 mt-0.5">{x.v}</p>
+            <div className="flex gap-2">
+              <input
+                value={entryNote}
+                onChange={(e) => setEntryNote(e.target.value)}
+                placeholder="Note (optional)"
+                className={`flex-1 p-2 rounded-lg border border-zinc-500/20 ${ui.innerBoxBg}`}
+              />
+              <button type="submit" className="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">
+                Plot
+              </button>
             </div>
-            <button type="button" onClick={() => setActiveNav(x.nav)} className="text-xs font-bold text-amber-500 hover:underline">
-              Open →
+          </form>
+        </div>
+      </section>
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        {sections.map((sec) => {
+          const isSelected = sec.id === selectedSec;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => setSelectedSec(sec.id)}
+              className={`text-left rounded-2xl p-3.5 border transition ${ui.cardBg} ${
+                isSelected ? 'border-amber-500 ring-1 ring-amber-500/40' : 'border-zinc-500/15 hover:border-amber-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[10px] font-mono-num">
+                <span className="text-amber-500 font-bold">SEC {String(sec.id).padStart(2, '0')}</span>
+                <span className="text-zinc-400">{sec.metric}</span>
+              </div>
+              <p className="font-bold text-xs mt-1">{sec.title}</p>
+              <div className="mt-2">
+                {sec.kind === 'line' ? (
+                  <MiniLineGraph values={sec.series} stroke={sec.color} />
+                ) : (
+                  <MiniBarGraph values={sec.series} color={sec.color} />
+                )}
+              </div>
             </button>
-          </section>
-        ))}
-      </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
