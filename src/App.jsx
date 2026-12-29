@@ -2743,19 +2743,18 @@ export default function App() {
 
           {(activeNav === 'bills' || activeNav === 'bill') && (
   <BillsSection
-    bills={(typeof (typeof divisionBills !== 'undefined' ? divisionBills : []) !== 'undefined' ? (typeof divisionBills !== 'undefined' ? divisionBills : []) : (typeof bills !== 'undefined' ? bills : []))}
-    corpName={(typeof (typeof activeCorp !== 'undefined' ? activeCorp : null) !== 'undefined' ? (typeof activeCorp !== 'undefined' ? activeCorp : null)?.name : (typeof authenticatedCorp !== 'undefined' ? authenticatedCorp?.name : 'NARNARAYAN TUBEWELL COMPANY'))}
-    gstin={(typeof (typeof activeCorp !== 'undefined' ? activeCorp : null) !== 'undefined' ? (typeof activeCorp !== 'undefined' ? activeCorp : null)?.gstin : (typeof authenticatedCorp !== 'undefined' ? authenticatedCorp?.gstin : '24IDMPP4157E1ZA'))}
-    searchQuery={searchQuery}
-    onNewBill={handleOpenNewBill}
-    onEditBill={handleEditBill}
-    onOpenLedger={handleOpenLedger}
-    onPrintBill={handlePrintBill}
-    onDeleteBill={handleDeleteBill}
-    onMarkPaid={handleMarkBillPaid}
-    onExportGstr1={handleExportGstr1}
-    cardClass={ui.cardBg}
-  />
+          bills={typeof bills !== 'undefined' ? bills : []}
+          corpName={typeof corpConfig !== 'undefined' ? (corpConfig?.signatory || 'NARNARAYAN TUBEWELL COMPANY') : 'NARNARAYAN TUBEWELL COMPANY'}
+          gstin="24IDMPP4157E1ZA"
+          searchQuery=""
+          onNewBill={typeof openNewBill === 'function' ? openNewBill : undefined}
+          onEditBill={typeof startEditBill === 'function' ? startEditBill : undefined}
+          onOpenLedger={typeof openPartyLedger === 'function' ? openPartyLedger : undefined}
+          onPrintBill={typeof printBill === 'function' ? printBill : undefined}
+          onDeleteBill={typeof deleteBill === 'function' ? deleteBill : undefined}
+          onMarkPaid={typeof markBillPaid === 'function' ? markBillPaid : undefined}
+          onExportGstr1={typeof exportGstr1 === 'function' ? exportGstr1 : undefined}
+        />
 )}
 
           </main>
