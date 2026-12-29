@@ -1,3 +1,4 @@
+import { QuotationsSection } from './QuotationsSection';
 import { BillsSection } from './BillsSection';
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
@@ -2755,6 +2756,19 @@ export default function App() {
           onMarkPaid={typeof markBillPaid === 'function' ? markBillPaid : undefined}
           onExportGstr1={typeof exportGstr1 === 'function' ? exportGstr1 : undefined}
         />
+)}
+{(((activeNav === 'quotes' || activeNav === 'quotations' || activeNav === 'quotation') || activeNav === 'quotations' || activeNav === 'quotation')) && (
+  <QuotationsSection
+    quotations={(typeof corpQuotes !== 'undefined' ? corpQuotes : [])}
+    corpName={typeof corpConfig !== 'undefined' ? (corpConfig?.signatory || 'NARNARAYAN TUBEWELL COMPANY') : 'NARNARAYAN TUBEWELL COMPANY'}
+    gstin="24IDMPP4157E1ZA"
+    searchQuery={typeof searchQuery !== 'undefined' ? searchQuery : ''}
+    onNewQuotation={typeof openNewQuotation === 'function' ? openNewQuotation : undefined}
+    onEditQuotation={typeof startEditQuotation === 'function' ? startEditQuotation : undefined}
+    onConvertToBill={typeof convertQuotationToBill === 'function' ? convertQuotationToBill : undefined}
+    onPrintQuotation={typeof printQuotation === 'function' ? printQuotation : undefined}
+    onDeleteQuotation={typeof deleteQuotation === 'function' ? deleteQuotation : undefined}
+  />
 )}
 
           </main>
