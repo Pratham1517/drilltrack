@@ -1,347 +1,355 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AiAssistantFab } from './erpExtensions';
-const AREA_DEPTH_GUIDE = {
-  ghatlodiya: '650–900 FT (heavy compressor flushing recommended)',
-  odhav: '600–1,010 FT (8" MS/Fiber casing + logging)',
-  bopal: '700–950 FT (multi-stage submersible advised)',
-  satellite: '750–1,000 FT (gravel pack + high-CFM air)',
+const CORP_META = {
+  NTC: {
+    code: 'NTC',
+    name: 'Narnarayan Tubewell Company',
+    taxBadge: 'GST REGISTERED',
+    gstin: '24IDMPP4157E1ZA',
+    billingNote: 'GST Tax Invoice & Statutory E-Way / Challan Ready',
+  },
+  STC: {
+    code: 'STC',
+    name: 'Sahjanand Tubewell Company',
+    taxBadge: 'NON-GST DIVISION',
+    gstin: 'Division Billing',
+    billingNote: 'Non-GST Contract & Labor Bill Format',
+  },
+  GTC: {
+    code: 'GTC',
+    name: 'Gopinath Tubewell Company',
+    taxBadge: 'NON-GST DIVISION',
+    gstin: 'Division Billing',
+    billingNote: 'Non-GST Heavy Rig & Flushing Bill Format',
+  },
 };
-export function ClientPortalPanel({
-  corp = 'STC',
-  isDark = false,
-  toggleTheme,
-  maintenanceMode = false,
-  onOpenAdminLogin,
-  onNewLeadSubmit,
-}) {
-  const [section, setSection] = useState('AI_ENGINEER');
+const EXECUTED_PLANS = [
+  {
+    id: 'odhav-6',
+    title: 'Odhav Estate Infrastructure Development Ltd',
+    area: 'Odhav GIDC, Ahmedabad',
+    depth: "1010'",
+    casing: '8" MS / Slotted & Air-Lift',
+    tankers: '65 Nos.',
+    amount: '₹13,90,380',
+    ref: 'Bill #6 • 2026-04-18',
+  },
+  {
+    id: 'ms-810',
+    title: 'Industrial Tubewell Labor & Casing Package',
+    area: 'Changodar / Sanand Corridor',
+    depth: '810 ft',
+    casing: '8" MS Labor + Gravel Pack',
+    tankers: '42 Nos.',
+    amount: 'Completed',
+    ref: 'Handover Verified',
+  },
+];
+const SERVICES_LIST = [
+  { title: 'Rotary & DTH Tubewell Drilling', spec: 'Deep-aquifer borewells up to 1000+ ft with strata logging.' },
+  { title: 'MS / UPVC / Cement Fiber Casing', spec: 'Plain & slotted pipe lowering with graded gravel packing.' },
+  { title: '1200 / 300 CFM Compressor Flushing', spec: 'High-discharge air-lift development & yield testing.' },
+  { title: 'Submersible Pump Lowering', spec: 'Riser assembly, cable dressing, panel check & handover.' },
+];
+export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
   const [selectedCorp, setSelectedCorp] = useState(
-    corp === 'NTC' ? 'NTC' : corp === 'GTC' ? 'GTC' : 'STC'
+    corp === 'STC' || corp === 'GTC' ? corp : 'NTC'
   );
-  const [mobile, setMobile] = useState('');
-  const [question, setQuestion] = useState('');
-  const [messages, setMessages] = useState([
-    {
-      role: 'ai',
-      text: 'નમસ્તે! હું DRILLTRACK AI Borewell Engineer છું. તમે બોરવેલ, વિસ્તાર મુજબ ઊંડાઈ, પાઈપ, પંપ, ફ્લશિંગ કે ભાવને લગતો કોઈ પણ સવાલ ગુજરાતી કે English માં પૂછી શકો છો!',
-    },
-  ]);
+  const [activeTab, setActiveTab] = useState('HOME');
   const [quoteForm, setQuoteForm] = useState({
     clientName: '',
     clientPhone: '',
     clientSite: '',
-    pipeType: '8" Cement Fiber ISI Class 20',
+    depthFt: '810',
+    pipeType: '8" MS / Slotted',
+    tankers: '40',
     notes: '',
   });
+  const [quoteError, setQuoteError] = useState('');
   const [quoteSent, setQuoteSent] = useState(false);
-  const companyName =
-    selectedCorp === 'STC'
-      ? 'Sahjanand Tubewell Company'
-      : selectedCorp === 'GTC'
-        ? 'Gopinath Tubewell Company'
-        : 'Narnarayan Tubewell Company';
-  function replyForQuestion(q) {
-    const low = q.toLowerCase();
-    const matchedArea = Object.keys(AREA_DEPTH_GUIDE).find((k) => low.includes(k));
-    if (matchedArea) {
-      return `${matchedArea.toUpperCase()} વિસ્તાર માટે સામાન્ય અંદાજ: ${AREA_DEPTH_GUIDE[matchedArea]}. ચોક્કસ strata માટે GET QUOTE માં site details મોકલો.`;
-    }
-    if (low.includes('compressor') || low.includes('flushing') || low.includes('880')) {
-      return '800–900+ FT બોરવેલમાં 1200/300 CFM heavy air compressor flushing અને 3" airline જરૂરી પડે છે જેથી silt અને sand સાફ થાય.';
-    }
-    return `${companyName} (${selectedCorp}) તરફથી: વિસ્તાર, depth અને casing pipe મુજબ exact quotation માટે ઉપર GET QUOTE tab પર inquiry મોકલો અથવા +91 81416 18229 પર સંપર્ક કરો.`;
-  }
-  function handleAskAi(e) {
+  const meta = CORP_META[selectedCorp] || CORP_META.NTC;
+  const estimate = useMemo(() => {
+    const ft = Math.max(200, Number(quoteForm.depthFt || 0));
+    const tn = Math.max(0, Number(quoteForm.tankers || 0));
+    const base = ft * 1280 + tn * 600;
+    const gst = selectedCorp === 'NTC' ? Math.round(base * 0.18) : 0;
+    return { base, gst, total: base + gst };
+  }, [quoteForm.depthFt, quoteForm.tankers, selectedCorp]);
+  const handleQuoteSubmit = (e) => {
     e.preventDefault();
-    const trimmed = question.trim();
-    if (!trimmed) return;
-    const reply = replyForQuestion(trimmed);
-    setMessages((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'ai', text: reply }]);
-    setQuestion('');
-    if (typeof onNewLeadSubmit === 'function') {
-      onNewLeadSubmit({
-        id: Date.now(),
-        corp: selectedCorp,
-        clientName: 'AI Visitor',
-        clientPhone: mobile.trim() || 'Not Provided',
-        clientSite: 'Ahmedabad',
-        projectType: 'AI Consultation',
-        pipeType: 'General Query',
-        notes: trimmed,
-        status: 'AI_QUERY',
-        date: new Date().toISOString().split('T')[0],
-      });
+    const digits = quoteForm.clientPhone.replace(/\D/g, '');
+    if (!quoteForm.clientName.trim() || digits.length < 10 || !quoteForm.clientSite.trim()) {
+      setQuoteError('Please enter Party/Company Name, valid 10-digit Mobile, and Site/Area.');
+      setQuoteSent(false);
+      return;
     }
-  }
-  function handleQuoteSubmit(e) {
-    e.preventDefault();
-    if (!quoteForm.clientName.trim() || !quoteForm.clientSite.trim()) return;
-    if (typeof onNewLeadSubmit === 'function') {
-      onNewLeadSubmit({
-        id: Date.now(),
+    setQuoteError('');
+    if (typeof onSaveLead === 'function') {
+      onSaveLead({
         corp: selectedCorp,
         clientName: quoteForm.clientName.trim(),
-        clientPhone: quoteForm.clientPhone.trim() || 'Not Provided',
+        clientPhone: digits,
         clientSite: quoteForm.clientSite.trim(),
-        projectType: 'Borewell Quotation',
         pipeType: quoteForm.pipeType,
-        notes: quoteForm.notes.trim(),
-        status: 'NEW_LEAD',
-        date: new Date().toISOString().split('T')[0],
+        notes: `${quoteForm.depthFt} ft • ${quoteForm.tankers} tankers • ${quoteForm.notes.trim()}`.trim(),
       });
     }
     setQuoteSent(true);
-    setQuoteForm({ clientName: '', clientPhone: '', clientSite: '', pipeType: '8" Cement Fiber ISI Class 20', notes: '' });
-  }
+    setQuoteForm({
+      clientName: '',
+      clientPhone: '',
+      clientSite: '',
+      depthFt: '810',
+      pipeType: '8" MS / Slotted',
+      tankers: '40',
+      notes: '',
+    });
+  };
   return (
-    <div
-      className={`min-h-screen flex flex-col justify-between ${
-        isDark ? 'bg-[#09090B] text-zinc-100' : 'bg-[#F6F3EC] text-zinc-900'
-      }`}
-    >
-      <div>
-        <div className="bg-[#121316] text-amber-300 text-[10px] sm:text-xs font-mono-num tracking-wider text-center py-1.5 px-3">
-          DRILLTRACK ENGINEERING DESK • AHMEDABAD &amp; GUJARAT • CALL: +91 81416 18229
-        </div>
-        <header
-          className={`sticky top-0 z-30 border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 ${
-            isDark ? 'bg-[#111216]/95 border-zinc-800' : 'bg-white/95 border-stone-300'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#121214] text-[#F5DC8B] font-extrabold flex items-center justify-center border border-amber-500/40">
-              DT
-            </div>
-            <div>
-              <p className="font-extrabold text-sm tracking-tight">DRILLTRACK</p>
-              <p className="text-[11px] opacity-70">Deep-Aquifer Drilling &amp; Tubewell Engineering</p>
-            </div>
+    <div className="dt-unified-shell min-h-screen bg-[#f6f3ea] text-[#121214]">
+      <div className="bg-[#121214] text-[#f5dc8b] text-[11px] font-mono-num py-2 px-4 text-center tracking-wide">
+        DRILLTRACK ENGINEERING DESK • GHATLODIYA, AHMEDABAD • CALL: +91 81416 18229 / 6353045610
+      </div>
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-black/10">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-extrabold tracking-tight">DRILLTRACK</p>
+            <p className="text-[11px] text-zinc-500">
+              {meta.name} • {meta.taxBadge} ({meta.gstin})
+            </p>
           </div>
-          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {[
-              { id: 'HOME', label: 'HOME' },
-              { id: 'SERVICES', label: 'SERVICES' },
-              { id: 'EXECUTED', label: 'EXECUTED PLANS' },
-              { id: 'AI_ENGINEER', label: 'AI ENGINEER' },
-              { id: 'GET_QUOTE', label: 'GET QUOTE' },
+              { id: 'HOME', label: 'Home' },
+              { id: 'SERVICES', label: 'Services' },
+              { id: 'EXECUTED', label: 'Executed Plans' },
+              { id: 'QUOTE', label: 'Get Quote' },
+              { id: 'ERP_DEMO', label: 'ERP License Demo' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setSection(tab.id)}
-                className={`px-3 py-1.5 rounded-lg transition ${
-                  section === tab.id
-                    ? 'bg-[#121214] text-[#F5DC8B]'
-                    : 'opacity-75 hover:opacity-100 hover:bg-zinc-500/10'
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1.5 rounded-xl transition ${
+                  activeTab === tab.id
+                    ? 'bg-[#121214] text-[#f5dc8b]'
+                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                 }`}
               >
                 {tab.label}
               </button>
             ))}
           </nav>
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2">
             <select
               value={selectedCorp}
               onChange={(e) => setSelectedCorp(e.target.value)}
-              className={`px-2.5 py-1.5 rounded-lg font-mono-num font-bold border outline-none ${
-                isDark ? 'bg-[#181A20] border-zinc-700 text-amber-300' : 'bg-[#F6F3EC] border-stone-300 text-zinc-900'
-              }`}
+              aria-label="Billing Division"
+              className="px-2.5 py-1.5 rounded-xl border border-black/15 bg-white text-xs font-bold"
             >
-              <option value="NTC">NTC</option>
-              <option value="STC">STC</option>
-              <option value="GTC">GTC</option>
+              <option value="NTC">NTC (GST)</option>
+              <option value="STC">STC (Non-GST)</option>
+              <option value="GTC">GTC (Non-GST)</option>
             </select>
             <button
               type="button"
-              onClick={() => setSection('CARD')}
-              className={`px-3 py-1.5 rounded-lg font-semibold border ${
-                isDark ? 'border-zinc-700 bg-[#181A20]' : 'border-stone-300 bg-white'
-              }`}
+              onClick={onOpenLogin}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold hover:bg-amber-400"
             >
-              Digital Card
+              ERP / Supervisor Login
             </button>
-            {typeof toggleTheme === 'function' && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className={`px-2.5 py-1.5 rounded-lg border font-bold ${
-                  isDark ? 'border-zinc-700 bg-[#181A20]' : 'border-stone-300 bg-white'
-                }`}
-                title="Toggle Theme"
-              >
-                {isDark ? '☀' : '☾'}
-              </button>
-            )}
-            {typeof onOpenAdminLogin === 'function' && (
-              <button
-                type="button"
-                onClick={onOpenAdminLogin}
-                className="px-3.5 py-1.5 rounded-lg bg-[#121214] text-[#F5DC8B] font-extrabold border border-amber-500/40 hover:bg-zinc-800 transition"
-              >
-                Admin
-              </button>
-            )}
           </div>
-        </header>
-        <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-          {maintenanceMode && (
-            <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-xs font-semibold">
-              Notice: ERP updates are in progress; client consultation &amp; quote requests remain active.
-            </div>
-          )}
-          {section === 'AI_ENGINEER' && (
-            <section
-              className={`rounded-2xl border p-5 sm:p-7 space-y-4 shadow-sm ${
-                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
-              }`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-mono-num uppercase tracking-wider text-amber-600 font-bold">
-                    DRILLTRACK AI ENGINEER • {selectedCorp} ({companyName})
-                  </p>
-                  <h1 className="text-xl sm:text-2xl font-extrabold mt-0.5">
-                    Borewell &amp; Aquifer Consultation
-                  </h1>
-                </div>
-                <input
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  placeholder="Optional Mobile No."
-                  className={`px-3.5 py-2 rounded-xl border text-xs outline-none ${
-                    isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'
-                  }`}
-                />
-              </div>
-              <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-                {messages.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className={`rounded-xl px-4 py-3 text-xs sm:text-sm max-w-3xl ${
-                      m.role === 'user'
-                        ? 'ml-auto bg-[#121214] text-white font-semibold'
-                        : isDark
-                          ? 'bg-[#1C1E26] border border-zinc-800 text-zinc-100'
-                          : 'bg-[#F8F6F1] border border-stone-200 text-zinc-800'
-                    }`}
+        </div>
+      </header>
+      <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+        {activeTab === 'HOME' && (
+          <>
+            <section className="dt-unified-card p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+              <div className="lg:col-span-2 space-y-3">
+                <span className="dt-field-badge">{meta.billingNote}</span>
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+                  Industrial Tubewell Contracting &amp; Live ERP Platform
+                </h1>
+                <p className="text-sm text-zinc-600 max-w-2xl">
+                  Built for owners and site engineers who need verifiable borewell execution, GST/Non-GST billing,
+                  party ledgers, and rig telemetry in one system.
+                </p>
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('QUOTE')}
+                    className="px-4 py-2.5 rounded-xl bg-[#121214] text-[#f5dc8b] text-xs font-bold"
                   >
-                    {m.text}
-                  </div>
-                ))}
+                    Request Site Quotation
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('ERP_DEMO')}
+                    className="px-4 py-2.5 rounded-xl border border-black/15 text-xs font-bold"
+                  >
+                    Inspect ERP License Preview
+                  </button>
+                </div>
               </div>
-              <form onSubmit={handleAskAi} className="flex flex-col sm:flex-row gap-2.5 pt-2">
-                <input
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="તમારો કોઈ પણ સવાલ અહીં લખો (ગુજરાતી અથવા English)..."
-                  className={`flex-1 px-4 py-3 rounded-xl border text-xs sm:text-sm outline-none ${
-                    isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-white border-stone-300'
-                  }`}
-                />
-                <button
-                  type="submit"
-                  className="px-5 py-3 rounded-xl bg-[#121214] text-[#F5DC8B] font-extrabold text-xs sm:text-sm hover:bg-zinc-800 transition"
-                >
-                  Ask AI
-                </button>
-              </form>
+              <div className="rounded-2xl bg-[#f6f3ea] p-4 border border-black/10 space-y-2 text-xs">
+                <p className="font-bold text-amber-800 uppercase tracking-wider">Billing Desk Context</p>
+                <p><span className="text-zinc-500">Firm:</span> <strong>{meta.name}</strong></p>
+                <p><span className="text-zinc-500">Tax Mode:</span> <strong>{meta.taxBadge}</strong></p>
+                <p><span className="text-zinc-500">Reference:</span> <strong>{meta.gstin}</strong></p>
+                <p><span className="text-zinc-500">Authority:</span> <strong>Pratham Patel</strong></p>
+              </div>
             </section>
-          )}
-          {section === 'GET_QUOTE' && (
-            <section
-              className={`rounded-2xl border p-5 sm:p-7 space-y-4 ${
-                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
-              }`}
-            >
-              <h2 className="text-xl font-extrabold">Request Borewell Quotation ({selectedCorp})</h2>
-              <form onSubmit={handleQuoteSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {EXECUTED_PLANS.map((item) => (
+                <div key={item.id} className="dt-unified-card p-5 space-y-1.5">
+                  <p className="text-[11px] font-mono-num text-amber-700 font-bold">{item.ref}</p>
+                  <h2 className="font-bold text-sm">{item.title}</h2>
+                  <p className="text-xs text-zinc-500">{item.area} • {item.depth} • {item.tankers}</p>
+                  <p className="text-sm font-extrabold font-mono-num pt-1">{item.amount}</p>
+                </div>
+              ))}
+            </section>
+          </>
+        )}
+        {activeTab === 'SERVICES' && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {SERVICES_LIST.map((srv) => (
+              <div key={srv.title} className="dt-unified-card p-5 space-y-2">
+                <span className="dt-field-badge">{selectedCorp} SCOPE</span>
+                <h2 className="font-bold text-base">{srv.title}</h2>
+                <p className="text-xs text-zinc-600">{srv.spec}</p>
+              </div>
+            ))}
+          </section>
+        )}
+        {activeTab === 'EXECUTED' && (
+          <section className="dt-unified-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold text-base">Executed Borewell &amp; Labor Records</h2>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-3 py-1.5 rounded-xl bg-[#121214] text-[#f5dc8b] text-xs font-bold"
+              >
+                Print Proof Sheet
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="dt-field-table w-full text-xs text-left">
+                <thead>
+                  <tr><th>Project</th><th>Location</th><th>Depth</th><th>Casing / Work</th><th>Tankers</th><th>Status / Value</th></tr>
+                </thead>
+                <tbody>
+                  {EXECUTED_PLANS.map((p) => (
+                    <tr key={p.id}>
+                      <td className="font-bold">{p.title}</td>
+                      <td>{p.area}</td>
+                      <td className="font-mono-num">{p.depth}</td>
+                      <td>{p.casing}</td>
+                      <td className="font-mono-num">{p.tankers}</td>
+                      <td className="font-mono-num font-bold text-emerald-700">{p.amount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+        {activeTab === 'QUOTE' && (
+          <section className="dt-unified-card p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onSubmit={handleQuoteSubmit} className="lg:col-span-2 space-y-3 text-xs">
+              <h2 className="font-bold text-base">Validated Quotation Request ({meta.code})</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  required
                   value={quoteForm.clientName}
                   onChange={(e) => setQuoteForm({ ...quoteForm, clientName: e.target.value })}
-                  placeholder="Party / Builder Name *"
-                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                  placeholder="Party / Company Name *"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white"
                 />
                 <input
                   value={quoteForm.clientPhone}
                   onChange={(e) => setQuoteForm({ ...quoteForm, clientPhone: e.target.value })}
-                  placeholder="Phone / WhatsApp No."
-                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                  placeholder="10-Digit Mobile *"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white"
                 />
                 <input
-                  required
                   value={quoteForm.clientSite}
                   onChange={(e) => setQuoteForm({ ...quoteForm, clientSite: e.target.value })}
-                  placeholder="Site Location (e.g. Ghatlodiya, Odhav) *"
-                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
+                  placeholder="Site / GIDC / Village *"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white"
                 />
-                <input
+                <select
                   value={quoteForm.pipeType}
                   onChange={(e) => setQuoteForm({ ...quoteForm, pipeType: e.target.value })}
-                  placeholder="Pipe / Casing Spec"
-                  className={`p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
-                />
-                <textarea
-                  rows={3}
-                  value={quoteForm.notes}
-                  onChange={(e) => setQuoteForm({ ...quoteForm, notes: e.target.value })}
-                  placeholder="Depth estimate, logging, gravel pack, compressor flushing notes..."
-                  className={`sm:col-span-2 p-3 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-700' : 'bg-[#FAF8F4] border-stone-300'}`}
-                />
-                <button
-                  type="submit"
-                  className="sm:col-span-2 py-3 rounded-xl bg-amber-500 text-zinc-950 font-extrabold hover:bg-amber-400 transition"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white"
                 >
-                  Submit Quotation Request
-                </button>
-              </form>
-              {quoteSent && (
-                <p className="text-xs font-bold text-emerald-500">
-                  Inquiry submitted to {companyName} ERP Leads!
-                </p>
-              )}
-            </section>
-          )}
-          {(section === 'HOME' || section === 'SERVICES' || section === 'EXECUTED' || section === 'CARD') && (
-            <section
-              className={`rounded-2xl border p-5 sm:p-7 space-y-4 ${
-                isDark ? 'bg-[#14151A] border-zinc-800' : 'bg-white border-stone-300'
-              }`}
-            >
-              <h2 className="text-xl font-extrabold">{companyName} ({selectedCorp})</h2>
-              <p className="text-xs sm:text-sm opacity-80 leading-relaxed">
-                Rotary &amp; DTH tubewell drilling, MS/UPVC/Cement Fiber casing, electrical strata logging,
-                gravel packing, high-CFM air compressor flushing, and submersible pump installation across
-                Ahmedabad &amp; Gujarat.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
-                  <p className="font-bold text-amber-500">Head Office</p>
-                  <p className="mt-1">Ghatlodiya, Ahmedabad - 380061</p>
-                </div>
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
-                  <p className="font-bold text-amber-500">Direct Desk</p>
-                  <p className="mt-1 font-mono-num">+91 81416 18229 / 6353045610</p>
-                </div>
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-[#0C0D11] border-zinc-800' : 'bg-[#FAF8F4] border-stone-200'}`}>
-                  <p className="font-bold text-amber-500">Authority</p>
-                  <p className="mt-1">Pratham Patel</p>
-                </div>
+                  <option value='8" MS / Slotted'>8&quot; MS / Slotted</option>
+                  <option value='8" UPVC Heavy'>8&quot; UPVC Heavy</option>
+                  <option value='Cement Fiber Casing'>Cement Fiber Casing</option>
+                </select>
+                <input
+                  type="number"
+                  min="200"
+                  value={quoteForm.depthFt}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, depthFt: e.target.value })}
+                  placeholder="Depth (FT)"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white font-mono-num"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={quoteForm.tankers}
+                  onChange={(e) => setQuoteForm({ ...quoteForm, tankers: e.target.value })}
+                  placeholder="Tankers (Nos.)"
+                  className="p-2.5 rounded-xl border border-black/15 bg-white font-mono-num"
+                />
               </div>
-            </section>
-          )}
-        </main>
-      </div>
-      <footer
-        className={`border-t px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs ${
-          isDark ? 'bg-[#111216] border-zinc-800 text-zinc-400' : 'bg-white border-stone-300 text-zinc-600'
-        }`}
-      >
-        <span>DRILLTRACK • Ghatlodiya, Ahmedabad - 380061</span>
-        <span>Sole Authority: <strong>Pratham Patel</strong></span>
-      </footer>
-      <AiAssistantFab corp={selectedCorp} isDark={Boolean(isDark)} />
+              <textarea
+                rows={3}
+                value={quoteForm.notes}
+                onChange={(e) => setQuoteForm({ ...quoteForm, notes: e.target.value })}
+                placeholder="Strata / compressor / delivery notes"
+                className="w-full p-2.5 rounded-xl border border-black/15 bg-white"
+              />
+              {quoteError && <p className="text-rose-600 font-semibold">{quoteError}</p>}
+              {quoteSent && <p className="text-emerald-700 font-bold">Inquiry saved to {meta.code} leads desk.</p>}
+              <button type="submit" className="px-5 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-extrabold">
+                Submit Validated Quote
+              </button>
+            </form>
+            <div className="rounded-2xl bg-[#f6f3ea] p-5 border border-black/10 space-y-2 text-xs">
+              <p className="font-bold uppercase tracking-wider text-amber-800">Indicative Estimate</p>
+              <div className="flex justify-between"><span>Base Scope</span><strong className="font-mono-num">₹{estimate.base.toLocaleString('en-IN')}</strong></div>
+              <div className="flex justify-between"><span>Tax ({selectedCorp === 'NTC' ? '18% GST' : 'Non-GST'})</span><strong className="font-mono-num">₹{estimate.gst.toLocaleString('en-IN')}</strong></div>
+              <div className="border-t border-black/10 pt-2 flex justify-between text-sm">
+                <span className="font-bold">Approx. Total</span>
+                <strong className="font-mono-num">₹{estimate.total.toLocaleString('en-IN')}</strong>
+              </div>
+            </div>
+          </section>
+        )}
+        {activeTab === 'ERP_DEMO' && (
+          <section className="dt-unified-card p-6 space-y-4">
+            <h2 className="font-bold text-base">Drilltrack ERP License Capabilities (Contractor Demo)</h2>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              {[
+                { k: 'Multi-Division Billing', v: 'NTC GST + STC/GTC Non-GST invoices & challans' },
+                { k: 'Party & Vendor Ledger', v: 'Live receivables, payables, recovery ratio & aging' },
+                { k: 'Supervisor Field Mode', v: 'PIN-locked rig logs, flushing & tanker entries' },
+                { k: 'Print & Export Ready', v: 'Clean A4 bill sheets, quotes & CSV audit reports' },
+              ].map((m) => (
+                <div key={m.k} className="p-4 rounded-xl bg-[#f6f3ea] border border-black/10">
+                  <p className="font-bold">{m.k}</p>
+                  <p className="text-zinc-600 mt-1">{m.v}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+      <AiAssistantFab corp={selectedCorp} />
     </div>
   );
 }
-export default ClientPortalPanel;
+export default ClientPortal;
+export const ClientPortalPanel = ClientPortal;
