@@ -111,7 +111,7 @@ export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
         DRILLTRACK ENGINEERING DESK • GHATLODIYA, AHMEDABAD • CALL: +91 81416 18229 / 6353045610
       </div>
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-black/10">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3 flex-nowrap overflow-x-auto">
           <div>
             <p className="text-sm font-extrabold tracking-tight">DRILLTRACK</p>
             <p className="text-[11px] text-zinc-500">
@@ -153,7 +153,7 @@ export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
             </select>
             <button
               type="button"
-              onClick={onOpenLogin}
+              onClick={() => { if (typeof onOpenLogin === "function") onOpenLogin(selectedCorp); }}
               className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold hover:bg-amber-400"
             >
               ERP / Supervisor Login
@@ -347,7 +347,7 @@ export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
           </section>
         )}
       </main>
-      <AiAssistantFab corp={selectedCorp} />
+      <div className="no-print"><AiAssistantFab corp={selectedCorp} /></div>
     </div>
   );
 }
