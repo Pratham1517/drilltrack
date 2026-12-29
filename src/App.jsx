@@ -2752,7 +2752,7 @@ export default function App() {
           onEditBill={undefined}
           onOpenLedger={typeof openPartyLedger === 'function' ? openPartyLedger : undefined}
           onPrintBill={typeof printBill === 'function' ? printBill : undefined}
-          onDeleteBill={typeof deleteBill === 'function' ? deleteBill : undefined}
+          onDeleteBill={(d) => handleDeleteDocWithPin(d)}
           onMarkPaid={typeof markBillPaid === 'function' ? markBillPaid : undefined}
           onExportGstr1={typeof exportGstr1 === 'function' ? exportGstr1 : undefined}
         />
@@ -2767,7 +2767,7 @@ export default function App() {
     onEditQuotation={undefined}
     onConvertToBill={typeof convertQuotationToBill === 'function' ? convertQuotationToBill : undefined}
     onPrintQuotation={typeof printQuotation === 'function' ? printQuotation : undefined}
-    onDeleteQuotation={typeof deleteQuotation === 'function' ? deleteQuotation : undefined}
+    onDeleteQuotation={(d) => handleDeleteDocWithPin(d)}
   />
 )}
 
