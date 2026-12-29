@@ -26,23 +26,23 @@ const CORP_META = {
 const EXECUTED_PLANS = [
   {
     id: 'gidc-deep',
-    title: 'GIDC & Industrial Borewells',
+    title: 'Industrial Tubewell Execution',
     area: 'Ahmedabad & Gujarat Corridors',
     depth: '1000+ ft',
     casing: 'MS / Slotted & Air-Lift',
     tankers: 'On-Site Fleet',
     amount: 'Turnkey Scope',
-    ref: 'Verified Execution',
+    ref: 'Verified Field QA',
   },
   {
     id: 'casing-pack',
     title: 'Casing & Gravel Pack Works',
-    area: 'Changodar / Sanand / Odhav Belt',
+    area: 'GIDC & Highway Belt',
     depth: 'Custom Depth',
-    casing: 'MS / UPVC / Cement Fiber',
+    casing: 'MS / UPVC / Fiber',
     tankers: 'Logged Stages',
     amount: 'Contract Basis',
-    ref: 'Field QA',
+    ref: 'Stage Verified',
   },
   {
     id: 'flushing-pump',
