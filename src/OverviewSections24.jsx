@@ -1,3 +1,4 @@
+import { DrilltrackFieldPages } from './DrilltrackFieldPages';
 import React, { useEffect, useMemo, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_sec20_24_telemetry_v1';
 const DEFAULT_SEC_SERIES = {
@@ -248,6 +249,7 @@ export function OverviewSections24(props) {
           );
         })}
       </section>
+      <DrilltrackFieldPages ui={ui} corp={corp} currentComp={currentComp} />
     </div>
   );
 }
