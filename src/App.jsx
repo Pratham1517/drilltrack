@@ -2743,7 +2743,7 @@ export default function App() {
 
           {(activeNav === 'bills' || activeNav === 'bill') && (
   <BillsSection
-          bills={typeof bills !== 'undefined' ? bills : []}
+          bills={((typeof data !== "undefined" && Array.isArray(data?.docs)) ? data.docs : (typeof docs !== "undefined" && Array.isArray(docs) ? docs : (typeof INITIAL_DOCS !== "undefined" ? INITIAL_DOCS : []))) }
           corpName={typeof corpConfig !== 'undefined' ? (corpConfig?.signatory || 'NARNARAYAN TUBEWELL COMPANY') : 'NARNARAYAN TUBEWELL COMPANY'}
           gstin="24IDMPP4157E1ZA"
           searchQuery=""
