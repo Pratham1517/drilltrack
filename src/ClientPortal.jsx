@@ -51,7 +51,7 @@ const SERVICES_LIST = [
   { title: '1200 / 300 CFM Compressor Flushing', spec: 'High-discharge air-lift development & yield testing.' },
   { title: 'Submersible Pump Lowering', spec: 'Riser assembly, cable dressing, panel check & handover.' },
 ];
-export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
+export function ClientPortal({ corp = 'NTC', onOpenAdminLogin, onOpenLogin, onNewLeadSubmit, onSaveLead }) {
   const [selectedCorp, setSelectedCorp] = useState(
     corp === 'STC' || corp === 'GTC' ? corp : 'NTC'
   );
@@ -84,8 +84,8 @@ export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
       return;
     }
     setQuoteError('');
-    if (typeof onSaveLead === 'function') {
-      onSaveLead({
+    const saveLead = onNewLeadSubmit || onSaveLead; if (typeof saveLead === 'function') {
+      saveLead({
         corp: selectedCorp,
         clientName: quoteForm.clientName.trim(),
         clientPhone: digits,
@@ -153,7 +153,7 @@ export function ClientPortal({ corp = 'NTC', onOpenLogin, onSaveLead }) {
             </select>
             <button
               type="button"
-              onClick={() => { if (typeof onOpenLogin === "function") onOpenLogin(selectedCorp); }}
+              onClick={() => { const openGate = onOpenAdminLogin || onOpenLogin; if (typeof openGate === "function") openGate(selectedCorp); }}
               className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold hover:bg-amber-400"
             >
               ERP / Supervisor Login

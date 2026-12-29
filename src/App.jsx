@@ -796,8 +796,7 @@ export default function App() {
       savedPin={savedPin}
       setSavedPin={setSavedPin}
       onBackToClientPortal={() => setShowAdminGate(false)}
-      onLoginSuccess={(corpCode) => {
-        setAuthenticatedCorp(corpCode);
+      onLoginSuccess={(corpCode, roleMode) => { try { localStorage.setItem("dt_role_mode", roleMode || "OWNER"); } catch {} setAuthenticatedCorp(corpCode);
         setShowAdminGate(false);
       }}
     />
