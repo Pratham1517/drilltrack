@@ -1,3 +1,4 @@
+import './drilltrack-field.css';
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
@@ -1544,6 +1545,13 @@ export default function App() {
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
+    const roleMode = (() => {
+    try { return localStorage.getItem('dt_role_mode') || 'OWNER'; } catch { return 'OWNER'; }
+  })();
+  const supervisorBlockedTabs = new Set(['bills', 'quotes', 'parties', 'vendors', 'purchases']);
+  const visibleNavItems = roleMode === 'SUPERVISOR'
+    ? navItems.filter((n) => !supervisorBlockedTabs.has(n.id))
+    : navItems;
   const navItems = [
     { id: 'overview', label: 'Overview', icon: BarChart3, count: 3 },
     { id: 'bills', label: 'Bills', icon: FileText, count: corpInvoices.length },
@@ -1816,7 +1824,7 @@ export default function App() {
           </div>
 
           <nav className="space-y-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.id;
               return (
@@ -2386,10 +2394,10 @@ export default function App() {
                     <tbody>
                       {corpInvoices.map((doc, idx) => (
                         <tr key={doc.id || idx} className="border-b border-zinc-500/10">
-                          <td className="py-2 pr-3 font-mono-num">{doc.docNo || doc.number || idx + 1}</td>
+                          <td className="py-2 pr-3 font-mono-num">{doc.refNo || idx + 1}</td>
                           <td className="py-2 pr-3 font-semibold">{doc.partyName || doc.clientName || 'Party'}</td>
                           <td className="py-2 pr-3 font-mono-num">{doc.date || '-'}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num font-bold">₹{Number(doc.total || doc.amount || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num font-bold">₹{Number(doc.totalAmount || 0).toLocaleString('en-IN')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2440,7 +2448,7 @@ export default function App() {
               <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
                 <div className="flex items-center justify-between">
                   <h2 className="font-display font-bold text-base">Party Ledger ({corp})</h2>
-                  <span className="text-xs font-mono-num text-amber-500">{partySummary.length} Parties</span>
+                  <span className="text-xs font-mono-num text-amber-500">{partySummaries.length} Parties</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
@@ -2453,12 +2461,12 @@ export default function App() {
                       </tr>
                     </thead>
                     <tbody>
-                      {partySummary.map((p, idx) => (
-                        <tr key={p.name || idx} className="border-b border-zinc-500/10">
-                          <td className="py-2 pr-3 font-semibold">{p.name}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num">₹{Number(p.billed || 0).toLocaleString('en-IN')}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num text-emerald-500">₹{Number(p.received || 0).toLocaleString('en-IN')}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num text-rose-400">₹{Number(p.due || 0).toLocaleString('en-IN')}</td>
+                      {partySummaries.map((p, idx) => (
+                        <tr key={p.partyName || idx} className="border-b border-zinc-500/10">
+                          <td className="py-2 pr-3 font-semibold">{p.partyName}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num">₹{Number(p.totalBilled || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num text-emerald-500">₹{Number(p.totalPaid || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num text-rose-400">₹{Number(p.totalDue || 0).toLocaleString('en-IN')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2845,7 +2853,7 @@ export default function App() {
       </div>
 
       <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-1 py-1.5 flex items-center justify-around print:hidden ${ui.sidebarBg}`}>
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const active = activeNav === item.id;
           return (
