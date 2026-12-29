@@ -2367,7 +2367,105 @@ export default function App() {
               </div>
             )}
 
-            {activeNav === 'vendors' && (
+                        {activeNav === 'bills' && (
+              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-base">Bills &amp; Invoices ({corp})</h2>
+                  <span className="text-xs font-mono-num text-amber-500">{corpInvoices.length} Records</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-zinc-500/20 text-zinc-400">
+                        <th className="py-2 pr-3">No.</th>
+                        <th className="py-2 pr-3">Party</th>
+                        <th className="py-2 pr-3">Date</th>
+                        <th className="py-2 pr-3 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {corpInvoices.map((doc, idx) => (
+                        <tr key={doc.id || idx} className="border-b border-zinc-500/10">
+                          <td className="py-2 pr-3 font-mono-num">{doc.docNo || doc.number || idx + 1}</td>
+                          <td className="py-2 pr-3 font-semibold">{doc.partyName || doc.clientName || 'Party'}</td>
+                          <td className="py-2 pr-3 font-mono-num">{doc.date || '-'}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num font-bold">₹{Number(doc.total || doc.amount || 0).toLocaleString('en-IN')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+            {activeNav === 'quotes' && (
+              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-base">Quotations &amp; BOQ ({corp})</h2>
+                  <span className="text-xs font-mono-num text-amber-500">{corpQuotes.length} Quotes</span>
+                </div>
+                {corpQuotes.length === 0 ? (
+                  <p className="text-xs text-zinc-400">No quotations saved yet for {corp}. Use + Quote in header to create one.</p>
+                ) : (
+                  <div className="space-y-2 text-xs">
+                    {corpQuotes.map((q, idx) => (
+                      <div key={q.id || idx} className={`p-3 rounded-xl flex justify-between ${ui.innerBoxBg}`}>
+                        <span className="font-semibold">{q.partyName || q.clientName || 'Quote'}</span>
+                        <span className="font-mono-num">₹{Number(q.total || q.amount || 0).toLocaleString('en-IN')}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+            {activeNav === 'leads' && (
+              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-base">Leads &amp; AI Inquiries ({corp})</h2>
+                  <span className="text-xs font-mono-num text-amber-500">{allLeads.length} Total</span>
+                </div>
+                <div className="space-y-2 text-xs">
+                  {allLeads.map((l, idx) => (
+                    <div key={l.id || idx} className={`p-3 rounded-xl flex flex-wrap justify-between gap-2 ${ui.innerBoxBg}`}>
+                      <div>
+                        <p className="font-bold">{l.clientName || l.name || 'Inquiry'}</p>
+                        <p className="text-zinc-400">{l.clientSite || l.site || ''} • {l.clientPhone || l.phone || ''}</p>
+                      </div>
+                      <span className="font-mono-num text-amber-500">{l.corp || corp}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            {activeNav === 'parties' && (
+              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-base">Party Ledger ({corp})</h2>
+                  <span className="text-xs font-mono-num text-amber-500">{partySummary.length} Parties</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-zinc-500/20 text-zinc-400">
+                        <th className="py-2 pr-3">Party</th>
+                        <th className="py-2 pr-3 text-right">Billed</th>
+                        <th className="py-2 pr-3 text-right">Received</th>
+                        <th className="py-2 pr-3 text-right">Due</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {partySummary.map((p, idx) => (
+                        <tr key={p.name || idx} className="border-b border-zinc-500/10">
+                          <td className="py-2 pr-3 font-semibold">{p.name}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num">₹{Number(p.billed || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num text-emerald-500">₹{Number(p.received || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-2 pr-3 text-right font-mono-num text-rose-400">₹{Number(p.due || 0).toLocaleString('en-IN')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}            {activeNav === 'vendors' && (
               <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
                 <div className="flex items-center justify-between">
                   <div>
