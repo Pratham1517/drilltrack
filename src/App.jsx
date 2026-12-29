@@ -3,14 +3,13 @@ import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
 // import SkoteAdminWorkspace from './components/SkoteAdminWorkspace';
 import React, { useState, useEffect, useRef } from 'react';
+import { DtChartErrorBoundary, DtOverviewCharts } from './components/OverviewVisuals';
 import { Lock, CheckCircle2, FileText, Users, Wrench, Search, Plus, Download, Upload, Trash2, Send, MapPin, X, BarChart3, ChevronDown, FileCheck2, Printer, Sun, Moon, Award, Edit3, QrCode, ShieldAlert, Receipt, Cloud, ArrowRightLeft, BellRing, Settings, TrendingUp, Activity, Truck, Droplets, CalendarDays, Inbox, Building2, FileSpreadsheet, CheckCheck, ClipboardList } from "lucide-react";
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
-// import css from '../src/index.css'
-import '../src/index.css';
-
+import { ErpWorkspaceTabs, AiAssistantFab } from './erpExtensions';
 
 function getDocPaid(doc) {
   if (!doc) return 0;
@@ -70,12 +69,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: '1001, Shapath 1, S.G. Highway, Bodakdev, Ahmedabad',
     phone: '',
-    scope: '200 Ft � 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
+    scope: '200 Ft • 8" Cement Fiber ISI Class 20 + Airline & Mud Lifting',
     footage: 200,
     rate: 730,
     totalAmount: 256768,
     receivedAmount: 256768,
-    payments: [{ id: 601, amount: 256768, mode: 'Settled / Paid', refNo: '2026-27/006', bankName: 'HDFC', date: '2026-09-21' }],
+    payments: [{ id: 601, amount: 256768, mode: 'RTGS', refNo: '2026-27/006', bankName: 'HDFC', date: '2026-09-21' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -106,7 +105,7 @@ const INITIAL_DOCS = [
     rate: 9500,
     totalAmount: 17110,
     receivedAmount: 17110,
-    payments: [{ id: 501, amount: 17110, mode: 'Settled / Paid', refNo: '2026-27/005', bankName: 'HDFC', date: '2026-08-21' }],
+    payments: [{ id: 501, amount: 17110, mode: 'RTGS', refNo: '2026-27/005', bankName: 'HDFC', date: '2026-08-21' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -134,7 +133,7 @@ const INITIAL_DOCS = [
     rate: 52956,
     totalAmount: 62488,
     receivedAmount: 62488,
-    payments: [{ id: 401, amount: 62488, mode: 'Settled / Paid', refNo: '2026-27/004', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 401, amount: 62488, mode: 'RTGS', refNo: '2026-27/004', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -156,12 +155,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Opp. Star Bazar, Satellite, Ahmedabad',
     phone: '',
-    scope: '880 Ft � 8" x 6.35mm JINDAL Pipe (44 Nos)',
+    scope: '880 Ft • 8" x 6.35mm JINDAL Pipe (44 Nos)',
     footage: 880,
     rate: 625,
     totalAmount: 696702,
     receivedAmount: 696702,
-    payments: [{ id: 301, amount: 696702, mode: 'Settled / Paid', refNo: '2026-27/003', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 301, amount: 696702, mode: 'RTGS', refNo: '2026-27/003', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -189,7 +188,7 @@ const INITIAL_DOCS = [
     rate: 50000,
     totalAmount: 249181,
     receivedAmount: 249181,
-    payments: [{ id: 201, amount: 249181, mode: 'Settled / Paid', refNo: '2026-27/002', bankName: 'HDFC', date: '2026-07-02' }],
+    payments: [{ id: 201, amount: 249181, mode: 'RTGS', refNo: '2026-27/002', bankName: 'HDFC', date: '2026-07-02' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -221,7 +220,7 @@ const INITIAL_DOCS = [
     rate: 222325,
     totalAmount: 524687,
     receivedAmount: 524687,
-    payments: [{ id: 101, amount: 524687, mode: 'Settled / Paid', refNo: '2026-27/001', bankName: 'HDFC', date: '2026-04-08' }],
+    payments: [{ id: 101, amount: 524687, mode: 'RTGS', refNo: '2026-27/001', bankName: 'HDFC', date: '2026-04-08' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -243,12 +242,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Jodhpur, Ahmedabad',
     phone: '',
-    scope: '810 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '810 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 810,
     rate: 618,
     totalAmount: 576580,
     receivedAmount: 576580,
-    payments: [{ id: 707, amount: 576580, mode: 'Settled / Paid', refNo: 'STC/007', bankName: 'HDFC', date: '2026-06-08' }],
+    payments: [{ id: 707, amount: 576580, mode: 'RTGS', refNo: 'STC/007', bankName: 'HDFC', date: '2026-06-08' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -270,12 +269,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Odhav, Ahmedabad',
     phone: '',
-    scope: '1010 Ft � 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
+    scope: '1010 Ft • 8" MS Casing, Rotary Drilling, Logging, Tanker & Air Compressor',
     footage: 1010,
     rate: 1338,
     totalAmount: 1390380,
     receivedAmount: 1390380,
-    payments: [{ id: 706, amount: 1390380, mode: 'Settled / Paid', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
+    payments: [{ id: 706, amount: 1390380, mode: 'RTGS', refNo: 'STC/006', bankName: 'HDFC', date: '2026-04-18' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -298,12 +297,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ghatlodiya, Ahmedabad',
     phone: '',
-    scope: '590 Ft (295ft x 2 Bor) � 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
+    scope: '590 Ft (295ft x 2 Bor) • 8" Cement Fiber ISI Class 15 + Recharge Screen & Gravel',
     footage: 590,
     rate: 675,
     totalAmount: 644650,
     receivedAmount: 644650,
-    payments: [{ id: 705, amount: 644650, mode: 'Settled / Paid', refNo: 'STC/005', bankName: 'HDFC', date: '2026-04-24' }],
+    payments: [{ id: 705, amount: 644650, mode: 'RTGS', refNo: 'STC/005', bankName: 'HDFC', date: '2026-04-24' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -333,12 +332,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '860 Ft � 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
+    scope: '860 Ft • 18" Borehole for 8" Pipe + 8mm Gravel, Clay Ball & Compressor',
     footage: 860,
     rate: 350,
     totalAmount: 424200,
     receivedAmount: 424200,
-    payments: [{ id: 704, amount: 424200, mode: 'Settled / Paid', refNo: 'STC/004', bankName: 'HDFC', date: '2026-02-27' }],
+    payments: [{ id: 704, amount: 424200, mode: 'RTGS', refNo: 'STC/004', bankName: 'HDFC', date: '2026-02-27' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -371,7 +370,7 @@ const INITIAL_DOCS = [
     rate: 20000,
     totalAmount: 46000,
     receivedAmount: 46000,
-    payments: [{ id: 703, amount: 46000, mode: 'Settled / Paid', refNo: 'STC/003', bankName: 'HDFC', date: '2026-01-09' }],
+    payments: [{ id: 703, amount: 46000, mode: 'RTGS', refNo: 'STC/003', bankName: 'HDFC', date: '2026-01-09' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -394,12 +393,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'South Bopal, Ahmedabad',
     phone: '',
-    scope: '910 Ft � 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
+    scope: '910 Ft • 18" Borehole for 8" Pipe, Kapchi/Clay Packing & Break Washing',
     footage: 910,
     rate: 421,
     totalAmount: 383110,
     receivedAmount: 383110,
-    payments: [{ id: 702, amount: 383110, mode: 'Settled / Paid', refNo: 'STC/002', bankName: 'HDFC', date: '2026-01-09' }],
+    payments: [{ id: 702, amount: 383110, mode: 'RTGS', refNo: 'STC/002', bankName: 'HDFC', date: '2026-01-09' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -421,12 +420,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '890 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '890 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 890,
     rate: 552,
     totalAmount: 491280,
     receivedAmount: 491280,
-    payments: [{ id: 801, amount: 491280, mode: 'Settled / Paid', refNo: 'GTC/001', bankName: 'IDFC FIRST', date: '2026-06-25' }],
+    payments: [{ id: 801, amount: 491280, mode: 'RTGS', refNo: 'GTC/001', bankName: 'IDFC FIRST', date: '2026-06-25' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -448,12 +447,12 @@ const INITIAL_DOCS = [
     poNo: '',
     location: 'Ognaj, Ahmedabad',
     phone: '',
-    scope: '880 Ft � 8" MS New Tubewell Drilling on Labour Basis',
+    scope: '880 Ft • 8" MS New Tubewell Drilling on Labour Basis',
     footage: 880,
     rate: 482,
     totalAmount: 424160,
     receivedAmount: 424160,
-    payments: [{ id: 802, amount: 424160, mode: 'Settled / Paid', refNo: 'GTC/002', bankName: 'IDFC FIRST', date: '2026-08-01' }],
+    payments: [{ id: 802, amount: 424160, mode: 'RTGS', refNo: 'GTC/002', bankName: 'IDFC FIRST', date: '2026-08-01' }],
     materialCost: 0,
     rigCost: 0,
     labourCost: 0,
@@ -517,9 +516,6 @@ export default function App() {
   });
 
   const [activeNav, setActiveNav] = useState('overview');
-  const [moduleViewMode, setModuleViewMode] = useState('CHARTS');
-  const [quickAuditForm, setQuickAuditForm] = useState({ category: 'Flushing / Compressor', note: '', amount: '' });
-  const [quickAuditSaved, setQuickAuditSaved] = useState(false);
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null);
   const [editingDocId, setEditingDocId] = useState(null);
@@ -537,7 +533,7 @@ export default function App() {
 
   const requireMasterPin = (title, actionCallback) => {
     setGuardInput('');
-    setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel નો જ માન્ય PIN દાખલ કરો.');
+    setGuardError('');
     setPinGuard({
       open: true,
       title,
@@ -554,7 +550,7 @@ export default function App() {
     if (guardInput === savedPin) {
       if (pinGuard.onVerified) pinGuard.onVerified();
     } else {
-      setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel નો જ માન્ય PIN દાખલ કરો.');
+      setGuardError('Invalid Master PIN. Enter Pratham Patel Master PIN to unlock.');
       setGuardInput('');
     }
   };
@@ -796,12 +792,14 @@ export default function App() {
       savedPin={savedPin}
       setSavedPin={setSavedPin}
       onBackToClientPortal={() => setShowAdminGate(false)}
-      onLoginSuccess={(corpCode, roleMode) => { try { localStorage.setItem("dt_role_mode", roleMode || "OWNER"); } catch {} setAuthenticatedCorp(corpCode);
+      onLoginSuccess={(corpCode) => {
+        setAuthenticatedCorp(corpCode);
         setShowAdminGate(false);
       }}
     />
   );
 }
+
 
   const corp = authenticatedCorp;
   const currentComp = (Array.isArray(COMPANIES) ? COMPANIES : []).find((c) => c.code === corp) || COMPANIES[0];
@@ -907,7 +905,15 @@ export default function App() {
     Number(d.labourCost || 0) +
     getLinkedExpenseTotal(d.id);
 
-  const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));
+  const getDocDue = (d) => Math.max(0, Number(d.totalAmount || 0) - Number(d.receivedAmount || 0));/* dt-voucher-ledger-helper */
+const buildVoucherEntry = ({ amount, mode = 'RTGS', refNo = '', bankName = 'HDFC', date = '' }) => ({
+  id: Date.now(),
+  amount: Number(amount || 0),
+  mode: String(mode || 'RTGS').toUpperCase(),
+  refNo: String(refNo || '').trim() || 'SELF-REF',
+  bankName: String(bankName || 'HDFC').trim(),
+  date: date || new Date().toISOString().slice(0, 10),
+});
   const getDocSettled = (d) => Number(d.totalAmount || 0) > 0 && getDocDue(d) <= 0;
   const getDocStageLabel = (d) => {
     if (getDocSettled(d)) return 'SETTLED IN FULL';
@@ -1076,7 +1082,8 @@ export default function App() {
       const nextStore = {
         ...store,
         docs: store.docs.map((d) =>
-          d.id === docItem.id ? {
+          d.id === docItem.id
+            ? {
                 ...d,
                 receivedAmount: Number(d.totalAmount),
                 stage: 'PAID IN FULL',
@@ -1122,7 +1129,8 @@ export default function App() {
       nextStore = {
         ...store,
         docs: store.docs.map((d) =>
-          d.id === editingDocId ? {
+          d.id === editingDocId
+            ? {
                 ...d,
                 type: form.docType,
                 partyName: form.partyName,
@@ -1359,7 +1367,7 @@ export default function App() {
   };
 
   const shareChallanWhatsApp = (ch) => {
-    const msg = `*MATERIAL DELIVERY CHALLAN � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
+    const msg = `*MATERIAL DELIVERY CHALLAN • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0A*Challan No:* ${ch.challanNo} (${ch.date})%0A*Site Destination:* ${ch.siteName}%0A*Material Dispatched:* ${ch.itemName}%0A*Quantity:* ${ch.qtySent} ${ch.unit}%0A*Vehicle No:* ${ch.vehicleNo}%0A*Authorized By:* ${currentBank.signatory}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1439,26 +1447,26 @@ export default function App() {
   const handleAdminPinChange = (e) => {
     e.preventDefault();
     if (pinChangeForm.oldPin !== savedPin) {
-      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
+      setPinChangeMsg('Current PIN  !');
       return;
     }
     if (!/^\d{4}$/.test(pinChangeForm.newPin)) {
-      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
+      setPinChangeMsg(' PIN 4   .');
       return;
     }
     if (pinChangeForm.newPin !== pinChangeForm.confirmPin) {
-      setPinChangeMsg('બંને નવા PIN મળતા નથી.');
+      setPinChangeMsg('  PIN  .');
       return;
     }
     handleUpdateMasterPin(pinChangeForm.newPin);
     setPinChangeForm({ oldPin: '', newPin: '', confirmPin: '' });
-    setPinChangeMsg('બંને નવા PIN મળતા નથી.');
+    setPinChangeMsg('Master PIN     Cloud    !');
   };
 
   const sendWhatsAppReminder = (docItem) => {
     const due = getDocDue(docItem);
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*Payment Reminder � ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ?${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ?${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ?${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
+    const msg = `*Payment Reminder • ${(currentComp?.name || "Narnarayan Tubewell Company")}*%0ANamaste *${docItem.partyName}*,%0ARegarding Site: *${docItem.location}* (Ref: ${docItem.refNo})%0A*Total Billed:* ₹${Number(docItem.totalAmount).toLocaleString('en-IN')}%0A*Received:* ₹${Number(docItem.receivedAmount || 0).toLocaleString('en-IN')}%0A*Pending Balance Due:* ₹${due.toLocaleString('en-IN')}%0A%0A*Bank Details for RTGS/NEFT:*%0AA/c Name: ${currentBank.accountName}%0ABank: ${currentBank.bankName}%0AA/c No: ${currentBank.accountNo}%0AIFSC: ${currentBank.ifsc}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1533,7 +1541,7 @@ export default function App() {
     const gstText = studioApplyGst ? `%0AGSTIN: ${currentComp.gst} (18% GST Incl.)` : '';
     const bankText = `%0A*Bank:* ${currentBank.bankName} | A/c: ${currentBank.accountNo} | IFSC: ${currentBank.ifsc}`;
     const upiText = currentBank.upiId ? `%0A*UPI ID:* ${currentBank.upiId}` : '';
-    const msg = `*${(currentComp?.name || "Narnarayan Tubewell Company")}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ?${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ?${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ?${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
+    const msg = `*${(currentComp?.name || "Narnarayan Tubewell Company")}*${gstText}%0ADoc: ${studioDoc.type.toUpperCase()} (${studioDoc.refNo})%0AParty: ${studioDoc.partyName}%0ASite: ${studioDoc.location}%0ATotal Depth: ${studioDepth} FT%0AGrand Total: ₹${studioGrandTotal.toLocaleString('en-IN')}%0AReceived: ₹${studioReceived.toLocaleString('en-IN')}%0ABalance Due: ₹${studioDue.toLocaleString('en-IN')}${bankText}${upiText}`;
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
 
@@ -1591,7 +1599,7 @@ export default function App() {
                   {stageBadgeText}
                 </span>
                 <span className="text-[11px] font-mono-num text-zinc-400">
-                  {docItem.refNo} � {docItem.chopdaPage || 'Page 01'}
+                  {docItem.refNo} • {docItem.chopdaPage || 'Page 01'}
                 </span>
               </div>
 
@@ -1636,27 +1644,31 @@ export default function App() {
               <div className={`grid grid-cols-3 gap-2 p-3 rounded-xl text-[11px] ${ui.innerBoxBg}`}>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Gross Bill</span>
-                  <span className="font-mono-num font-bold"> ? {Number(docItem.totalAmount).toLocaleString('en-IN')}
+                  <span className="font-mono-num font-bold">
+                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Site Cost</span>
-                  <span className="font-mono-num font-bold text-zinc-400"> ? {siteCost.toLocaleString('en-IN')}
+                  <span className="font-mono-num font-bold text-zinc-400">
+                    ₹{siteCost.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-400 block text-[10px]">Net Profit</span>
-                  <span className="font-mono-num font-bold text-emerald-500"> ? {siteProfit.toLocaleString('en-IN')}
+                  <span className="font-mono-num font-bold text-emerald-500">
+                    ₹{siteProfit.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
 
               <div className={`flex flex-wrap items-center justify-between gap-2 pt-3 border-t ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
                 <div>
-                  <p className="text-sm font-extrabold font-mono-num"> ? {Number(docItem.totalAmount).toLocaleString('en-IN')}
+                  <p className="text-sm font-extrabold font-mono-num">
+                    ₹{Number(docItem.totalAmount).toLocaleString('en-IN')}
                   </p>
                   <p className={`text-[11px] font-bold font-mono-num ${isPaid ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isPaid ? 'Due: ₹0' : `Due: ?${due.toLocaleString('en-IN')}`}
+                    {isPaid ? 'Due: ₹0' : `Due: ₹${due.toLocaleString('en-IN')}`}
                   </p>
                 </div>
 
@@ -1857,7 +1869,8 @@ export default function App() {
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Total Due</span>
-              <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}> ₹{groupTotalDue.toLocaleString('en-IN')}
+              <span className={`font-mono-num font-bold ${groupTotalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                ₹{groupTotalDue.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
@@ -1929,7 +1942,7 @@ export default function App() {
               >
                 {COMPANIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} � {c.name}
+                    {c.code} • {c.name}
                   </option>
                 ))}
               </select>
@@ -1994,482 +2007,426 @@ export default function App() {
 
           <main className="p-4 sm:p-6 space-y-6">
             {activeNav === 'overview' && (
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h1 className="font-display font-bold text-xl tracking-tight">
-                      {currentComp?.name || 'Narnarayan Tubewell Company'} Dashboard
-                    </h1>
-                    <p className="text-xs text-zinc-400">
-                      {corp} • {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || 'ERP')} • {todayIso}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-mono-num">
-                    <span className={`px-3 py-1.5 rounded-xl font-bold ${ui.innerBoxBg}`}>
-                      Group: ₹{groupTotalBilled.toLocaleString('en-IN')}
-                    </span>
-                    <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/25">
-                      Recovery: {collectionPercent}%
-                    </span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-                  <div className="xl:col-span-8 space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
-                        <div>
-                          <p className="text-xs text-zinc-400 font-medium">Total Billed Turnover</p>
-                          <p className="text-2xl font-extrabold font-mono-num mt-1.5">
-                            ₹{totalBilled.toLocaleString('en-IN')}
-                          </p>
-                          <p className="text-[11px] text-emerald-500 font-mono-num mt-1">
-                            Collected: ₹{totalReceived.toLocaleString('en-IN')}
-                          </p>
+              <div className={`rounded-3xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${ui.cardBg}`}>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">DIVISION PURCHASES (PIPE/MOTOR/GRAVEL)</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1">
+                    ₹{(store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-zinc-500/15 space-y-1.5 text-[11px]">
+                    {['Pipe', 'Motor', 'Gravel'].map((cat) => {
+                      const rows = (store.purchases || []).filter((p) => p.corp === corp && String(p.category || p.type || '').toLowerCase().includes(cat.toLowerCase()));
+                      const sum = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+                      return (
+                        <div key={cat} className="flex items-center justify-between text-zinc-500">
+                          <span>{cat} ({rows.length})</span>
+                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
                         </div>
-                        <div className="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center font-mono-num font-bold">
-                          ₹
-                        </div>
-                      </div>
-                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
-                        <div>
-                          <p className="text-xs text-zinc-400 font-medium">Site &amp; Rig Expenses</p>
-                          <p className="text-2xl font-extrabold font-mono-num text-amber-500 mt-1.5">
-                            ₹{totalExpensesAll.toLocaleString('en-IN')}
-                          </p>
-                          <p className="text-[11px] text-zinc-400 font-mono-num mt-1">
-                            Purchases: ₹{corpPurchases.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-IN')}
-                          </p>
-                        </div>
-                        <div className="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center font-mono-num font-bold">
-                          EXP
-                        </div>
-                      </div>
-                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
-                        <div>
-                          <p className="text-xs text-zinc-400 font-medium">Net Pocket Profit</p>
-                          <p className="text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5">
-                            ₹{netProfit.toLocaleString('en-IN')}
-                          </p>
-                          <p className="text-[11px] text-emerald-500 font-mono-num mt-1">
-                            Margin: {profitMargin}%
-                          </p>
-                        </div>
-                        <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-mono-num font-bold">
-                          %
-                        </div>
-                      </div>
-                      <div className={`rounded-2xl p-5 flex items-center justify-between ${ui.cardBg}`}>
-                        <div>
-                          <p className="text-xs text-zinc-400 font-medium">Drilled Footage &amp; Bills</p>
-                          <p className="text-2xl font-extrabold font-mono-num mt-1.5">
-                            {totalFootage.toLocaleString('en-IN')} FT
-                          </p>
-                          <p className="text-[11px] text-zinc-400 font-mono-num mt-1">
-                            {corpInvoices.length} Bills • {corpQuotes.length} Quotes
-                          </p>
-                        </div>
-                        <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-mono-num font-bold">
-                          FT
-                        </div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                      <div className={`md:col-span-7 rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-display font-bold text-sm">Division Ledger Breakdown</h3>
-                          <span className="text-[11px] font-mono-num text-zinc-400">{corp}</span>
-                        </div>
-                        {[
-                          { label: 'Bills / Invoices', val: totalBilled, color: 'bg-indigo-500' },
-                          { label: 'Received Payments', val: totalReceived, color: 'bg-emerald-500' },
-                          { label: 'Pending Due', val: totalDue, color: 'bg-rose-500' },
-                          { label: 'Site Expenses', val: totalExpensesAll, color: 'bg-amber-500' },
-                        ].map((row) => {
-                          const pct = totalBilled > 0 ? Math.min(100, Math.round((row.val / totalBilled) * 100)) : 0;
-                          return (
-                            <div key={row.label} className="space-y-1 text-xs">
-                              <div className="flex justify-between font-mono-num">
-                                <span>{row.label}</span>
-                                <span className="font-bold">₹{row.val.toLocaleString('en-IN')}</span>
-                              </div>
-                              <div className="w-full h-1.5 rounded-full bg-zinc-500/15 overflow-hidden">
-                                <div className={`h-full ${row.color}`} style={{ width: `${pct}%` }} />
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className={`md:col-span-5 rounded-2xl p-5 flex flex-col items-center justify-center text-center space-y-2 ${ui.cardBg}`}>
-                        <div className="w-32 h-16 rounded-t-full border-[12px] border-b-0 border-emerald-500/80 flex items-end justify-center" />
-                        <p className="text-xl font-extrabold font-mono-num">{collectionPercent}%</p>
-                        <p className="text-[11px] text-zinc-400">Collection Recovery Ratio</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="xl:col-span-4 space-y-4">
-                    <div className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-display font-bold text-sm">Billing Statistics</h3>
-                        <span className="text-[11px] font-mono-num text-zinc-400">Today: ₹{todayBilled.toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-zinc-500/20">
-                        {[
-                          { label: 'Bill', h: Math.max(18, collectionPercent), c: 'bg-indigo-500' },
-                          { label: 'Paid', h: Math.max(14, Math.min(100, collectionPercent)), c: 'bg-emerald-500' },
-                          { label: 'Due', h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalDue / totalBilled) * 100))) : 12, c: 'bg-rose-500' },
-                          { label: 'Exp', h: totalBilled > 0 ? Math.max(10, Math.min(100, Math.round((totalExpensesAll / totalBilled) * 100))) : 14, c: 'bg-amber-500' },
-                        ].map((bar) => (
-                          <div key={bar.label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                            <div className={`w-full max-w-[28px] rounded-t-md ${bar.c}`} style={{ height: `${bar.h}%` }} />
-                            <span className="text-[10px] font-mono-num text-zinc-400">{bar.label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className={`rounded-2xl p-5 space-y-3 ${ui.cardBg}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-zinc-400">Market Recovery Due</span>
-                        <button onClick={() => setActiveNav('bills')} className="text-[11px] font-bold text-amber-500 hover:underline">
-                          Bills →
-                        </button>
-                      </div>
-                      <p className={`text-2xl font-extrabold font-mono-num ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                        ₹{totalDue.toLocaleString('en-IN')}
-                      </p>
-                      <div className="pt-2 border-t border-zinc-500/20 flex items-center justify-between text-xs">
-                        <span className="text-zinc-400">Group Due (All)</span>
-                        <span className="font-mono-num font-bold">₹{groupTotalDue.toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-400">Bank / UPI</span>
-                        <span className="font-mono-num font-bold text-emerald-500">{currentBank.bankName}</span>
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
-                <div className={`rounded-2xl p-5 space-y-4 ${ui.cardBg}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-display font-bold text-sm">ERP Operations &amp; Audit Sections (24 Modules)</h3>
-                      <p className="text-[11px] text-zinc-400">Interactive Charts, Audit Reports &amp; Live Forms for {corp}</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                      {[
-                        { id: 'CHARTS', label: 'Charts' },
-                        { id: 'REPORTS', label: 'Reports' },
-                        { id: 'FORMS', label: 'Forms' },
-                      ].map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setModuleViewMode(m.id)}
-                          className={`px-3 py-1 rounded-lg font-bold transition ${
-                            moduleViewMode === m.id
-                              ? 'bg-[#121214] text-[#F5DC8B]'
-                              : `${ui.innerBoxBg} text-zinc-400 hover:text-zinc-100`
-                          }`}
-                        >
-                          {m.label}
-                        </button>
-                      ))}
-                    </div>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">SITE &amp; RIG EXPENSES</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1 text-amber-500">
+                    ₹{corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString('en-IN')}
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-zinc-500/15 space-y-1.5 text-[11px]">
+                    {['Pipes & Material', 'Diesel & Rig', 'Labour'].map((cat) => {
+                      const rows = corpExpenses.filter((e) => String(e.category || '').toLowerCase().includes(cat.split(' ')[0].toLowerCase()));
+                      const sum = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+                      return (
+                        <div key={cat} className="flex items-center justify-between text-zinc-500">
+                          <span>{cat.split(' ')[0]} ({rows.length})</span>
+                          <span className="font-mono-num font-semibold text-zinc-700 dark:text-zinc-200">₹{sum.toLocaleString('en-IN')}</span>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {moduleViewMode === 'CHARTS' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className={`p-4 rounded-xl border border-zinc-500/15 space-y-3 ${ui.innerBoxBg}`}>
-                        <p className="text-xs font-bold">Division Financial Chart ({corp})</p>
-                        {[
-                          { k: 'Billed', v: totalBilled, c: 'bg-indigo-500' },
-                          { k: 'Collected', v: totalReceived, c: 'bg-emerald-500' },
-                          { k: 'Expenses', v: totalExpensesAll, c: 'bg-amber-500' },
-                          { k: 'Due', v: totalDue, c: 'bg-rose-500' },
-                        ].map((row) => {
-                          const maxV = Math.max(1, totalBilled, totalExpensesAll, totalDue);
-                          const pct = Math.min(100, Math.round((row.v / maxV) * 100));
-                          return (
-                            <div key={row.k} className="space-y-1 text-xs">
-                              <div className="flex justify-between font-mono-num">
-                                <span>{row.k}</span>
-                                <span>₹{Number(row.v || 0).toLocaleString('en-IN')}</span>
-                              </div>
-                              <div className="h-2 rounded-full bg-zinc-500/15 overflow-hidden">
-                                <div className={`h-full ${row.c}`} style={{ width: `${pct}%` }} />
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className={`p-4 rounded-xl border border-zinc-500/15 space-y-3 ${ui.innerBoxBg}`}>
-                        <p className="text-xs font-bold">Group Coverage &amp; Rig Load</p>
-                        <div className="grid grid-cols-2 gap-2.5 text-xs font-mono-num">
-                          <div className="p-3 rounded-lg bg-black/10">
-                            <p className="text-[10px] text-zinc-400">Group Billed</p>
-                            <p className="text-base font-extrabold mt-0.5">₹{groupTotalBilled.toLocaleString('en-IN')}</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-black/10">
-                            <p className="text-[10px] text-zinc-400">Group Due</p>
-                            <p className="text-base font-extrabold text-rose-500 mt-0.5">₹{groupTotalDue.toLocaleString('en-IN')}</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-black/10">
-                            <p className="text-[10px] text-zinc-400">Drilled Footage</p>
-                            <p className="text-base font-extrabold mt-0.5">{totalFootage.toLocaleString('en-IN')} FT</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-black/10">
-                            <p className="text-[10px] text-zinc-400">Active Rigs</p>
-                            <p className="text-base font-extrabold text-emerald-500 mt-0.5">{typeof rigsList !== 'undefined' && Array.isArray(rigsList) ? rigsList.length : 0}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {moduleViewMode === 'REPORTS' && (
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-zinc-400">Audit Snapshot • {corp} • Signatory: Pratham Patel</span>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const rows = [
-                                ['Section', 'Module', 'Metric'],
-                                ['01', 'Group Turnover Rollup', `INR ${groupTotalBilled}`],
-                                ['02', 'Active Division Bills', `${corpInvoices.length}`],
-                                ['05', 'Party Ledger Due', `INR ${totalDue}`],
-                                ['11', 'Daily Expenses', `INR ${totalExpensesAll}`],
-                                ['13', 'Footage Productivity', `${totalFootage} FT`],
-                              ];
-                              const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                              const url = URL.createObjectURL(blob);
-                              const a = document.createElement('a');
-                              a.href = url;
-                              a.download = `drilltrack-${corp.toLowerCase()}-audit.csv`;
-                              a.click();
-                              URL.revokeObjectURL(url);
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
-                          >
-                            Export CSV
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => window.print()}
-                            className="px-3 py-1.5 rounded-lg bg-[#121214] text-[#F5DC8B] text-xs font-bold"
-                          >
-                            Print Report
-                          </button>
-                        </div>
-                      </div>
-                      <div className="overflow-x-auto rounded-xl border border-zinc-500/15">
-                        <table className="w-full text-xs text-left">
-                          <thead className={ui.innerBoxBg}>
-                            <tr>
-                              <th className="p-2.5">Code</th>
-                              <th className="p-2.5">Audit Section</th>
-                              <th className="p-2.5">Value</th>
-                              <th className="p-2.5">Target Tab</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {[
-                              { code: '01', name: 'Group Turnover Rollup', val: `₹${groupTotalBilled.toLocaleString('en-IN')}`, nav: 'overview' },
-                              { code: '02', name: 'Active Division Bills', val: `${corpInvoices.length} Bills`, nav: 'bills' },
-                              { code: '03', name: 'Quotations & BOQ', val: `${corpQuotes.length} Quotes`, nav: 'quotations' },
-                              { code: '05', name: 'Party Ledger & Dues', val: `₹${totalDue.toLocaleString('en-IN')}`, nav: 'parties' },
-                              { code: '11', name: 'Daily Expense Controls', val: `₹${totalExpensesAll.toLocaleString('en-IN')}`, nav: 'overview' },
-                              { code: '13', name: 'Footage Productivity', val: `${totalFootage.toLocaleString('en-IN')} FT`, nav: 'rigs' },
-                            ].map((r) => (
-                              <tr key={r.code} className="border-t border-zinc-500/15">
-                                <td className="p-2.5 font-mono-num font-bold text-amber-500">SEC {r.code}</td>
-                                <td className="p-2.5">{r.name}</td>
-                                <td className="p-2.5 font-mono-num font-semibold">{r.val}</td>
-                                <td className="p-2.5">
-                                  <button type="button" onClick={() => setActiveNav(r.nav)} className="text-amber-500 font-bold hover:underline">
-                                    Open →
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                  {moduleViewMode === 'FORMS' && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const amt = Number(quickAuditForm.amount || 0);
-                        if (!quickAuditForm.note.trim() && amt <= 0) return;
-                        if (typeof setExpenses === 'function' && amt > 0) {
-                          setExpenses((prev) => [
-                            ...(Array.isArray(prev) ? prev : []),
-                            {
-                              id: Date.now(),
-                              corp,
-                              category: quickAuditForm.category || 'Site / Flushing',
-                              note: quickAuditForm.note.trim() || 'Quick Audit Entry',
-                              amount: amt,
-                              date: todayIso,
-                            },
-                          ]);
-                        }
-                        setQuickAuditForm({ category: 'Flushing / Compressor', note: '', amount: '' });
-                        setQuickAuditSaved(true);
-                      }}
-                      className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
-                    >
-                      <select
-                        value={quickAuditForm.category}
-                        onChange={(e) => {
-                          setQuickAuditSaved(false);
-                          setQuickAuditForm((p) => ({ ...p, category: e.target.value }));
-                        }}
-                        className={`p-2.5 rounded-xl border border-zinc-500/20 ${ui.innerBoxBg}`}
-                      >
-                        <option value="Flushing / Compressor">Flushing / Compressor</option>
-                        <option value="Diesel & Rig">Diesel &amp; Rig</option>
-                        <option value="Casing & Logging">Casing &amp; Logging</option>
-                        <option value="Site Handover">Site Handover</option>
-                      </select>
-                      <input
-                        value={quickAuditForm.note}
-                        onChange={(e) => {
-                          setQuickAuditSaved(false);
-                          setQuickAuditForm((p) => ({ ...p, note: e.target.value }));
-                        }}
-                        placeholder="Site / Rig / Audit note..."
-                        className={`p-2.5 rounded-xl border border-zinc-500/20 ${ui.innerBoxBg}`}
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        value={quickAuditForm.amount}
-                        onChange={(e) => {
-                          setQuickAuditSaved(false);
-                          setQuickAuditForm((p) => ({ ...p, amount: e.target.value }));
-                        }}
-                        placeholder="Amount (₹)"
-                        className={`p-2.5 rounded-xl border border-zinc-500/20 font-mono-num ${ui.innerBoxBg}`}
-                      />
-                      <button type="submit" className="p-2.5 rounded-xl bg-amber-500 text-zinc-950 font-extrabold">
-                        Save Audit Entry
-                      </button>
-                      {quickAuditSaved && (
-                        <p className="sm:col-span-4 text-emerald-500 font-bold">
-                          Audit entry saved for {corp}.
-                        </p>
-                      )}
-                    </form>
-                  )}
-                  
+                </div>
+                  <DtChartErrorBoundary><DtOverviewCharts billed={corpInvoices.reduce((s,d)=>s+Number(d.totalAmount || 0),0)} collected={corpInvoices.reduce((s,d)=>s+getDocPaid(d),0)} expenses={corpExpenses.reduce((s,e)=>s+Number(e.amount||0),0)+(store.purchases||[]).filter(p=>p.corp===corp).reduce((s,p)=>s+Number(p.amount||0),0)} footage={corpInvoices.reduce((s,d)=>s+Number(d.footage||0),0)} groupTotal={store.docs.filter((d)=>d.type==='Invoice').reduce((s,d)=>s+Number(d.totalAmount || 0),0)}  isDark={isDark} /></DtChartErrorBoundary>
+                <div className={`p-4 rounded-2xl ${ui.innerBoxBg}`}>
+                  <span className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">NET CASH SURPLUS ESTIMATE</span>
+                  <p className="font-mono-num text-xl font-extrabold mt-1 text-emerald-500">
+                    ₹{(
+                      corpInvoices.reduce((s, d) => s + getDocPaid(d), 0) -
+                      corpExpenses.reduce((s, e) => s + Number(e.amount || 0), 0) -
+                      (store.purchases || []).filter((p) => p.corp === corp).reduce((s, p) => s + Number(p.amount || 0), 0)
+                    ).toLocaleString('en-IN')}
+                  </p>
                 </div>
               </div>
             )}
 
-                        {activeNav === 'bills' && (
-              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base">Bills &amp; Invoices ({corp})</h2>
-                  <span className="text-xs font-mono-num text-amber-500">{corpInvoices.length} Records</span>
+            {activeNav === 'overview' && (
+              <div className="space-y-6">
+                <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center space-x-3.5">
+                      <CompanyLogo code={corp} size="lg" />
+                      <div>
+                        <span className="font-mono-num text-xs font-extrabold text-[#B88E28]">{corp}</span>
+                        <div className="flex items-center flex-wrap gap-2">
+                          <h1 className="font-display font-bold text-lg sm:text-xl tracking-tight">
+                            {(currentComp?.name || "Narnarayan Tubewell Company")}
+                          </h1>
+                          <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded-md ${ui.softBadge}`}>
+                            {Boolean(currentComp?.hasGst) ? `GSTIN: ${currentComp.gst}` : (currentComp?.badge || "ERP")}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-0.5">{currentComp.tagline}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center flex-wrap gap-2 text-xs">
+                      <span className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-mono-num font-bold ${ui.innerBoxBg}`}>
+                        <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>{todayIso}</span>
+                      </span>
+                      <span className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono-num font-bold border border-emerald-500/20">
+                        <Activity className="w-3.5 h-3.5" />
+                        <span>Recovery: {collectionPercent}%</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
+                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
+                        TOTAL BILLED TURNOVER
+                      </p>
+                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5">
+                        ₹{totalBilled.toLocaleString('en-IN')}
+                      </p>
+                      <div className="w-full h-1.5 bg-zinc-500/15 rounded-full mt-2.5 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${collectionPercent}%` }} />
+                      </div>
+                    </div>
+
+                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
+                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
+                        NET POCKET PROFIT
+                      </p>
+                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num text-emerald-500 mt-1.5">
+                        ₹{netProfit.toLocaleString('en-IN')}
+                      </p>
+                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5 flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3 text-emerald-500" />
+                        <span>Margin: {profitMargin}%</span>
+                      </p>
+                    </div>
+
+                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
+                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
+                        MARKET RECOVERY DUE
+                      </p>
+                      <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5 ${totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                        ₹{totalDue.toLocaleString('en-IN')}
+                      </p>
+                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
+                        {pendingAccountsCount === 0 ? 'All Accounts Settled' : `${pendingAccountsCount} Accounts Pending`}
+                      </p>
+                    </div>
+
+                    <div className={`rounded-2xl p-4 ${ui.innerBoxBg}`}>
+                      <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase tracking-wider">
+                        TOTAL DRILLED FOOTAGE
+                      </p>
+                      <p className="text-xl sm:text-2xl font-extrabold font-mono-num mt-1.5">
+                        {totalFootage.toLocaleString('en-IN')}{' '}
+                        <span className="text-xs font-semibold text-zinc-400">FT</span>
+                      </p>
+                      <p className="text-[11px] font-mono-num text-zinc-400 mt-1.5">
+                        Collected: ₹{totalReceived.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${ui.innerBoxBg}`}>
+                    <span className="font-mono-num font-bold text-[11px] uppercase tracking-wider text-zinc-400">
+                      TODAY&apos;S PULSE ({todayIso}):
+                    </span>
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-num">
+                      <span>
+                        Billed: <strong>₹{todayBilled.toLocaleString('en-IN')}</strong>
+                      </span>
+                      <span className="text-emerald-500">
+                        Collected: <strong>+₹{todayCollected.toLocaleString('en-IN')}</strong>
+                      </span>
+                      <span className="text-rose-500">
+                        Site Expense: <strong>-₹{todayExpense.toLocaleString('en-IN')}</strong>
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="border-b border-zinc-500/20 text-zinc-400">
-                        <th className="py-2 pr-3">No.</th>
-                        <th className="py-2 pr-3">Party</th>
-                        <th className="py-2 pr-3">Date</th>
-                        <th className="py-2 pr-3 text-right">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {corpInvoices.map((doc, idx) => (
-                        <tr key={doc.id || idx} className="border-b border-zinc-500/10">
-                          <td className="py-2 pr-3 font-mono-num">{doc.docNo || doc.number || idx + 1}</td>
-                          <td className="py-2 pr-3 font-semibold">{doc.partyName || doc.clientName || 'Party'}</td>
-                          <td className="py-2 pr-3 font-mono-num">{doc.date || '-'}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num font-bold">₹{Number(doc.total || doc.amount || 0).toLocaleString('en-IN')}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className={`rounded-3xl p-5 space-y-4 ${ui.cardBg}`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-display font-bold text-sm">Pending Collections ( )</h3>
+                      <button onClick={() => setActiveNav('bills')} className="text-xs font-bold text-[#B88E28] hover:underline">
+                        Open All Bills ({corpInvoices.length}) &rarr;
+                      </button>
+                    </div>
+
+                    <div className={`rounded-2xl p-4 space-y-3 ${ui.innerBoxBg}`}>
+                      {corpDocs.filter((d) => getDocDue(d) > 0).length === 0 ? (
+                        <p className="text-xs text-emerald-500 font-semibold">All {corpInvoices.length} bills settled in full • No pending dues.</p>
+                      ) : (
+                        corpDocs
+                          .filter((d) => getDocDue(d) > 0)
+                          .map((d) => (
+                            <div key={d.id} className="flex items-center justify-between text-xs gap-2">
+                              <span className="font-semibold truncate">{d.partyName}</span>
+                              <div className="flex items-center space-x-2 shrink-0">
+                                <span className="font-mono-num font-bold text-rose-500">
+                                  ₹{getDocDue(d).toLocaleString('en-IN')}
+                                </span>
+                                <button
+                                  onClick={() => handleQuickMarkPaidWithPin(d)}
+                                  className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold"
+                                >
+                                  Paid
+                                </button>
+                                <button
+                                  onClick={() => sendWhatsAppReminder(d)}
+                                  title="Send WhatsApp Reminder"
+                                  className="text-zinc-400 hover:text-zinc-200"
+                                >
+                                  <BellRing className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`rounded-3xl p-5 flex flex-col justify-between space-y-4 ${ui.cardBg}`}>
+                    <div className={`rounded-2xl p-4 space-y-1.5 text-xs ${ui.innerBoxBg}`}>
+                      <div className="flex items-center justify-between">
+                        <p className="text-[10px] font-mono-num font-bold text-zinc-400 uppercase">
+                          SETTLEMENT ACCOUNT ({corp})
+                        </p>
+                        <button
+                          onClick={openBankEditorWithPin}
+                          className="text-[10px] font-bold flex items-center gap-1 text-[#B88E28] hover:underline"
+                        >
+                          <Edit3 className="w-3 h-3" /> Edit
+                        </button>
+                      </div>
+                      <p className="font-bold">{currentBank.bankName}</p>
+                      <p className="font-mono-num text-zinc-400">A/c: {currentBank.accountNo}</p>
+                      <p className="font-mono-num text-zinc-400">IFSC: {currentBank.ifsc}</p>
+                      {currentBank.upiId && (
+                        <p className="font-mono-num font-bold text-emerald-500">UPI: {currentBank.upiId}</p>
+                      )}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setModal('Reports')}
+                        className={`flex-1 py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 transition ${ui.primaryBtn}`}
+                      >
+                        <BarChart3 className="w-4 h-4" />
+                        <span>CA &amp; Financial Statement</span>
+                      </button>
+                      {Boolean(currentComp?.hasGst) && (
+                        <button
+                          onClick={downloadGstr1Csv}
+                          title="Export GSTR-1 CSV for CA"
+                          className={`px-4 py-3 rounded-2xl text-xs font-bold flex items-center space-x-1.5 ${ui.innerBoxBg}`}
+                        >
+                          <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                          <span>GSTR-1 CSV</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </section>
+              </div>
             )}
-            {activeNav === 'quotes' && (
-              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base">Quotations &amp; BOQ ({corp})</h2>
-                  <span className="text-xs font-mono-num text-amber-500">{corpQuotes.length} Quotes</span>
+
+            {activeNav === 'bills' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display font-bold text-lg">Official Bills • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <p className="text-xs text-zinc-400">Click &quot;Mark Paid&quot; on any pending bill to settle it in 1 click</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {Boolean(currentComp?.hasGst) && (
+                      <button
+                        onClick={downloadGstr1Csv}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.innerBoxBg}`}
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Download GSTR-1 Excel</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => openCreateModal('Invoice')}
+                      className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" /> New Bill
+                    </button>
+                  </div>
                 </div>
-                {corpQuotes.length === 0 ? (
-                  <p className="text-xs text-zinc-400">No quotations saved yet for {corp}. Use + Quote in header to create one.</p>
+                {renderDocCardsGrid(corpInvoices, 'No official bills created for this division yet.')}
+              </div>
+            )}
+
+            {activeNav === 'quotes' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-display font-bold text-lg">Quotations &amp; Estimates • {(currentComp?.name || "Narnarayan Tubewell Company")}</h2>
+                    <p className="text-xs text-zinc-400">Send rate proposals &amp; convert approved quotes into official bills</p>
+                  </div>
+                  <button
+                    onClick={() => openCreateModal('Quotation')}
+                    className={`px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${ui.primaryBtn}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" /> New Quotation
+                  </button>
+                </div>
+                {renderDocCardsGrid(corpQuotes, 'No quotations created for this division yet.')}
+              </div>
+            )}
+
+            {activeNav === 'leads' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-display font-bold text-lg">Client Portal &amp; AI Assistant Queries</h3>
+                    <p className="text-xs text-zinc-400">Questions &amp; survey requests submitted by clients on the public portal</p>
+                  </div>
+                  <span className="text-xs font-mono-num text-zinc-400">{allLeads.length} Queries</span>
+                </div>
+
+                {allLeads.length === 0 ? (
+                  <div className={`rounded-3xl p-8 text-center text-xs text-zinc-400 ${ui.cardBg}`}>
+                    No client inquiries or AI questions yet.
+                  </div>
                 ) : (
-                  <div className="space-y-2 text-xs">
-                    {corpQuotes.map((q, idx) => (
-                      <div key={q.id || idx} className={`p-3 rounded-xl flex justify-between ${ui.innerBoxBg}`}>
-                        <span className="font-semibold">{q.partyName || q.clientName || 'Quote'}</span>
-                        <span className="font-mono-num">₹{Number(q.total || q.amount || 0).toLocaleString('en-IN')}</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {allLeads.map((lead) => (
+                      <div key={lead.id} className={`rounded-3xl p-5 space-y-3 ${ui.cardBg}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center space-x-2">
+                            <span className={`text-[10px] font-mono-num font-bold px-2.5 py-0.5 rounded ${ui.softBadge}`}>
+                              {lead.status || lead.corp || 'NTC'}
+                            </span>
+                            <h4 className="font-display font-bold text-base uppercase">{lead.clientName}</h4>
+                          </div>
+                          <span className="text-[11px] font-mono-num text-zinc-400">{lead.date}</span>
+                        </div>
+
+                        <p className="text-xs text-zinc-400">
+                          Site: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{lead.clientSite}</strong> • Phone: <strong className="font-mono-num">{lead.clientPhone}</strong>
+                        </p>
+
+                        <div className={`p-3 rounded-xl text-xs ${ui.innerBoxBg}`}>
+                          <p><strong>Type:</strong> {lead.projectType} • <strong>Pipe:</strong> {lead.pipeType}</p>
+                          {lead.notes && <p className="font-medium mt-1">{lead.notes}</p>}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                          {lead.clientPhone && lead.clientPhone !== 'Not Provided' && (
+                            <a
+                              href={`tel:${lead.clientPhone}`}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ui.innerBoxBg}`}
+                            >
+                              Call Client
+                            </a>
+                          )}
+                          <button
+                            onClick={() => openCreateModal('Quotation', lead)}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.primaryBtn}`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Make Quotation</span>
+                          </button>
+                          <button
+                            onClick={() =>
+                              requireMasterPin(`Delete Query: ${lead.clientName}`, () => {
+                                syncStoreToCloud({
+                                  ...store,
+                                  leads: (store.leads || []).filter((l) => l.id !== lead.id),
+                                });
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </section>
+              </div>
             )}
-            {activeNav === 'leads' && (
-              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
+
+            {activeNav === 'parties' && (
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base">Leads &amp; AI Inquiries ({corp})</h2>
-                  <span className="text-xs font-mono-num text-amber-500">{allLeads.length} Total</span>
+                  <h3 className="font-display font-bold text-lg">Party-Wise 360• Account Ledger ( )</h3>
+                  <span className="text-xs font-mono-num text-zinc-400">{partySummaries.length} Clients</span>
                 </div>
-                <div className="space-y-2 text-xs">
-                  {allLeads.map((l, idx) => (
-                    <div key={l.id || idx} className={`p-3 rounded-xl flex flex-wrap justify-between gap-2 ${ui.innerBoxBg}`}>
-                      <div>
-                        <p className="font-bold">{l.clientName || l.name || 'Inquiry'}</p>
-                        <p className="text-zinc-400">{l.clientSite || l.site || ''} • {l.clientPhone || l.phone || ''}</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {partySummaries.map((p, idx) => (
+                    <div key={idx} className={`rounded-3xl p-5 space-y-3 ${ui.cardBg}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="font-display font-bold text-base uppercase">{p.partyName}</h4>
+                          <p className="text-xs text-zinc-400 mt-0.5">
+                            Sites: {Array.from(p.sites).join(' • ')} ({p.docCount} Bills • {p.totalFootage} FT)
+                          </p>
+                        </div>
+                        {p.totalDue > 0 ? (
+                          <button
+                            onClick={() => sendWhatsAppReminder(p.latestDoc)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${ui.softBadge}`}
+                          >
+                            <BellRing className="w-3.5 h-3.5" />
+                            <span>Send Reminder</span>
+                          </button>
+                        ) : (
+                          <span className="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">
+                            ACCOUNT SETTLED
+                          </span>
+                        )}
                       </div>
-                      <span className="font-mono-num text-amber-500">{l.corp || corp}</span>
+
+                      <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl text-xs ${ui.innerBoxBg}`}>
+                        <div>
+                          <span className="text-zinc-400 block text-[10px]">Total Billed</span>
+                          <span className="font-mono-num font-bold text-sm">₹{p.totalBilled.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div>
+                          <span className="text-zinc-400 block text-[10px]">Total Paid</span>
+                          <span className="font-mono-num font-bold text-sm text-emerald-500">₹{p.totalPaid.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div>
+                          <span className="text-zinc-400 block text-[10px]">Net Balance Due</span>
+                          <span className={`font-mono-num font-bold text-sm ${p.totalDue > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                            ₹{p.totalDue.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
-              </section>
+              </div>
             )}
-            {activeNav === 'parties' && (
-              <section className={`rounded-2xl p-5 border border-zinc-500/15 space-y-3 ${ui.cardBg}`}>
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base">Party Ledger ({corp})</h2>
-                  <span className="text-xs font-mono-num text-amber-500">{partySummary.length} Parties</span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="border-b border-zinc-500/20 text-zinc-400">
-                        <th className="py-2 pr-3">Party</th>
-                        <th className="py-2 pr-3 text-right">Billed</th>
-                        <th className="py-2 pr-3 text-right">Received</th>
-                        <th className="py-2 pr-3 text-right">Due</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {partySummary.map((p, idx) => (
-                        <tr key={p.name || idx} className="border-b border-zinc-500/10">
-                          <td className="py-2 pr-3 font-semibold">{p.name}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num">₹{Number(p.billed || 0).toLocaleString('en-IN')}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num text-emerald-500">₹{Number(p.received || 0).toLocaleString('en-IN')}</td>
-                          <td className="py-2 pr-3 text-right font-mono-num text-rose-400">₹{Number(p.due || 0).toLocaleString('en-IN')}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}            {activeNav === 'vendors' && (
+
+            {activeNav === 'vendors' && (
               <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ui.cardBg}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger (?????? ???????)</h3>
+                    <h3 className="font-display font-bold text-lg">Pipe &amp; Material Supplier Ledger ( )</h3>
                     <p className="text-xs text-zinc-400">Track supplier bills &amp; pending vendor payments</p>
                   </div>
                   <button
@@ -2491,7 +2448,7 @@ export default function App() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <h4 className="font-bold text-sm uppercase">{v.vendorName}</h4>
-                              <p className="text-zinc-400">{v.itemDesc} � <span className="font-mono-num">{v.date}</span></p>
+                              <p className="text-zinc-400">{v.itemDesc} • <span className="font-mono-num">{v.date}</span></p>
                             </div>
                             <div className="flex items-center gap-2">
                               {vDue > 0 && (
@@ -2534,7 +2491,8 @@ export default function App() {
                             </div>
                             <div>
                               <span className="text-zinc-400 text-[10px] block">Payable Due</span>
-                              <strong className={vDue > 0 ? 'text-rose-500' : 'text-emerald-500'}> ? {vDue.toLocaleString('en-IN')}
+                              <strong className={vDue > 0 ? 'text-rose-500' : 'text-emerald-500'}>
+                                ₹{vDue.toLocaleString('en-IN')}
                               </strong>
                             </div>
                           </div>
@@ -2550,7 +2508,7 @@ export default function App() {
               <div className={`rounded-3xl p-5 sm:p-6 space-y-5 ${ui.cardBg}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display font-bold text-lg">Material Purchases � Pipe, Motor &amp; Gravel</h3>
+                    <h3 className="font-display font-bold text-lg">Material Purchases • Pipe, Motor &amp; Gravel</h3>
                     <p className="text-xs text-zinc-400">
                       Track purchased pipes, submersible motors, gravel, and site items ({(currentComp?.name || "Narnarayan Tubewell Company")})
                     </p>
@@ -2588,7 +2546,8 @@ export default function App() {
                         <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">
                           {cat.toUpperCase()} PURCHASES
                         </span>
-                        <p className="font-mono-num text-lg font-extrabold mt-1"> ? {catTotal.toLocaleString('en-IN')}
+                        <p className="font-mono-num text-lg font-extrabold mt-1">
+                          ₹{catTotal.toLocaleString('en-IN')}
                         </p>
                       </div>
                     );
@@ -2611,12 +2570,13 @@ export default function App() {
                               <h4 className="font-bold text-sm">{pur.itemName}</h4>
                             </div>
                             <p className="text-zinc-400 text-[11px] font-mono-num mt-1">
-                              Supplier: {pur.supplierName} � {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} � {pur.date}
+                              Supplier: {pur.supplierName} • {pur.qty > 0 ? `${pur.qty} ${pur.unit}` : pur.unit} • {pur.date}
                             </p>
                             {pur.notes && <p className="text-zinc-400 text-[11px] mt-0.5">{pur.notes}</p>}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono-num font-extrabold text-sm"> ? {Number(pur.amount || 0).toLocaleString('en-IN')}
+                            <span className="font-mono-num font-extrabold text-sm">
+                              ₹{Number(pur.amount || 0).toLocaleString('en-IN')}
                             </span>
                             <button
                               onClick={() =>
@@ -2769,9 +2729,9 @@ export default function App() {
                         {corpChallans.map((ch) => (
                           <div key={ch.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs ${ui.innerBoxBg}`}>
                             <div>
-                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> � <strong>{ch.siteName}</strong>
+                              <span className="font-mono-num font-bold text-[#B88E28]">{ch.challanNo}</span> • <strong>{ch.siteName}</strong>
                               <p className="text-zinc-400 text-[11px] mt-0.5">
-                                {ch.itemName} � <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
+                                {ch.itemName} • <strong className="font-mono-num">{ch.qtySent} {ch.unit}</strong> ({ch.vehicleNo})
                               </p>
                             </div>
                             <button
@@ -2816,10 +2776,11 @@ export default function App() {
                               </span>
                               <p className="font-bold">{item.title}</p>
                             </div>
-                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} � {item.date}</p>
+                            <p className="text-zinc-400 text-[11px] font-mono-num mt-1">Site: {item.site} • {item.date}</p>
                           </div>
                           <div className="flex items-center space-x-2">
-                            <span className="font-mono-num font-bold text-rose-500"> ? {Number(item.amount).toLocaleString('en-IN')}
+                            <span className="font-mono-num font-bold text-rose-500">
+                              ₹{Number(item.amount).toLocaleString('en-IN')}
                             </span>
                             <button onClick={() => handleEditExpenseWithPin(item)} className="p-1.5 rounded-lg hover:bg-zinc-500/15 text-zinc-400">
                               <Edit3 className="w-3.5 h-3.5" />
@@ -2838,8 +2799,9 @@ export default function App() {
           </main>
         </div>
 
+                <ErpWorkspaceTabs payments={store.payments || []} corp={corp} roleMode="OWNER" isDark={isDark} />
         <footer className={`px-6 py-3 border-t flex items-center justify-between text-[11px] text-zinc-400 ${ui.sidebarBg}`}>
-          <span className="font-mono-num">DRILLTRACK � {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
+          <span className="font-mono-num">DRILLTRACK • {(currentComp?.name || "Narnarayan Tubewell Company")}</span>
           <span>Signatory: <strong className={isDark ? 'text-white' : 'text-zinc-900'}>{currentBank.signatory || 'Pratham Patel'}</strong></span>
         </footer>
       </div>
@@ -2948,7 +2910,7 @@ export default function App() {
                           <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">{currentComp.tagline}</p>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} � Contact: {currentBank.phone}</p>
+                      <p className="text-xs text-zinc-600 mt-2">{currentBank.address} • Contact: {currentBank.phone}</p>
                       {Boolean(currentComp?.hasGst) && (
                         <p className="text-xs font-extrabold text-zinc-900 mt-1">
                           GSTIN/UIN: <span className="font-mono">{currentComp.gst}</span> (State: Gujarat, Code: 24)
@@ -2960,7 +2922,7 @@ export default function App() {
                       <span className="inline-block px-3 py-1 rounded bg-zinc-900 text-white text-xs font-black uppercase tracking-widest">
                         {studioApplyGst && studioDoc.type === 'Invoice' ? 'TAX INVOICE' : studioDoc.type.toUpperCase()}
                       </span>
-                      <p className="text-xs font-bold text-zinc-700 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
+                      <p className="text-xs font-bold text-zinc-700 dark:text-zinc-200 mt-2 font-mono">Invoice No: {studioDoc.refNo}</p>
                       <p className="text-xs text-zinc-500">Dated: {studioDoc.date}</p>
                       {studioDoc.poNo && <p className="text-xs font-mono text-zinc-600">P.O. No: {studioDoc.poNo}</p>}
                     </div>
@@ -2987,7 +2949,7 @@ export default function App() {
                       <tr className="bg-zinc-900 text-white uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3 w-12 text-center border-r border-zinc-700">No.</th>
                         <th className="py-2.5 px-3 border-r border-zinc-700">Description Of Goods / Work</th>
-                        <th className="py-2.5 px-3 w-36 text-right">Amount (₹)</th>
+                        <th className="py-2.5 px-3 w-36 text-right">Amount (?)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-200 border-b border-zinc-300">
@@ -3020,7 +2982,7 @@ export default function App() {
                   </table>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700">
+                    <div className="sm:col-span-7 space-y-3 text-[11px] text-zinc-700 dark:text-zinc-200">
                       <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-300 flex items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <p className="font-extrabold text-xs text-zinc-900 uppercase">Bank Details:</p>
@@ -3040,7 +3002,7 @@ export default function App() {
                               alt={`${currentComp.shortName} UPI QR`}
                               className="w-24 h-24 object-contain mx-auto"
                             />
-                            <span className="text-[9px] font-extrabold text-zinc-700 block mt-1">SCAN TO PAY</span>
+                            <span className="text-[9px] font-extrabold text-zinc-700 dark:text-zinc-200 block mt-1">SCAN TO PAY</span>
                           </div>
                         )}
                       </div>
@@ -3051,8 +3013,8 @@ export default function App() {
                             Received Payment Receipts:
                           </p>
                           {studioDoc.payments.map((p) => (
-                            <p key={p.id} className="text-[10px] text-zinc-700 font-mono">
-                              � {p.date}: ? {Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
+                            <p key={p.id} className="text-[10px] text-zinc-700 dark:text-zinc-200 font-mono">
+                              • {p.date}: ₹{Number(p.amount).toLocaleString('en-IN')} ({p.mode}{p.refNo && p.refNo !== '-' && p.refNo !== 'N/A' ? ` #${p.refNo}` : ''})
                             </p>
                           ))}
                         </div>
@@ -3152,22 +3114,22 @@ export default function App() {
                     </thead>
                     <tbody className="divide-y divide-zinc-200 font-mono">
                       <tr>
-                        <td className="p-2.5 font-bold">000 � {Math.round(studioDepth * 0.25)} FT</td>
+                        <td className="p-2.5 font-bold">000 • {Math.round(studioDepth * 0.25)} FT</td>
                         <td className="p-2.5 font-sans">Top Alluvial Soil &amp; Yellow Clay</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing + Sanitary Seal</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} � {studioCasingDepth} FT</td>
+                        <td className="p-2.5 font-bold">{Math.round(studioDepth * 0.25)} • {studioCasingDepth} FT</td>
                         <td className="p-2.5 font-sans">Medium Sand &amp; Silty Clay Layers</td>
                         <td className="p-2.5 font-sans">Plain Blank Casing ({studioDoc.scope})</td>
                       </tr>
                       <tr className="bg-zinc-100">
-                        <td className="p-2.5 font-bold">{studioCasingDepth} � {studioStrainerEnd} FT</td>
+                        <td className="p-2.5 font-bold">{studioCasingDepth} • {studioStrainerEnd} FT</td>
                         <td className="p-2.5 font-sans font-bold">Coarse Sand &amp; Water-Bearing Gravel Aquifer</td>
                         <td className="p-2.5 font-sans font-bold">Precision Slotted Strainer + Pea Gravel Pack</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 font-bold">{studioStrainerEnd} � {studioDepth} FT</td>
+                        <td className="p-2.5 font-bold">{studioStrainerEnd} • {studioDepth} FT</td>
                         <td className="p-2.5 font-sans">Compact Clay / Hard Bottom Strata</td>
                         <td className="p-2.5 font-sans">Bail Plug / Sump Pipe &amp; Air Compressor Developed</td>
                       </tr>
@@ -3205,7 +3167,7 @@ export default function App() {
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'EditDoc'
-                  ? `Edit ${form.docType} � ${form.partyName || 'Entry'}`
+                  ? `Edit ${form.docType} • ${form.partyName || 'Entry'}`
                   : modal === 'Quotation'
                   ? `New Quotation (${(currentComp?.name || "Narnarayan Tubewell Company")})`
                   : `New Official Bill (${(currentComp?.name || "Narnarayan Tubewell Company")})`}
@@ -3259,7 +3221,60 @@ export default function App() {
 
               <div className={`space-y-2 p-3.5 rounded-2xl ${ui.innerBoxBg}`}>
                 <div className="flex items-center justify-between">
+                  <div className="space-y-1.5">
                   <span className="text-[10px] font-mono-num font-bold uppercase text-zinc-400">BOQ Items (Manual Qty &amp; Rate)</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      {
+                        label: '8" Cement Fiber Format',
+                        withGst: false,
+                        rows: [
+                          { id: 'c1', desc: '8" cement fiber ISI pipe, accessories, galvanize joint, heavy clamp, sankus upper plate, drilling labour', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'c2', desc: 'Clay ball', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c3', desc: 'Airline with compressor, bore cleaning job', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c4', desc: 'Kapchi packing, clay ball, clay packing labour', qty: '', rate: '', unit: 'Job' },
+                          { id: 'c5', desc: 'Mud lifting (approximate)', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'c6', desc: 'Kapchi 20mm', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'c7', desc: 'Gravel', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'c8', desc: 'Recharge screen set 8/16" 1mtr length in LCG', qty: '', rate: '', unit: 'Set' },
+                        ],
+                      },
+                      {
+                        label: 'MS Pipe (Part A + B) Format',
+                        withGst: true,
+                        rows: [
+                          { id: 'm1', desc: '[Part A Labour] Drilling & reaming by direct rotary method', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'm2', desc: '[Part A Labour] Pipe lowering & welding charges', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm3', desc: '[Part A Labour] Gravel, clay & clay ball packing charge', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm4', desc: '[Part A Labour] Air compressor testing charge', qty: '', rate: '', unit: 'Hrs' },
+                          { id: 'm5', desc: '[Part A Labour] Lowering & lifting (Topline Ghodi)', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm6', desc: '[Part A Labour] Mud pit (JCB work)', qty: '', rate: '', unit: 'Job' },
+                          { id: 'm7', desc: '[Part A Labour] Mud lifting', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'm8', desc: '[Part A Labour] Water tanker', qty: '', rate: '', unit: 'Tanker' },
+                          { id: 'm9', desc: '[Part B Material] Casing M.S Pipe Jindal Heavy', qty: '', rate: '', unit: 'Feet' },
+                          { id: 'm10', desc: '[Part B Material] Bail plug, clamp, stiffeners & topseal', qty: '', rate: '', unit: 'Set' },
+                          { id: 'm11', desc: '[Part B Material] Gravels', qty: '', rate: '', unit: 'Ton' },
+                          { id: 'm12', desc: '[Part B Material] Clay ball (one short truck)', qty: '', rate: '', unit: 'Trip' },
+                        ],
+                      },
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        onClick={() => {
+                          setBoqItems(tpl.rows);
+                          setForm((prev) => ({
+                            ...prev,
+                            withGst: Boolean(currentComp?.hasGst) ? tpl.withGst : false,
+                          }));
+                        }}
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10"
+                      >
+                        {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                   <button type="button" onClick={addBoqRow} className="text-[11px] font-bold flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Add Row
                   </button>
@@ -3269,7 +3284,7 @@ export default function App() {
                   <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
                     <input value={row.desc} onChange={(e) => updateBoqRow(row.id, 'desc', e.target.value)} className={`col-span-6 p-2 rounded-lg text-[11px] ${ui.cardBg}`} />
                     <input type="number" placeholder="Qty" value={row.qty} onChange={(e) => updateBoqRow(row.id, 'qty', e.target.value)} className={`col-span-2 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
-                    <input type="number" step="any" placeholder="Rate ₹" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
+                    <input type="number" step="any" placeholder="Rate ?" value={row.rate} onChange={(e) => updateBoqRow(row.id, 'rate', e.target.value)} className={`col-span-3 p-2 rounded-lg font-mono-num text-[11px] ${ui.cardBg}`} />
                     <button type="button" onClick={() => removeBoqRow(row.id)} className="col-span-1 text-zinc-400 hover:text-rose-500 flex justify-center">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -3286,22 +3301,63 @@ export default function App() {
                     <span className="text-zinc-400">Non-GST ({(currentComp?.name || "Narnarayan Tubewell Company")})</span>
                   )}
                   <span className="font-mono-num font-extrabold text-sm">
-                    Total: ? {boqGrandTotal.toLocaleString('en-IN')}
+                    Total: ₹{boqGrandTotal.toLocaleString('en-IN')}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextRev = (Number(form.revision || 0) + 1);
+                      setForm((prev) => ({
+                        ...prev,
+                        type: 'Invoice',
+                        revision: nextRev,
+                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
+                      }));
+                    }}
+                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  >
+                    Convert to Bill
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextRev = (Number(form.revision || 0) + 1);
+                      setForm((prev) => ({
+                        ...prev,
+                        type: 'Invoice',
+                        revision: nextRev,
+                        notes: `${prev.notes ? prev.notes + ' | ' : ''}Converted from Quotation (Rev ${nextRev})`,
+                      }));
+                    }}
+                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  >
+                    Convert to Bill
+                  </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              {/* dt-part-ab-summary */}
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - A (Labour)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - B (Material)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost ?</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Material Cost (₹)</label>
                   <input type="number" value={form.materialCost} onChange={(e) => setForm({ ...form, materialCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent ?</label>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Rig Rent (₹)</label>
                   <input type="number" value={form.rigCost} onChange={(e) => setForm({ ...form, rigCost: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
                 <div>
-                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid ?</label>
+                  <label className="text-[10px] text-emerald-500 font-bold block mb-1">Advance / Paid (₹)</label>
                   <input type="number" value={form.receivedAmount} onChange={(e) => setForm({ ...form, receivedAmount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 </div>
               </div>
@@ -3320,17 +3376,17 @@ export default function App() {
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-stone-300'}`}>
               <h3 className="font-display font-bold text-base">
                 {modal === 'DeliveryChallan' && 'Issue Material Delivery Challan'}
-                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} � Bank & UPI`}
+                {modal === 'BankQR' && `${(currentComp?.name || "Narnarayan Tubewell Company")} • Bank & UPI`}
                 {modal === 'EditBank' && `Edit Bank & UPI (${currentComp.shortName})`}
                 {modal === 'EditRig' && 'Update Rig Deployment'}
                 {modal === 'EditStock' && 'Update Yard Stock'}
                 {modal === 'AddVendor' && 'Add Supplier Purchase Bill'}
-                {modal === 'PayVendor' && `Pay Supplier � ${selectedVendor?.vendorName}`}
+                {modal === 'PayVendor' && `Pay Supplier • ${selectedVendor?.vendorName}`}
                 {modal === 'PinSettings' && 'Master PIN Security Settings'}
                 {modal === 'Reports' && (Boolean(currentComp?.hasGst) ? `CA Summary (${currentComp.gst})` : `Summary (${(currentComp?.name || "Narnarayan Tubewell Company")})`)}
                 {modal === 'Expense' && `${editingExpId ? 'Edit' : 'Add'} ${expForm.category}`}
                 {modal === 'Payment' && 'Record Partial Payment'}
-                {modal === 'Ledger' && `Payment Ledger � ${selectedDoc?.partyName}`}
+                {modal === 'Ledger' && `Payment Ledger • ${selectedDoc?.partyName}`}
               </h3>
               <button onClick={() => setModal(null)} className="text-zinc-400 hover:text-rose-500">
                 <X className="w-5 h-5" />
@@ -3339,7 +3395,7 @@ export default function App() {
 
             {modal === 'DeliveryChallan' && (
               <form onSubmit={handleCreateChallan} className="space-y-3">
-                <p className="text-zinc-400">??????????? ???? ?? ??? ?????? ? ?????????? ???????? ????? ?? ???.</p>
+                <p className="text-zinc-400">     ?     .</p>
                 <input required placeholder="Destination Site / Party Name *" value={challanForm.siteName} onChange={(e) => setChallanForm({ ...challanForm, siteName: e.target.value })} className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`} />
                 <div>
                   <label className="text-[10px] text-zinc-400 block mb-1">Select Material from Yard Stock</label>
@@ -3400,6 +3456,17 @@ export default function App() {
                   onChange={(e) => setPurchaseForm({ ...purchaseForm, supplierName: e.target.value })}
                   className={`w-full p-3 rounded-xl ${ui.innerBoxBg}`}
                 />
+                {/* dt-part-ab-summary */}
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono-num pt-1">
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - A (Labour)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part A Labour]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-2 rounded-xl border border-zinc-500/20 flex justify-between">
+                    <span>Total - B (Material)</span>
+                    <span className="font-bold">₹{boqItems.filter((r) => String(r.desc || '').includes('[Part B Material]')).reduce((s, r) => s + Number(r.qty || 0) * Number(r.rate || 0), 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="text-[10px] text-zinc-400 block mb-1">Qty</label>
@@ -3422,7 +3489,7 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Rate (₹)</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Rate (?)</label>
                     <input
                       type="number"
                       step="any"
@@ -3435,7 +3502,7 @@ export default function App() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Total Amount (₹) *</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Total Amount (?) *</label>
                     <input
                       required
                       type="number"
@@ -3537,7 +3604,7 @@ export default function App() {
 
             {modal === 'PinSettings' && (
               <form onSubmit={handleAdminPinChange} className="space-y-3">
-                <p className="text-zinc-400">??? PIN ??? ???? ? ?? Firebase Cloud ??? ??? ?? ???.</p>
+                <p className="text-zinc-400"> PIN   ?  Firebase Cloud    .</p>
                 <input type="password" maxLength={4} required placeholder="Current 4-Digit PIN" value={pinChangeForm.oldPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, oldPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="New 4-Digit PIN" value={pinChangeForm.newPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, newPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <input type="password" maxLength={4} required placeholder="Confirm New 4-Digit PIN" value={pinChangeForm.confirmPin} onChange={(e) => setPinChangeForm({ ...pinChangeForm, confirmPin: e.target.value })} className={`w-full p-3 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
@@ -3604,14 +3671,14 @@ export default function App() {
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-emerald-500 font-mono-num">
-                              + ? {Number(p.amount).toLocaleString('en-IN')}
+                              + ₹{Number(p.amount).toLocaleString('en-IN')}
                             </span>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${ui.softBadge}`}>
                               {p.mode}
                             </span>
                           </div>
                           <p className="text-[11px] text-zinc-400 font-mono-num">
-                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} � {p.date}
+                            Ref / Cheque: <strong>{p.refNo}</strong> {p.bankName ? `(${p.bankName})` : ''} • {p.date}
                           </p>
                         </div>
                         <button
@@ -3631,11 +3698,11 @@ export default function App() {
             {modal === 'Payment' && (
               <form onSubmit={handleRecordPayment} className="space-y-3">
                 <p className="text-zinc-400">
-                  Party: <strong>{selectedDoc?.partyName}</strong> � Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
+                  Party: <strong>{selectedDoc?.partyName}</strong> • Due: <strong className="text-rose-500 font-mono-num">₹{getDocDue(selectedDoc || {}).toLocaleString('en-IN')}</strong>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1">Amount Received (₹)</label>
+                    <label className="text-[10px] text-zinc-400 block mb-1">Amount Received (?)</label>
                     <input required type="number" placeholder="? Amount" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                   </div>
                   <div>
@@ -3710,10 +3777,10 @@ export default function App() {
                   <p className="font-sans"><strong>Company:</strong> {(currentComp?.name || "Narnarayan Tubewell Company")}</p>
                   {Boolean(currentComp?.hasGst) && <p><strong>GSTIN:</strong> {currentComp.gst}</p>}
                   <p><strong>Total Bills:</strong> {corpInvoices.length}</p>
-                  <p><strong>Total Billed:</strong> ? {totalBilled.toLocaleString('en-IN')}</p>
-                  <p><strong>Total Received:</strong> ? {totalReceived.toLocaleString('en-IN')}</p>
-                  <p><strong>Outstanding Due:</strong> ? {totalDue.toLocaleString('en-IN')}</p>
-                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ? {netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
+                  <p><strong>Total Billed:</strong> ₹{totalBilled.toLocaleString('en-IN')}</p>
+                  <p><strong>Total Received:</strong> ₹{totalReceived.toLocaleString('en-IN')}</p>
+                  <p><strong>Outstanding Due:</strong> ₹{totalDue.toLocaleString('en-IN')}</p>
+                  <p className="text-emerald-500 font-bold"><strong>Net Profit:</strong> ₹{netProfit.toLocaleString('en-IN')} ({profitMargin}%)</p>
                 </div>
                 {Boolean(currentComp?.hasGst) && (
                   <button onClick={downloadGstr1Csv} className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 ${ui.primaryBtn}`}>
@@ -3763,7 +3830,7 @@ export default function App() {
                 )}
 
                 <input required placeholder="Item / Vendor Description (e.g. 250 Ft UPVC Pipe)" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} className={`w-full p-2.5 rounded-xl ${ui.innerBoxBg}`} />
-                <input required type="number" placeholder="Amount (₹)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
+                <input required type="number" placeholder="Amount (?)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} className={`w-full p-2.5 rounded-xl font-mono-num ${ui.innerBoxBg}`} />
                 <button type="submit" className={`w-full py-3 rounded-xl ${ui.primaryBtn}`}>
                   {editingExpId ? 'Update & Sync Expense' : 'Save & Sync Site Expense'}
                 </button>
@@ -3772,6 +3839,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <AiAssistantFab corp={corp} isDark={isDark} />
     </div>
   );
 }
