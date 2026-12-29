@@ -216,8 +216,8 @@ export default function SkoteAdminWorkspace({
                 ? 'Gopinath Tubewell Co.'
                 : 'Narnarayan Tubewell Co.'}
             </div>
-            <div className="text-slate-400 num-tabular">{activeCompany === 'NTC' ? 'GSTIN: 24IDMPP4157E1ZA' : 'Non-GST Division'}</div>
-            <div className="text-emerald-400 font-semibold">{activeCompany === 'GTC' ? 'IDFC ••••9495 Synced' : activeCompany === 'STC' ? 'HDFC ••••6080 Synced' : 'HDFC ••••6101 Synced'}</div>
+            <div className="text-slate-400 num-tabular">GSTIN: 24IDMPP4157E1ZA</div>
+            <div className="text-emerald-400 font-semibold">HDFC ••••6101 Synced</div>
           </div>
         ) : null}
       </aside>

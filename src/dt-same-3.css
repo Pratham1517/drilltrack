@@ -85,20 +85,20 @@
 html.dark .dt-portal-dark,
 .dt-portal-dark,
 .dt-portal-dark > div:first-child {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
 }
 html.dark,
 html.dark body,
 html.dark #root,
 body[data-theme="dark"],
 body[data-theme="dark"] #root {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
 }
 
 .dt-portal-dark,
 .dt-portal-dark main,
 .dt-portal-dark section {
-  background-color: #09090b;
+  background-color: #09090b !important;
 }

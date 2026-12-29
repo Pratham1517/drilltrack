@@ -8,7 +8,7 @@ function BaseLayout({ title, activeTab, onTab, children }) {
     <div className="dt-same-page">
       <div className="dt-same-wrap">
         <header className="dt-same-bar">
-          <strong>DRILLTRACK • {title}</strong>
+          <strong>DRILLTRACK ? {title}</strong>
           <div style={{ display: 'flex', gap: 8 }}>
             {['login', 'client', 'user'].map((tab) => (
               <button

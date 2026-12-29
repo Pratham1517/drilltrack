@@ -2,7 +2,7 @@ import { ClientPortalPanel } from "./ClientPortal";
 import React, { useEffect, useState } from 'react';
 const STORAGE_KEY = 'drilltrack_erp_ext_v1';
 const CLOUD_DOC_PATH = 'drilltrack_erp_extensions/shared_v1';
-const DEFAULT_PIN = '1503';
+const DEFAULT_PIN = '1517';
 function readExtStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
