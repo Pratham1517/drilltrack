@@ -2748,8 +2748,8 @@ export default function App() {
           corpName={typeof corpConfig !== 'undefined' ? (corpConfig?.signatory || 'NARNARAYAN TUBEWELL COMPANY') : 'NARNARAYAN TUBEWELL COMPANY'}
           gstin="24IDMPP4157E1ZA"
           searchQuery=""
-          onNewBill={typeof openNewBill === 'function' ? openNewBill : undefined}
-          onEditBill={typeof startEditBill === 'function' ? startEditBill : undefined}
+          onNewBill={() => openCreateModal('Invoice')}
+          onEditBill={undefined}
           onOpenLedger={typeof openPartyLedger === 'function' ? openPartyLedger : undefined}
           onPrintBill={typeof printBill === 'function' ? printBill : undefined}
           onDeleteBill={typeof deleteBill === 'function' ? deleteBill : undefined}
@@ -2763,8 +2763,8 @@ export default function App() {
     corpName={typeof corpConfig !== 'undefined' ? (corpConfig?.signatory || 'NARNARAYAN TUBEWELL COMPANY') : 'NARNARAYAN TUBEWELL COMPANY'}
     gstin="24IDMPP4157E1ZA"
     searchQuery={typeof searchQuery !== 'undefined' ? searchQuery : ''}
-    onNewQuotation={typeof openNewQuotation === 'function' ? openNewQuotation : undefined}
-    onEditQuotation={typeof startEditQuotation === 'function' ? startEditQuotation : undefined}
+    onNewQuotation={() => openCreateModal('Quotation')}
+    onEditQuotation={undefined}
     onConvertToBill={typeof convertQuotationToBill === 'function' ? convertQuotationToBill : undefined}
     onPrintQuotation={typeof printQuotation === 'function' ? printQuotation : undefined}
     onDeleteQuotation={typeof deleteQuotation === 'function' ? deleteQuotation : undefined}
