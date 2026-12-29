@@ -1,28 +1,72 @@
-:root {
-  --dt-bg: #0c0e12;
-  --dt-surface: #14171d;
-  --dt-ink: #f4f4f6;
-  --dt-muted: #9ca3af;
-  --dt-gold: #f59e0b;
+﻿:root {
+  --dt-bg: #f4f1ea;
+  --dt-surface: rgba(255, 253, 249, 0.92);
+  --dt-ink: #121214;
+  --dt-muted: #57534e;
+  --dt-gold: #c59b27;
   --dt-gold-soft: #f5dc8b;
-  --dt-line: rgba(245, 158, 11, 0.18);
+  --dt-line: rgba(120, 113, 108, 0.22);
 }
-body {
+html,
+body,
+#root {
+  min-height: 100%;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
   background-color: var(--dt-bg);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.11), transparent 36%),
-    radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.08), transparent 32%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: auto, auto, 28px 28px, 28px 28px;
+    radial-gradient(circle at 14% 8%, rgba(197, 155, 39, 0.12), transparent 36%),
+    linear-gradient(to right, rgba(28, 25, 23, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 25, 23, 0.055) 1px, transparent 1px);
+  background-size: auto, 26px 26px, 26px 26px;
+}
+html.dark,
+html.dark body,
+html.dark #root {
+  background-color: #0b0d11;
+  background-image:
+    radial-gradient(circle at 16% 10%, rgba(245, 158, 11, 0.13), transparent 38%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, 26px 26px, 26px 26px;
+}
+[data-dt-shell="client"],
+[data-dt-shell="login"],
+[data-dt-shell="erp"] {
+  background: transparent;
+}
+.dt-poster-light {
+  background: transparent;
+  color: #121214;
+}
+.dt-poster-dark {
+  background: transparent;
+  color: #f4f4f6;
 }
 .dt-unified-shell,
-.dt-field-shell {
-  font-variant-numeric: tabular-nums;
+.dt-field-shell,
+.dt-num,
+.num-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .dt-unified-card,
 .dt-field-card {
   border: 1px solid var(--dt-line);
   border-radius: 18px;
-  box-shadow: 0 18px 38px -26px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 14px 32px -24px rgba(18, 18, 20, 0.25);
+}
+.dt-field-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(197, 155, 39, 0.16);
+  color: #92400e;
+}
+.dt-field-table th,
+.dt-field-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(120, 113, 108, 0.18);
 }

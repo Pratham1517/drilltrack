@@ -885,8 +885,8 @@ export default function App() {
 
   const ui = {
     pageBg: isDark ? 'dt-poster-dark text-zinc-100' : 'dt-poster-light text-zinc-900',
-    sidebarBg: isDark ? 'bg-[#111216] border-zinc-800' : 'bg-white border-stone-300',
-    cardBg: isDark ? 'bg-[#14151A] border border-zinc-800 shadow-xl' : 'bg-white border border-stone-300/90 shadow-md',
+    sidebarBg: isDark ? 'bg-[#111216]/85 backdrop-blur-md border-zinc-800' : 'bg-[#fbfaf6]/85 backdrop-blur-md border-stone-300',
+    cardBg: isDark ? 'bg-[#14151A]/88 backdrop-blur-sm border border-zinc-800 shadow-xl' : 'bg-[#fffdf9]/90 backdrop-blur-sm border border-stone-300/90 shadow-md',
     innerBoxBg: isDark ? 'bg-[#09090B] border border-zinc-800' : 'bg-[#F5F2EC] border border-stone-300/80',
     primaryBtn: 'bg-[#121214] hover:bg-zinc-800 text-[#F5DC8B] border border-[#C59B27]/50 font-bold shadow-sm',
     softBadge: isDark
