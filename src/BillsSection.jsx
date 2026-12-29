@@ -21,7 +21,7 @@ export function BillsSection({
   const filtered = useMemo(() => {
     const q = (searchQuery || '').trim().toLowerCase();
     return (Array.isArray(bills) ? bills : []).filter((b) => {
-      const due = Number((b?.dueAmount ?? b?.balanceDue ?? 0));
+      const due = Number(((b?.dueAmount ?? b?.balanceDue ?? 0)));
       if (statusFilter === 'pending' && due <= 0) return false;
       if (statusFilter === 'settled' && due > 0) return false;
       if (!q) return true;
@@ -30,7 +30,7 @@ export function BillsSection({
         b?.clientName,
         b?.siteAddress,
         b?.partyGstin,
-        (b?.billNo ?? b?.refNo),
+        ((b?.billNo ?? b?.refNo) ?? b?.refNo),
         b?.scopeSummary,
       ]
         .filter(Boolean)
