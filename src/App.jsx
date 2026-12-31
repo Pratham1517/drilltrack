@@ -537,7 +537,20 @@ export default function App() {
   const [guardInput, setGuardInput] = useState('');
   const [guardError, setGuardError] = useState('');
 
-  const requireMasterPin = (title, actionCallback) => {
+  /* DT_PIN_1503_WIRE */
+const dtVerifyPin1503 = (label, cb) => {
+  if (typeof requireMasterPin === 'function') {
+    return requireMasterPin(label, cb);
+  }
+  const entered = window.prompt(`${label}\nEnter Master PIN:`);
+  if (entered === '1503') {
+    return cb();
+  }
+  if (entered !== null) {
+    window.alert('Invalid PIN');
+  }
+};
+const requireMasterPin = (title, actionCallback) => {
     setGuardInput('');
     setGuardError('ખોટો Master PIN! ફક્ત Pratham Patel નો જ માન્ય PIN દાખલ કરો.');
     setPinGuard({
@@ -2749,10 +2762,10 @@ export default function App() {
           gstin="24IDMPP4157E1ZA"
           searchQuery=""
           onNewBill={() => openCreateModal('Invoice')}
-          onEditBill={undefined}
+          onEditBill={(docItem) => dtVerifyPin1503('Edit Bill: ' + (docItem?.partyName || ''), () => { if (typeof setEditingDocId === 'function') setEditingDocId(docItem?.id ?? null); if (typeof setEditingDoc === 'function') setEditingDoc(docItem); if (typeof setModal === 'function') setModal('EditDoc'); })}
           onOpenLedger={typeof openPartyLedger === 'function' ? openPartyLedger : undefined}
           onPrintBill={typeof printBill === 'function' ? printBill : undefined}
-          onDeleteBill={(d) => handleDeleteDocWithPin(d)}
+          onDeleteBill={(docItem) => (typeof handleDeleteDocWithPin === 'function' ? handleDeleteDocWithPin(docItem) : dtVerifyPin1503('Delete Bill', () => {}))}
           onMarkPaid={typeof markBillPaid === 'function' ? markBillPaid : undefined}
           onExportGstr1={typeof exportGstr1 === 'function' ? exportGstr1 : undefined}
         />
@@ -2764,10 +2777,10 @@ export default function App() {
     gstin="24IDMPP4157E1ZA"
     searchQuery={typeof searchQuery !== 'undefined' ? searchQuery : ''}
     onNewQuotation={() => openCreateModal('Quotation')}
-    onEditQuotation={undefined}
+    onEditQuotation={(docItem) => dtVerifyPin1503('Edit Quotation: ' + (docItem?.partyName || ''), () => { if (typeof setEditingDocId === 'function') setEditingDocId(docItem?.id ?? null); if (typeof setEditingDoc === 'function') setEditingDoc(docItem); if (typeof setModal === 'function') setModal('EditDoc'); })}
     onConvertToBill={typeof convertQuotationToBill === 'function' ? convertQuotationToBill : undefined}
     onPrintQuotation={typeof printQuotation === 'function' ? printQuotation : undefined}
-    onDeleteQuotation={(d) => handleDeleteDocWithPin(d)}
+    onDeleteQuotation={(docItem) => (typeof handleDeleteDocWithPin === 'function' ? handleDeleteDocWithPin(docItem) : dtVerifyPin1503('Delete Quotation', () => {}))}
   />
 )}
 
