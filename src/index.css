@@ -93,4 +93,18 @@ html, body, #root, .dt-portal-root {
 header.sticky, header.bg-white, .dt-topbar {
   background-color: rgba(246, 243, 234, 0.94) !important;
   backdrop-filter: blur(8px);
+}/* DT_A4_PRINT_LOCK */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  html, body, #root, .dt-portal-root, .dt-box-grid {
+    background: #ffffff !important;
+    background-image: none !important;
+    min-height: auto !important;
+  }
+  header, nav, aside, .no-print, button {
+    display: none !important;
+  }
 }
