@@ -89,7 +89,31 @@ export function ClientPortalPanel(props = {}) {
       (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('dt_gemini_key')) ||
       '';
     if (apiKey) {
-      setAiAnswer('Thinking...');
+          /* DT_STREAM_API_AI */
+    if (typeof fetch === 'function') {
+      setAiAnswer('Streaming...');
+      fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: q, context: 'Drilltrack Client Portal • Ahmedabad' })
+      })
+        .then(async (r) => {
+          if (!r.ok || !r.body) throw new Error('PROXY_UNAVAILABLE');
+          const reader = r.body.getReader();
+          const decoder = new TextDecoder();
+          let acc = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            acc += decoder.decode(value, { stream: true });
+            setAiAnswer(acc);
+          }
+          if (!acc.trim()) throw new Error('EMPTY_STREAM');
+        })
+        .catch(() => {
+          // fallback continues below
+        });
+    }
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

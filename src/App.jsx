@@ -2405,7 +2405,8 @@ return () => unsub();
                   )}
                   {moduleViewMode === 'FORMS' && (
                     <form
-                      onSubmit={(e) => {
+                      onSubmit={(e) =>
+ {
                         e.preventDefault();
                         const amt = Number(quickAuditForm.amount || 0);
                         if (!quickAuditForm.note.trim() && amt <= 0) return;
