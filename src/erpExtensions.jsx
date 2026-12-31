@@ -103,7 +103,7 @@ export function PaymentVoucherLogPanel({ payments = [], corp = 'NTC', roleMode =
           <h3 className="text-sm font-extrabold">Payment Voucher Log ({corp})</h3>
           <p className="text-[11px] opacity-70">
             Role: <strong className="font-mono-num">{roleMode}</strong> • Filtered Total:{' '}
-            <strong className="font-mono-num">₹{total.toLocaleString('en-IN')}</strong>
+            <strong className="font-mono-num">? {total.toLocaleString('en-IN')}</strong>
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -147,8 +147,7 @@ export function PaymentVoucherLogPanel({ payments = [], corp = 'NTC', roleMode =
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-4 text-center opacity-60">
-                  No matching payment vouchers.
-                </td>
+                  No matching payment vouche₹ </td>
               </tr>
             ) : (
               rows.map((r, i) => (
@@ -158,7 +157,7 @@ export function PaymentVoucherLogPanel({ payments = [], corp = 'NTC', roleMode =
                   <td className="py-1.5 pr-2 font-mono-num">{String(r.mode || 'CASH').toUpperCase()}</td>
                   <td className="py-1.5 pr-2 font-mono-num">{r.utr || r.chequeNo || r.ref || '-'}</td>
                   <td className="py-1.5 text-right font-mono-num font-bold">
-                    ₹{Number(r.amount || 0).toLocaleString('en-IN')}
+                    ? {Number(r.amount || 0).toLocaleString('en-IN')}
                   </td>
                 </tr>
               ))
@@ -349,7 +348,7 @@ export function VendorLedgerPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = t
         <div>
           <h3 className="text-sm font-extrabold">Vendor Ledger & Partial Settlements ({corp})</h3>
           <p className="text-[11px] opacity-70">
-            Settled Total: <strong className="font-mono-num">₹{totalSettled.toLocaleString('en-IN')}</strong>
+            Settled Total: <strong className="font-mono-num">? {totalSettled.toLocaleString('en-IN')}</strong>
           </p>
         </div>
       </div>
@@ -418,7 +417,7 @@ export function VendorLedgerPanel({ corp = 'NTC', roleMode = 'OWNER', isDark = t
                   <td className="py-1.5 pr-2 font-mono-num">{r.mode}</td>
                   <td className="py-1.5 pr-2 font-mono-num">{r.refNo}</td>
                   <td className="py-1.5 text-right font-mono-num font-bold">
-                    ₹{Number(r.amount || 0).toLocaleString('en-IN')}
+                    ? {Number(r.amount || 0).toLocaleString('en-IN')}
                   </td>
                 </tr>
               ))

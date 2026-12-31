@@ -124,7 +124,7 @@ export default function SkoteAdminWorkspace({
     { key: 'code', label: 'Invoice', numeric: true },
     { key: 'party', label: 'Client / Estate' },
     { key: 'date', label: 'Date' },
-    { key: 'total', label: 'Value', numeric: true, render: (r) => <span>₹{Number(r.total || 0).toLocaleString('en-IN')}</span> },
+    { key: 'total', label: 'Value', numeric: true, render: (r) => <span>? {Number(r.total || 0).toLocaleString('en-IN')}</span> },
     {
       key: 'status',
       label: 'Status',

@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 const formatINR = (val) => {
   const num = Number(val) || 0;
   return `₹${num.toLocaleString('en-IN')}`;

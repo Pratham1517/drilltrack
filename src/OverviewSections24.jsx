@@ -90,7 +90,7 @@ export function OverviewSections24(props) {
   const sections = useMemo(() => {
     const billsCount = Array.isArray(corpInvoices) ? corpInvoices.length : 0;
     const quotesCount = Array.isArray(corpQuotes) ? corpQuotes.length : 0;
-    const vendorsCount = Array.isArray(corpVendors) ? corpVendors.length : 0;
+    const vendorsCount = Array.isArray(corpVendors) ? corpVendo₹ length : 0;
     const purchasesCount = Array.isArray(corpPurchases) ? corpPurchases.length : 0;
     const rigsCount = Array.isArray(rigsList) ? rigsList.length : 0;
     const stockCount = Array.isArray(stockList) ? stockList.length : 0;

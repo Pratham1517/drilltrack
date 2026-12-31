@@ -52,7 +52,7 @@ export function SkoteHeroAreaChart({
           </span>
         </div>
         <div className="text-xs font-bold text-[#4258c9] bg-[#556ee6]/10 px-2.5 py-1 rounded-full num-tabular">
-          {labels[activeI]}: ₹{primary[activeI]}L billed · ₹{secondary[activeI]}L settled
+          {labels[activeI]}: ? {primary[activeI]}L billed · ? {secondary[activeI]}L settled
         </div>
       </div>
 

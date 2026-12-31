@@ -15,7 +15,7 @@ function BaseLayout({ title, activeTab, onTab, children }) {
                 key={tab}
                 type="button"
                 className="dt-same-btn"
-                style={{ opacity: activeTab === tab ? 1 : 0.65 }}
+                style={{ opacity: activeTab === tab ₹ 1 : 0.65 }}
                 onClick={() => onTab?.(tab)}
               >
                 {tab.toUpperCase()}

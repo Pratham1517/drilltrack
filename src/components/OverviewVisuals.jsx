@@ -113,7 +113,7 @@ export function DtOverviewCharts({
           <div style={{ fontSize: '10px', fontWeight: 700, color: textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Drilling</div>
           <div style={{ fontSize: '12px', fontWeight: 800, color: dark ? '#38bdf8' : '#0284c7', marginTop: '2px' }}>{ft.toLocaleString('en-IN')} FT</div>
           <svg viewBox="0 0 140 28" style={{ width: '100%', height: '24px', marginTop: '4px' }}>
-            {bars.map((h, i) => (
+            {ba₹ map((h, i) => (
               <rect key={i} x={i * 20} y={28 - h * 0.65} width="13" height={h * 0.65} rx="2" fill={i === 5 ? (dark ? '#38bdf8' : '#0284c7') : (dark ? '#3f3f46' : '#cbd5e1')} />
             ))}
           </svg>

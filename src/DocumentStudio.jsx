@@ -225,31 +225,31 @@ export default function DocumentStudio({ doc, company, onClose }) {
                 <div className="sm:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Sub-Total</span>
-                    <span className="font-mono font-bold">₹ {subTotal.toLocaleString('en-IN')}</span>
+                    <span className="font-mono font-bold">? {subTotal.toLocaleString('en-IN')}</span>
                   </div>
                   {applyGst && (
                     <>
                       <div className="flex justify-between text-slate-600">
                         <span>CGST (9%)</span>
-                        <span className="font-mono">₹ {cgst.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">? {cgst.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-slate-600">
                         <span>SGST (9%)</span>
-                        <span className="font-mono">₹ {sgst.toLocaleString('en-IN')}</span>
+                        <span className="font-mono">? {sgst.toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   <div className="flex justify-between pt-2 border-t border-slate-300 text-sm font-black text-slate-900">
                     <span>Grand Total</span>
-                    <span className="font-mono">₹ {grandTotal.toLocaleString('en-IN')}</span>
+                    <span className="font-mono">? {grandTotal.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-emerald-700 font-bold">
                     <span>Advance / Paid</span>
-                    <span className="font-mono">₹ {received.toLocaleString('en-IN')}</span>
+                    <span className="font-mono">? {received.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-rose-700 font-extrabold pt-1 border-t border-slate-200">
                     <span>Balance Payable</span>
-                    <span className="font-mono">₹ {balanceDue.toLocaleString('en-IN')}</span>
+                    <span className="font-mono">? {balanceDue.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
               </div>
