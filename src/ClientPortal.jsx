@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './drilltrack-field.css';
 const AQUIFER_ZONES = [
   {
@@ -79,7 +79,51 @@ export function ClientPortalPanel(props = {}) {
     } else if (q.includes('depth') || q.includes('ft') || q.includes('odhav') || q.includes('ghatlodiya')) {
       setAiAnswer('Typical aquifer depth ranges from 450–820 FT in city zones and 650–1,010+ FT in industrial corridors, subject to strata.');
     } else {
-      setAiAnswer('Share your plot location and target discharge in Get Quote — our engineering desk responds with depth & casing guidance.');
+          const q = String(typeof aiQuery !== 'undefined' ? aiQuery : (typeof question !== 'undefined' ? question : '')).trim();
+    if (!q) {
+      setAiAnswer('Please enter a borewell, depth, casing, or Ahmedabad site query.');
+      return;
+    }
+    const apiKey =
+      (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) ||
+      (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('dt_gemini_key')) ||
+      '';
+    if (apiKey) {
+      setAiAnswer('Thinking...');
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are Drilltrack AI Borewell Engineer (Narnarayan Tubewell Company, Ahmedabad, Gujarat). Answer concisely and practically in the user's language (Gujarati/Hinglish/English). Query: ${q}`
+            }]
+          }]
+        })
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          const text = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+          setAiAnswer(text ? text.trim() : (d?.error?.message ? `API Error: ${d.error.message}` : 'No response received.'));
+        })
+        .catch((err) => setAiAnswer(`Network error: ${err?.message || err}`));
+      return;
+    }
+    const lower = q.toLowerCase();
+    const area =
+      lower.includes('odhav') ? 'Odhav (GIDC / Industrial)' :
+      lower.includes('ghatlodiya') ? 'Ghatlodiya (West Ahmedabad)' :
+      lower.includes('bopal') ? 'Bopal / South Bopal' :
+      lower.includes('sanand') ? 'Sanand Corridor' : 'Ahmedabad / Gujarat';
+    const depthMatch = lower.match(/(\d{3,4})\s*(ft|feet|f)/);
+    const depthFt = depthMatch ? Number(depthMatch[1]) : 600;
+    const estLow = depthFt * 380;
+    const estHigh = depthFt * 620;
+    setAiAnswer(
+      `Area: ${area} • Estimated Depth: ~${depthFt} ft\n` +
+      `Indicative Drilling + Casing Estimate: ₹${estLow.toLocaleString('en-IN')} - ₹${estHigh.toLocaleString('en-IN')} (subject to strata, 12"/8" pipe & gravel pack).\n` +
+      `Recommended: Pilot hole + electrical logging, MS/PVC slotted casing, and compressor development.`
+    );
     }
   };
   const handleLeadSubmit = async (e) => {
