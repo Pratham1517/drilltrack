@@ -60,4 +60,15 @@ html.dark, html.dark body, html.dark #root {
     linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
   background-size: auto, 26px 26px, 26px 26px !important;
+}/* DT_SHARED_BOX_GRID_CSS */
+.dt-box-grid,
+.dt-auth-shell,
+.dt-user-shell,
+.dt-client-shell {
+  background-color: #f6f3ea;
+  background-image:
+    linear-gradient(to right, rgba(120, 113, 108, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 113, 108, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
 }

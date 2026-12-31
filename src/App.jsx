@@ -2833,16 +2833,7 @@ return () => unsub();
       activeNav === 'vendors' ? 'Vendors' :
       activeNav === 'purchases' ? 'Purchases' : 'Rigs & Stock'
     }
-    items={
-      activeNav === 'leads' ? (typeof data !== 'undefined' && Array.isArray(data?.leads) ? data.leads : []) :
-      (activeNav === 'ledger' || activeNav === 'party-ledger' || activeNav === 'partyLedger') ? (typeof corpDocs !== 'undefined' ? corpDocs : (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : [])) :
-      activeNav === 'vendors' ? (typeof data !== 'undefined' && Array.isArray(data?.vendors) ? data.vendors : []) :
-      activeNav === 'purchases' ? (typeof data !== 'undefined' && Array.isArray(data?.purchases) ? data.purchases : []) :
-      [
-        ...(typeof data !== 'undefined' && Array.isArray(data?.rigs) ? data.rigs : []),
-        ...(typeof data !== 'undefined' && Array.isArray(data?.stock) ? data.stock : []),
-      ]
-    }
+    items={(activeNav === 'ledger' || activeNav === 'party-ledger' || activeNav === 'partyLedger') ? dtPartyLedgerRows : (typeof corpDocs !== 'undefined' ? corpDocs : [])}
     onAdd={typeof openCreateModal === 'function' ? () => openCreateModal('Invoice') : undefined}
     onEdit={(docItem) => {
       if (typeof dtVerifyPin1503 === 'function') {
