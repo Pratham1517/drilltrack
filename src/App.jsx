@@ -1,3 +1,4 @@
+import { ErpTabSection } from './ErpTabSection';
 import { QuotationsSection } from './QuotationsSection';
 import { BillsSection } from './BillsSection';
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
@@ -2781,6 +2782,37 @@ const requireMasterPin = (title, actionCallback) => {
     onConvertToBill={typeof convertQuotationToBill === 'function' ? convertQuotationToBill : undefined}
     onPrintQuotation={typeof printQuotation === 'function' ? printQuotation : undefined}
     onDeleteQuotation={(docItem) => (typeof handleDeleteDocWithPin === 'function' ? handleDeleteDocWithPin(docItem) : dtVerifyPin1503('Delete Quotation', () => {}))}
+  />
+)}
+{(activeNav === 'leads' || activeNav === 'ledger' || activeNav === 'vendors' || activeNav === 'purchases' || activeNav === 'rigs') && (
+  <ErpTabSection
+    tabKey={activeNav}
+    title={
+      activeNav === 'leads' ? 'Leads & AI' :
+      activeNav === 'ledger' ? 'Party Ledger' :
+      activeNav === 'vendors' ? 'Vendors' :
+      activeNav === 'purchases' ? 'Purchases' : 'Rigs & Stock'
+    }
+    items={
+      activeNav === 'leads' ? (typeof data !== 'undefined' && Array.isArray(data?.leads) ? data.leads : []) :
+      activeNav === 'ledger' ? (typeof corpDocs !== 'undefined' ? corpDocs : (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : [])) :
+      activeNav === 'vendors' ? (typeof data !== 'undefined' && Array.isArray(data?.vendors) ? data.vendors : []) :
+      activeNav === 'purchases' ? (typeof data !== 'undefined' && Array.isArray(data?.purchases) ? data.purchases : []) :
+      [
+        ...(typeof data !== 'undefined' && Array.isArray(data?.rigs) ? data.rigs : []),
+        ...(typeof data !== 'undefined' && Array.isArray(data?.stock) ? data.stock : []),
+      ]
+    }
+    onAdd={typeof openCreateModal === 'function' ? () => openCreateModal('Invoice') : undefined}
+    onEdit={(docItem) => {
+      if (typeof dtVerifyPin1503 === 'function') {
+        dtVerifyPin1503('Edit Record: ' + (docItem?.partyName || docItem?.name || ''), () => {
+          if (typeof setEditingDocId === 'function') setEditingDocId(docItem?.id ?? null);
+          if (typeof setModal === 'function') setModal('EditDoc');
+        });
+      }
+    }}
+    onDelete={(docItem) => (typeof handleDeleteDocWithPin === 'function' ? handleDeleteDocWithPin(docItem) : undefined)}
   />
 )}
 
