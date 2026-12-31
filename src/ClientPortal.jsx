@@ -73,7 +73,7 @@ export function ClientPortalPanel(props = {}) {
     const handleAskAi = async (e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const rawQ =
-      (typeof aiQuery !== 'undefined' ? aiQuery : '') ||
+      (typeof aiQuestion !== 'undefined' ? aiQuestion : '') ||
       (typeof aiPrompt !== 'undefined' ? aiPrompt : '') ||
       (typeof question !== 'undefined' ? question : '');
     const q = String(rawQ || '').trim();
