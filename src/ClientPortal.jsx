@@ -218,7 +218,7 @@ export function ClientPortalPanel(props = {}) {
         {activeTab === 'home' && (
           <>
             {/* Hero Card */}
-            <section className="dt-unified-card bg-[#fffdf9]/95 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-8 space-y-4">
                 <div className="inline-flex items-center px-2.5 py-1 rounded bg-[#f4efe4] border border-stone-300/70 text-[10px] font-bold tracking-[0.14em] uppercase text-stone-700">
                   DRILLTRACK • GUJARAT INFRASTRUCTURE
@@ -272,7 +272,7 @@ export function ClientPortalPanel(props = {}) {
               </div>
             </section>
             {/* Area-Wise Aquifer & Casing Guide */}
-            <section className="dt-unified-card bg-[#fffdf9]/95 p-5 sm:p-6 space-y-4">
+            <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xs sm:text-sm font-black tracking-[0.1em] uppercase text-zinc-900">
                   ▤ AREA-WISE AQUIFER &amp; CASING GUIDE
@@ -311,7 +311,7 @@ export function ClientPortalPanel(props = {}) {
               </div>
             </section>
             {/* 3 Bottom Pillar Cards */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <section className="dt-box-grid dt-client-shell grid grid-cols-1 md:grid-cols-3 gap-4">
               <button
                 type="button"
                 onClick={() => setActiveTab('services')}
@@ -343,7 +343,7 @@ export function ClientPortalPanel(props = {}) {
           </>
         )}
         {activeTab === 'services' && (
-          <section className="dt-unified-card bg-[#fffdf9]/95 p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             {SERVICES_LIST.map((s) => (
               <div key={s.title} className="rounded-xl border border-stone-200 bg-[#faf7f0] p-4">
                 <div className="text-base font-bold text-zinc-900">{s.title}</div>
@@ -353,7 +353,7 @@ export function ClientPortalPanel(props = {}) {
           </section>
         )}
         {activeTab === 'executed' && (
-          <section className="dt-unified-card bg-[#fffdf9]/95 p-6 space-y-3">
+          <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-6 space-y-3">
             <h2 className="text-lg font-extrabold text-zinc-900">Executed Plans ({executedCount})</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {EXECUTED_PLANS.map((p) => (
@@ -367,7 +367,7 @@ export function ClientPortalPanel(props = {}) {
           </section>
         )}
         {activeTab === 'ai' && (
-          <section className="dt-unified-card bg-[#fffdf9]/95 p-6 space-y-4">
+          <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-6 space-y-4">
             <h2 className="text-lg font-extrabold text-zinc-900">AI Borewell Engineer</h2>
             <form onSubmit={handleAskAi} className="flex flex-col sm:flex-row gap-2">
               <input
@@ -384,7 +384,7 @@ export function ClientPortalPanel(props = {}) {
           </section>
         )}
         {activeTab === 'quote' && (
-          <section className="dt-unified-card bg-[#fffdf9]/95 p-6 space-y-4">
+          <section className="dt-box-grid dt-client-shell dt-unified-card bg-[#fffdf9]/95 p-6 space-y-4">
             <h2 className="text-lg font-extrabold text-zinc-900">Request Site Survey / Quote</h2>
             {leadSent && (
               <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-semibold text-emerald-800">
