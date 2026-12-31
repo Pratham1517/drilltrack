@@ -667,7 +667,43 @@ const requireMasterPin = (title, actionCallback) => {
         setCloudSynced(false);
       }
     );
-    return () => unsub();
+    /* DT_PARTY_LEDGER_MEMO */
+const dtPartyLedgerRows = (() => {
+  const srcDocs =
+    (typeof corpDocs !== 'undefined' && Array.isArray(corpDocs) && corpDocs.length > 0) ? corpDocs :
+    (typeof data !== 'undefined' && Array.isArray(data?.docs) && data.docs.length > 0) ? data.docs :
+    (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : []);
+  const map = new Map();
+  for (const d of srcDocs) {
+    const party = String(d?.partyName || d?.clientName || 'Unknown Party').trim();
+    const paid = Array.isArray(d?.payments)
+      ? d.payments.reduce((s, p) => s + (Number(p?.amount) || 0), 0)
+      : (Number(d?.paidAmount) || 0);
+    const gross = Number(d?.grossAmount ?? d?.totalAmount ?? d?.amount ?? paid) || 0;
+    const due = Math.max(0, Number(d?.dueAmount ?? (gross - paid)) || 0);
+    const prev = map.get(party) || {
+      id: party,
+      partyName: party,
+      siteAddress: d?.siteAddress || 'Ahmedabad, Gujarat',
+      gstin: d?.partyGstin || d?.gstin || '-',
+      totalAmount: 0,
+      paidAmount: 0,
+      dueAmount: 0,
+      billCount: 0,
+      lastRefNo: d?.refNo || d?.billNo || '',
+      rawDoc: d,
+    };
+    prev.totalAmount += gross;
+    prev.paidAmount += paid;
+    prev.dueAmount += due;
+    prev.billCount += 1;
+    if (d?.siteAddress) prev.siteAddress = d.siteAddress;
+    if (d?.partyGstin) prev.gstin = d.partyGstin;
+    map.set(party, prev);
+  }
+  return Array.from(map.values());
+})();
+return () => unsub();
   }, []);
 
   const syncStoreToCloud = (
@@ -2784,18 +2820,18 @@ const requireMasterPin = (title, actionCallback) => {
     onDeleteQuotation={(docItem) => (typeof handleDeleteDocWithPin === 'function' ? handleDeleteDocWithPin(docItem) : dtVerifyPin1503('Delete Quotation', () => {}))}
   />
 )}
-{(activeNav === 'leads' || activeNav === 'ledger' || activeNav === 'vendors' || activeNav === 'purchases' || activeNav === 'rigs') && (
+{(activeNav === 'leads' || (activeNav === 'ledger' || activeNav === 'party-ledger' || activeNav === 'partyLedger') || activeNav === 'vendors' || activeNav === 'purchases' || activeNav === 'rigs') && (
   <ErpTabSection
     tabKey={activeNav}
     title={
       activeNav === 'leads' ? 'Leads & AI' :
-      activeNav === 'ledger' ? 'Party Ledger' :
+      (activeNav === 'ledger' || activeNav === 'party-ledger' || activeNav === 'partyLedger') ? 'Party Ledger' :
       activeNav === 'vendors' ? 'Vendors' :
       activeNav === 'purchases' ? 'Purchases' : 'Rigs & Stock'
     }
     items={
       activeNav === 'leads' ? (typeof data !== 'undefined' && Array.isArray(data?.leads) ? data.leads : []) :
-      activeNav === 'ledger' ? (typeof corpDocs !== 'undefined' ? corpDocs : (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : [])) :
+      (activeNav === 'ledger' || activeNav === 'party-ledger' || activeNav === 'partyLedger') ? (typeof corpDocs !== 'undefined' ? corpDocs : (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : [])) :
       activeNav === 'vendors' ? (typeof data !== 'undefined' && Array.isArray(data?.vendors) ? data.vendors : []) :
       activeNav === 'purchases' ? (typeof data !== 'undefined' && Array.isArray(data?.purchases) ? data.purchases : []) :
       [
