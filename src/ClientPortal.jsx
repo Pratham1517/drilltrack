@@ -1,3 +1,4 @@
+import { EXECUTED_BILLS, TURNOVER_SUMMARY } from './data/executedBills';
 import React, { useMemo, useState } from 'react';
 import './drilltrack-field.css';
 const AQUIFER_ZONES = [
@@ -32,16 +33,12 @@ const SERVICES_LIST = [
   { title: 'High-Pressure Air Flushing', desc: 'Yield recovery, silt clearing, and discharge verification.' },
   { title: 'Submersible Pump & Panel Setup', desc: 'KSB/CRI alignment, riser piping, control panels & site handover.' },
 ];
-const EXECUTED_PLANS = [
-  { area: 'Odhav GIDC', scope: '8" MS + Class-20 Deep Borewell', status: 'Completed' },
-  { area: 'SG Highway / Bodakdev', scope: 'Commercial Aquifer Drilling & Flushing', status: 'Completed' },
-  { area: 'Satellite & Ghatlodiya', scope: 'Society Tubewell & Casing Overhaul', status: 'Completed' },
-];
+const EXECUTED_PLANS = EXECUTED_BILLS.map((b) => ({ id: b.id, title: ${b.party} (), area: b.area, scope: b.work, date: b.date, amount: b.total, invNo: b.invNo }));
 export function ClientPortalPanel(props = {}) {
   const {
     onOpenAdminLogin,
     onSubmitLead,
-    executedCount = 9,
+    executedCount = TURNOVER_SUMMARY.totalExecutedCount,
     corpConfig,
     isDark: controlledDark,
     onToggleTheme,
