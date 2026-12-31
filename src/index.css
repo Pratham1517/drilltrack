@@ -80,4 +80,17 @@ html.dark, html.dark body, html.dark #root {
     linear-gradient(to bottom, rgba(120, 113, 108, 0.16) 1px, transparent 1px) !important;
   background-size: 28px 28px !important;
   background-position: -1px -1px !important;
+}/* DT_FULL_PAGE_GRID_LOCK */
+html, body, #root, .dt-portal-root {
+  min-height: 100vh;
+  background-color: #f6f3ea !important;
+  background-image:
+    linear-gradient(to right, rgba(120, 113, 108, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 113, 108, 0.16) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  background-position: -1px -1px !important;
+}
+header.sticky, header.bg-white, .dt-topbar {
+  background-color: rgba(246, 243, 234, 0.94) !important;
+  backdrop-filter: blur(8px);
 }

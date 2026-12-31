@@ -77,8 +77,9 @@ export function ClientPortalPanel(props = {}) {
       (typeof aiPrompt !== 'undefined' ? aiPrompt : '') ||
       (typeof question !== 'undefined' ? question : '');
     const q = String(rawQ || '').trim();
+    /* DT_HELLO_GREETING */
     if (!q) {
-      setAiAnswer('Please enter a borewell, depth, casing, or Ahmedabad site query.');
+      setAiAnswer('નમસ્તે! Borewell depth, casing (MS/PVC), gravel pack, કે Odhav/Ghatlodiya/Bopal/Sanand site estimate વિશે પૂછો.');
       return;
     }
     const lower = q.toLowerCase();
