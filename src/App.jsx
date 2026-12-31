@@ -707,6 +707,56 @@ const dtPartyLedgerRows = (() => {
     return [];
   }
 })();
+/* DT_AI_ENGINE_WIRE */
+const dtAskBorewellEngine = async (promptText) => {
+  const q = String(promptText || '').trim();
+  if (!q) return 'Please enter a borewell, depth, casing, or Ahmedabad site query.';
+  const apiKey =
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) ||
+    (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('dt_gemini_key')) ||
+    '';
+  if (apiKey) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are Drilltrack AI Borewell Engineer (Narnarayan Tubewell Company, Ahmedabad, Gujarat). Answer concisely and practically in the user's language (Gujarati/Hinglish/English). Query: ${q}`
+              }]
+            }]
+          })
+        }
+      );
+      const dataJson = await res.json();
+      const text = dataJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text.trim();
+      if (dataJson?.error?.message) return `API Error: ${dataJson.error.message}`;
+    } catch (err) {
+      return `Network error calling Gemini API: ${err?.message || err}`;
+    }
+  }
+  const lower = q.toLowerCase();
+  const area =
+    lower.includes('odhav') ? 'Odhav (GIDC / Industrial)' :
+    lower.includes('ghatlodiya') ? 'Ghatlodiya (West Ahmedabad)' :
+    lower.includes('bopal') ? 'Bopal / South Bopal' :
+    lower.includes('sanand') ? 'Sanand Corridor' :
+    'Ahmedabad / Gujarat';
+  const depthMatch = lower.match(/(\d{3,4})\s*(ft|feet|f)/);
+  const depthFt = depthMatch ? Number(depthMatch[1]) : 600;
+  const estLow = depthFt * 380;
+  const estHigh = depthFt * 620;
+  return [
+    `Area: ${area} • Estimated Depth: ~${depthFt} ft`,
+    `Indicative Drilling + Casing Estimate: ₹${estLow.toLocaleString('en-IN')} - ₹${estHigh.toLocaleString('en-IN')} (subject to strata, 12-inch/8-inch pipe & gravel pack).`,
+    `Recommended Checks: Pilot hole + electrical logging, MS/PVC slotted casing placement, air/compressor development, and yield test.`,
+    `Tip: Add Gemini API key in localStorage ("dt_gemini_key") or Vercel env (VITE_GEMINI_API_KEY) for live AI replies.`
+  ].join('\n');
+};
 return () => unsub();
   }, []);
 
