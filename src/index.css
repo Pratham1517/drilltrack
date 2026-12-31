@@ -71,4 +71,13 @@ html.dark, html.dark body, html.dark #root {
     linear-gradient(to bottom, rgba(120, 113, 108, 0.14) 1px, transparent 1px);
   background-size: 28px 28px;
   background-position: -1px -1px;
+}/* DT_CLIENT_GRID_EXACT_LOCK */
+.dt-box-grid,
+.dt-client-shell {
+  background-color: #f6f3ea !important;
+  background-image:
+    linear-gradient(to right, rgba(120, 113, 108, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 113, 108, 0.16) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  background-position: -1px -1px !important;
 }

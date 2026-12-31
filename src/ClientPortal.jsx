@@ -70,85 +70,83 @@ export function ClientPortalPanel(props = {}) {
       document.documentElement.classList.toggle('dark');
     }
   };
-  const handleAskAi = (e) => {
-    e.preventDefault();
-    const q = aiQuestion.trim().toLowerCase();
-    if (!q) return;
-    if (q.includes('casing') || q.includes('ms') || q.includes('pipe')) {
-      setAiAnswer('For GIDC & deep bores, 8" x 6.35mm Jindal MS Steel or ISI Class-20 Cement Fiber with proper gravel packing is recommended.');
-    } else if (q.includes('depth') || q.includes('ft') || q.includes('odhav') || q.includes('ghatlodiya')) {
-      setAiAnswer('Typical aquifer depth ranges from 450–820 FT in city zones and 650–1,010+ FT in industrial corridors, subject to strata.');
-    } else {
-          const q = String(typeof aiQuery !== 'undefined' ? aiQuery : (typeof question !== 'undefined' ? question : '')).trim();
+    const handleAskAi = async (e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    const rawQ =
+      (typeof aiQuery !== 'undefined' ? aiQuery : '') ||
+      (typeof aiPrompt !== 'undefined' ? aiPrompt : '') ||
+      (typeof question !== 'undefined' ? question : '');
+    const q = String(rawQ || '').trim();
     if (!q) {
       setAiAnswer('Please enter a borewell, depth, casing, or Ahmedabad site query.');
       return;
     }
+    const lower = q.toLowerCase();
+    if (lower.includes('casing') || lower.includes('pipe') || lower.includes('ms')) {
+      setAiAnswer('For GIDC & deep bores, 8" x 6.35mm Jindal MS Steel or ISI Class-20 Cement Fiber with proper gravel pack is recommended.');
+    }
+    // 1) Primary: Vercel /api/ai streaming proxy
+    try {
+      setAiAnswer('Streaming...');
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: q, context: 'Drilltrack Client Portal • Narnarayan & Sahjanand Tubewell, Ahmedabad' })
+      });
+      if (res.ok && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          acc += decoder.decode(value, { stream: true });
+          if (acc.trim()) setAiAnswer(acc);
+        }
+        if (acc.trim()) return;
+      }
+    } catch {
+      // fall through to direct key or local estimator
+    }
+    // 2) Secondary: Browser Gemini key (if set)
     const apiKey =
       (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) ||
       (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('dt_gemini_key')) ||
       '';
     if (apiKey) {
-          /* DT_STREAM_API_AI */
-    if (typeof fetch === 'function') {
-      setAiAnswer('Streaming...');
-      fetch('/api/ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: q, context: 'Drilltrack Client Portal • Ahmedabad' })
-      })
-        .then(async (r) => {
-          if (!r.ok || !r.body) throw new Error('PROXY_UNAVAILABLE');
-          const reader = r.body.getReader();
-          const decoder = new TextDecoder();
-          let acc = '';
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            acc += decoder.decode(value, { stream: true });
-            setAiAnswer(acc);
-          }
-          if (!acc.trim()) throw new Error('EMPTY_STREAM');
-        })
-        .catch(() => {
-          // fallback continues below
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `You are Drilltrack AI Borewell Engineer (Ahmedabad). Answer concisely in user language: ${q}` }] }]
+          })
         });
+        const d = await r.json();
+        const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) {
+          setAiAnswer(txt.trim());
+          return;
+        }
+      } catch {
+        // fall through to local estimator
+      }
     }
-      fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `You are Drilltrack AI Borewell Engineer (Narnarayan Tubewell Company, Ahmedabad, Gujarat). Answer concisely and practically in the user's language (Gujarati/Hinglish/English). Query: ${q}`
-            }]
-          }]
-        })
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          const text = d?.candidates?.[0]?.content?.parts?.[0]?.text;
-          setAiAnswer(text ? text.trim() : (d?.error?.message ? `API Error: ${d.error.message}` : 'No response received.'));
-        })
-        .catch((err) => setAiAnswer(`Network error: ${err?.message || err}`));
-      return;
-    }
-    const lower = q.toLowerCase();
+    // 3) Guaranteed local borewell engineering estimate
     const area =
       lower.includes('odhav') ? 'Odhav (GIDC / Industrial)' :
       lower.includes('ghatlodiya') ? 'Ghatlodiya (West Ahmedabad)' :
       lower.includes('bopal') ? 'Bopal / South Bopal' :
       lower.includes('sanand') ? 'Sanand Corridor' : 'Ahmedabad / Gujarat';
     const depthMatch = lower.match(/(\d{3,4})\s*(ft|feet|f)/);
-    const depthFt = depthMatch ? Number(depthMatch[1]) : 600;
+    const depthFt = depthMatch ? Number(depthMatch[1]) : 650;
     const estLow = depthFt * 380;
     const estHigh = depthFt * 620;
     setAiAnswer(
-      `Area: ${area} • Estimated Depth: ~${depthFt} ft\n` +
-      `Indicative Drilling + Casing Estimate: ₹${estLow.toLocaleString('en-IN')} - ₹${estHigh.toLocaleString('en-IN')} (subject to strata, 12"/8" pipe & gravel pack).\n` +
-      `Recommended: Pilot hole + electrical logging, MS/PVC slotted casing, and compressor development.`
+      `Area: ${area} • Depth: ~${depthFt} ft (city 450-820 ft, industrial 650-1,010+ ft)\n` +
+      `Indicative Drilling + Casing Estimate: ₹${estLow.toLocaleString('en-IN')} - ₹${estHigh.toLocaleString('en-IN')}\n` +
+      `Recommended: Pilot hole + electrical logging, MS/PVC slotted casing, gravel pack & compressor flushing.`
     );
-    }
   };
   const handleLeadSubmit = async (e) => {
     e.preventDefault();
