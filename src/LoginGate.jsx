@@ -354,7 +354,12 @@ export default function LoginGate({
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-            </form>
+            {/* DT_LOGIN_GATE_STATUS */}
+<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300/80 bg-[#fffdf9]/90 px-3 py-2 text-[11px] text-stone-600 dt-box-grid dt-auth-shell">
+  <span>Narnarayan Tubewell Company • 24IDMPP4157E1ZA</span>
+  <span className="font-semibold text-zinc-800">PIN 1503 Guard • /api/ai Ready</span>
+</div>
+</form>
           ) : (
             <form onSubmit={handleChangePin} className="space-y-3 pt-2 border-t border-zinc-500/20">
               <p className="text-xs font-bold">Set New 4-Digit Master PIN</p>
@@ -397,7 +402,12 @@ export default function LoginGate({
                   Save PIN
                 </button>
               </div>
-            </form>
+            {/* DT_LOGIN_GATE_STATUS */}
+<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300/80 bg-[#fffdf9]/90 px-3 py-2 text-[11px] text-stone-600 dt-box-grid dt-auth-shell">
+  <span>Narnarayan Tubewell Company • 24IDMPP4157E1ZA</span>
+  <span className="font-semibold text-zinc-800">PIN 1503 Guard • /api/ai Ready</span>
+</div>
+</form>
           )}
         </div>
       </div>
