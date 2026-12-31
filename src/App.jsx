@@ -1,6 +1,3 @@
-import { ErpTabSection } from './ErpTabSection';
-import { QuotationsSection } from './QuotationsSection';
-import { BillsSection } from './BillsSection';
 import SkoteAdminWorkspace from './SkoteAdminWorkspace';
 import SkoteLoginCard from './SkoteLoginCard';
 // auth sync handled via SkoteLoginCard
@@ -12,7 +9,10 @@ import { db } from './firebase';
 import LoginGate, { COMPANIES, CompanyLogo, BrandLogo } from './LoginGate';
 import ClientPortal from './ClientPortal';
 // import css from '../src/index.css'
-import '../src/index.css';
+import '../src/index.css';
+import { BillsSection } from './BillsSection';
+import { QuotationsSection } from './QuotationsSection';
+import { ErpTabSection } from './ErpTabSection';
 
 
 function getDocPaid(doc) {
@@ -669,39 +669,43 @@ const requireMasterPin = (title, actionCallback) => {
     );
     /* DT_PARTY_LEDGER_MEMO */
 const dtPartyLedgerRows = (() => {
-  const srcDocs =
-    (typeof corpDocs !== 'undefined' && Array.isArray(corpDocs) && corpDocs.length > 0) ? corpDocs :
-    (typeof data !== 'undefined' && Array.isArray(data?.docs) && data.docs.length > 0) ? data.docs :
-    (typeof INITIAL_DOCS !== 'undefined' ? INITIAL_DOCS : []);
-  const map = new Map();
-  for (const d of srcDocs) {
-    const party = String(d?.partyName || d?.clientName || 'Unknown Party').trim();
-    const paid = Array.isArray(d?.payments)
-      ? d.payments.reduce((s, p) => s + (Number(p?.amount) || 0), 0)
-      : (Number(d?.paidAmount) || 0);
-    const gross = Number(d?.grossAmount ?? d?.totalAmount ?? d?.amount ?? paid) || 0;
-    const due = Math.max(0, Number(d?.dueAmount ?? (gross - paid)) || 0);
-    const prev = map.get(party) || {
-      id: party,
-      partyName: party,
-      siteAddress: d?.siteAddress || 'Ahmedabad, Gujarat',
-      gstin: d?.partyGstin || d?.gstin || '-',
-      totalAmount: 0,
-      paidAmount: 0,
-      dueAmount: 0,
-      billCount: 0,
-      lastRefNo: d?.refNo || d?.billNo || '',
-      rawDoc: d,
-    };
-    prev.totalAmount += gross;
-    prev.paidAmount += paid;
-    prev.dueAmount += due;
-    prev.billCount += 1;
-    if (d?.siteAddress) prev.siteAddress = d.siteAddress;
-    if (d?.partyGstin) prev.gstin = d.partyGstin;
-    map.set(party, prev);
+  try {
+    const srcDocs =
+      (typeof corpDocs !== 'undefined' && Array.isArray(corpDocs) && corpDocs.length > 0) ? corpDocs :
+      (typeof data !== 'undefined' && Array.isArray(data?.docs) && data.docs.length > 0) ? data.docs :
+      (typeof INITIAL_DOCS !== 'undefined' && Array.isArray(INITIAL_DOCS)) ? INITIAL_DOCS : [];
+    const map = new Map();
+    for (const d of srcDocs) {
+      const party = String(d?.partyName || d?.clientName || 'Unknown Party').trim();
+      const paid = Array.isArray(d?.payments)
+        ? d.payments.reduce((s, p) => s + (Number(p?.amount) || 0), 0)
+        : (Number(d?.paidAmount) || 0);
+      const gross = Number(d?.grossAmount ?? d?.totalAmount ?? d?.amount ?? paid) || 0;
+      const due = Math.max(0, Number(d?.dueAmount ?? (gross - paid)) || 0);
+      const prev = map.get(party) || {
+        id: party,
+        partyName: party,
+        siteAddress: d?.siteAddress || 'Ahmedabad, Gujarat',
+        gstin: d?.partyGstin || d?.gstin || '-',
+        totalAmount: 0,
+        paidAmount: 0,
+        dueAmount: 0,
+        billCount: 0,
+        lastRefNo: d?.refNo || d?.billNo || '',
+        rawDoc: d,
+      };
+      prev.totalAmount += gross;
+      prev.paidAmount += paid;
+      prev.dueAmount += due;
+      prev.billCount += 1;
+      if (d?.siteAddress) prev.siteAddress = d.siteAddress;
+      if (d?.partyGstin) prev.gstin = d.partyGstin;
+      map.set(party, prev);
+    }
+    return Array.from(map.values());
+  } catch {
+    return [];
   }
-  return Array.from(map.values());
 })();
 return () => unsub();
   }, []);
