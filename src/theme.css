@@ -102,3 +102,103 @@ body {
 .badge-soft-warning { background: rgba(245, 159, 0, 0.16); color: #c77d00; }
 .badge-soft-danger  { background: rgba(240, 62, 62, 0.14); color: #d92d20; }
 .badge-soft-primary { background: rgba(85, 110, 230, 0.14); color: #4258c9; }
+
+/* === DRILLTRACK_FIELD_THEME_V3 === */
+:root {
+  --dt-field-bg: #e4ebf2;
+  --dt-field-surface: rgba(255, 255, 255, 0.96);
+  --dt-field-ink: #0f172a;
+  --dt-field-muted: #334155;
+  --dt-field-border: rgba(15, 23, 42, 0.14);
+  --dt-field-amber: #b45309;
+}
+html, body, #root, .dt-portal-bg {
+  min-height: 100%;
+  background-color: var(--dt-field-bg) !important;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(15, 23, 42, 0.08) 0%, transparent 44%),
+    radial-gradient(circle at 88% 86%, rgba(180, 83, 9, 0.10) 0%, transparent 46%),
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    repeating-linear-gradient(
+      180deg,
+      rgba(30, 58, 95, 0.022) 0px,
+      rgba(30, 58, 95, 0.022) 2px,
+      transparent 2px,
+      transparent 64px
+    ) !important;
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 64px !important;
+  background-attachment: fixed !important;
+  color: var(--dt-field-ink);
+}
+/* Crisp cards & readable contrast across Dashboard, Login & Client Portal */
+.rounded-2xl.bg-white,
+.rounded-xl.bg-white,
+[class*="bg-white"] {
+  background-color: var(--dt-field-surface) !important;
+  border-color: var(--dt-field-border) !important;
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.text-slate-400,
+.text-gray-400,
+.text-zinc-400 {
+  color: var(--dt-field-muted) !important;
+}
+
+/* === DRILLTRACK_3PAGE_FIELD_BG === */
+:root {
+  --dt-3p-bg: #e3eaf1;
+  --dt-3p-surface: rgba(255, 255, 255, 0.96);
+  --dt-3p-ink: #0f172a;
+  --dt-3p-muted: #334155;
+  --dt-3p-amber: #b45309;
+  --dt-3p-grid:
+    radial-gradient(circle at 12% 14%, rgba(15, 23, 42, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 86%, rgba(180, 83, 9, 0.11) 0%, transparent 46%),
+    linear-gradient(rgba(15, 23, 42, 0.042) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.042) 1px, transparent 1px),
+    repeating-linear-gradient(
+      180deg,
+      rgba(30, 58, 95, 0.024) 0px,
+      rgba(30, 58, 95, 0.024) 2px,
+      transparent 2px,
+      transparent 64px
+    );
+}
+html, body, #root,
+.dt-page-login,
+.dt-page-user,
+.dt-page-client,
+.dt-portal-bg {
+  min-height: 100vh;
+  background-color: var(--dt-3p-bg) !important;
+  background-image: var(--dt-3p-grid) !important;
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 64px !important;
+  background-attachment: fixed !important;
+  color: var(--dt-3p-ink);
+}
+/* Subtle page-specific accent tint so each mode feels intentional yet unified */
+.dt-page-login {
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(180, 83, 9, 0.14) 0%, transparent 48%),
+    var(--dt-3p-grid) !important;
+}
+.dt-page-user {
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(15, 23, 42, 0.10) 0%, transparent 46%),
+    var(--dt-3p-grid) !important;
+}
+.dt-page-client,
+.dt-portal-bg {
+  background-image:
+    radial-gradient(circle at 85% 16%, rgba(14, 116, 144, 0.10) 0%, transparent 46%),
+    var(--dt-3p-grid) !important;
+}
+/* Crisp cards & readable contrast without harsh glare */
+.dt-page-login .bg-white,
+.dt-page-user .bg-white,
+.dt-page-client .bg-white,
+.dt-portal-bg .bg-white {
+  background-color: var(--dt-3p-surface) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}

@@ -70,3 +70,85 @@ html.dark #root {
   padding: 8px 12px;
   border-bottom: 1px solid rgba(120, 113, 108, 0.18);
 }
+
+/* === DRILLTRACK_3PAGE_FIELD_BG === */
+:root {
+  --dt-3p-bg: #e3eaf1;
+  --dt-3p-surface: rgba(255, 255, 255, 0.96);
+  --dt-3p-ink: #0f172a;
+  --dt-3p-muted: #334155;
+  --dt-3p-amber: #b45309;
+  --dt-3p-grid:
+    radial-gradient(circle at 12% 14%, rgba(15, 23, 42, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 86%, rgba(180, 83, 9, 0.11) 0%, transparent 46%),
+    linear-gradient(rgba(15, 23, 42, 0.042) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.042) 1px, transparent 1px),
+    repeating-linear-gradient(
+      180deg,
+      rgba(30, 58, 95, 0.024) 0px,
+      rgba(30, 58, 95, 0.024) 2px,
+      transparent 2px,
+      transparent 64px
+    );
+}
+html, body, #root,
+.dt-page-login,
+.dt-page-user,
+.dt-page-client,
+.dt-portal-bg {
+  min-height: 100vh;
+  background-color: var(--dt-3p-bg) !important;
+  background-image: var(--dt-3p-grid) !important;
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 64px !important;
+  background-attachment: fixed !important;
+  color: var(--dt-3p-ink);
+}
+/* Subtle page-specific accent tint so each mode feels intentional yet unified */
+.dt-page-login {
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(180, 83, 9, 0.14) 0%, transparent 48%),
+    var(--dt-3p-grid) !important;
+}
+.dt-page-user {
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(15, 23, 42, 0.10) 0%, transparent 46%),
+    var(--dt-3p-grid) !important;
+}
+.dt-page-client,
+.dt-portal-bg {
+  background-image:
+    radial-gradient(circle at 85% 16%, rgba(14, 116, 144, 0.10) 0%, transparent 46%),
+    var(--dt-3p-grid) !important;
+}
+/* Crisp cards & readable contrast without harsh glare */
+.dt-page-login .bg-white,
+.dt-page-user .bg-white,
+.dt-page-client .bg-white,
+.dt-portal-bg .bg-white {
+  background-color: var(--dt-3p-surface) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+/* === DT_CLIENT_SHELL_BG === */
+[data-dt-shell="client"],
+.dt-page-client,
+.dt-portal-bg {
+  background-color: #e3eaf1 !important;
+  background-image:
+    radial-gradient(circle at 85% 14%, rgba(180, 83, 9, 0.12) 0%, transparent 46%),
+    radial-gradient(circle at 14% 18%, rgba(15, 23, 42, 0.09) 0%, transparent 45%),
+    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    repeating-linear-gradient(
+      180deg,
+      rgba(30, 58, 95, 0.025) 0px,
+      rgba(30, 58, 95, 0.025) 2px,
+      transparent 2px,
+      transparent 64px
+    ) !important;
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 64px !important;
+  background-attachment: fixed !important;
+}
+[data-dt-shell="client"] main {
+  background: transparent !important;
+}

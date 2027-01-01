@@ -108,3 +108,42 @@
 /* Drilltrack AI compact scroll */
 .dt-ai-scroll::-webkit-scrollbar { width: 6px; }
 .dt-ai-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+/* === DRILLTRACK_SANDSTONE_BG === */
+body {
+  background-color: #e9edf2 !important;
+  background-image:
+    radial-gradient(ellipse at 10% 12%, rgba(30, 58, 95, 0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 88%, rgba(180, 83, 9, 0.08) 0%, transparent 48%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(15, 23, 42, 0.024) 0px,
+      rgba(15, 23, 42, 0.024) 1px,
+      transparent 1px,
+      transparent 48px
+    );
+  background-attachment: fixed;
+  color: #18181b;
+}
+.rounded-2xl.bg-white,
+.rounded-xl.bg-white {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.14);
+}
+
+/* === DRILLTRACK_WALLPAPER_V2 === */
+html, body, #root {
+  min-height: 100%;
+  background-color: #dde4ec !important;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(15, 23, 42, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(180, 83, 9, 0.09) 0%, transparent 45%),
+    linear-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+.dt-wall-overlay {
+  background: transparent !important;
+}
