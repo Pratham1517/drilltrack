@@ -1,110 +1,98 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 :root {
-  --dt-gold: #C59B27;
-  --dt-gold-soft: #F5DC8B;
-  --dt-dark-bg: #09090B;
-  --dt-dark-card: #14151A;
-  --dt-light-bg: #F5F2EC;
-  --dt-light-card: #FFFFFF;
+  --dt-bg: #f3f5f8;
+  --dt-surface: #ffffff;
+  --dt-ink: #0f172a;
+  --dt-muted: #475569;
+  --dt-border: #dbe2ea;
+  --dt-accent: #d97706;
+  --dt-accent-dark: #b45309;
+  --dt-steel: #0f172a;
 }
-
+@layer base {
+  html, body {
+    background: var(--dt-bg);
+    color: var(--dt-ink);
+    font-family: Inter, "Noto Sans Gujarati", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .tabular-nums, [data-num="true"] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+@keyframes dtFadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dtSlideInLeft {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .dt-shell {
-  font-family: system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(217, 119, 6, 0.09), transparent 40%),
+    radial-gradient(circle at 92% 6%, rgba(15, 23, 42, 0.07), transparent 45%),
+    var(--dt-bg);
 }
-
 .dt-card {
-  border-radius: 1.25rem;
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.12);
+  animation: dtFadeSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-body,
-#root,
-.dt-portal-dark,
-.dt-portal-light {
-  background-attachment: fixed;
+.dt-btn-primary {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  transition: transform 150ms ease, box-shadow 180ms ease, background 180ms ease;
 }
-
-html.dark body,
-.dt-portal-dark {
-  background-color: #09090b;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
+.dt-btn-primary:hover {
+  background: linear-gradient(135deg, var(--dt-accent) 0%, var(--dt-accent-dark) 100%);
+  border-color: var(--dt-accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -12px rgba(180, 83, 9, 0.55);
 }
-
-html:not(.dark) body,
-.dt-portal-light {
-  background-color: #f5f2ec;
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+.dt-corp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 160ms ease;
 }
-
-/* DT_SQUARE_GRID_LOCK */
-html, body, #root {
-  background-color: #f4f1ea !important;
-  background-image:
-    radial-gradient(circle at 14% 8%, rgba(197, 155, 39, 0.12), transparent 36%),
-    linear-gradient(to right, rgba(28, 25, 23, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 25, 23, 0.055) 1px, transparent 1px) !important;
-  background-size: auto, 26px 26px, 26px 26px !important;
+.dt-corp-pill[data-active="true"] {
+  background: #0f172a;
+  color: #fbbf24;
+  border-color: #0f172a;
 }
-html.dark, html.dark body, html.dark #root {
-  background-color: #0b0d11 !important;
-  background-image:
-    radial-gradient(circle at 16% 10%, rgba(245, 158, 11, 0.13), transparent 38%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-  background-size: auto, 26px 26px, 26px 26px !important;
-}/* DT_SHARED_BOX_GRID_CSS */
-.dt-box-grid,
-.dt-auth-shell,
-.dt-user-shell,
-.dt-client-shell {
-  background-color: #f6f3ea;
-  background-image:
-    linear-gradient(to right, rgba(120, 113, 108, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(120, 113, 108, 0.14) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
-}/* DT_CLIENT_GRID_EXACT_LOCK */
-.dt-box-grid,
-.dt-client-shell {
-  background-color: #f6f3ea !important;
-  background-image:
-    linear-gradient(to right, rgba(120, 113, 108, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(120, 113, 108, 0.16) 1px, transparent 1px) !important;
-  background-size: 28px 28px !important;
-  background-position: -1px -1px !important;
-}/* DT_FULL_PAGE_GRID_LOCK */
-html, body, #root, .dt-portal-root {
-  min-height: 100vh;
-  background-color: #f6f3ea !important;
-  background-image:
-    linear-gradient(to right, rgba(120, 113, 108, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(120, 113, 108, 0.16) 1px, transparent 1px) !important;
-  background-size: 28px 28px !important;
-  background-position: -1px -1px !important;
+.dt-nav-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 8px 10px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-header.sticky, header.bg-white, .dt-topbar {
-  background-color: rgba(246, 243, 234, 0.94) !important;
-  backdrop-filter: blur(8px);
-}/* DT_A4_PRINT_LOCK */
+.dt-nav-group-items {
+  display: grid;
+  gap: 3px;
+  animation: dtSlideInLeft 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dt-drawer-slide {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm;
-  }
-  html, body, #root, .dt-portal-root, .dt-box-grid {
-    background: #ffffff !important;
-    background-image: none !important;
-    min-height: auto !important;
-  }
-  header, nav, aside, .no-print, button {
-    display: none !important;
-  }
+  .no-print, nav, header, footer, button { display: none !important; }
+  body, .dt-shell { background: #ffffff !important; }
+  .dt-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; animation: none !important; }
 }

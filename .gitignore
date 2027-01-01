@@ -34,3 +34,6 @@ src/LoginGate.bak.jsx
 *.bak-same3
 
 *.bak
+
+.backups/
+
